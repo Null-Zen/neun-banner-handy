@@ -69,6 +69,19 @@
 :root .cw.board.over .face { box-shadow: 0 0 0 4px #ffd976, 0 0 26px #ffd976; }
 :root .banner.target:hover, :root .banner.claimable:hover { transform: none; }
 
+/* ---------- „Abbruch“ und „Zurück“: roter Stoff mit Goldrand, nur da, wenn es etwas zurückzunehmen gibt ---------- */
+:root #actions .b-cancel, :root #actions .b-undo, :root #actions .b-cancel:hover, :root #actions .b-undo:hover {
+  background-image: linear-gradient(#a3392c, #6d1b17); color: #fff0cf; border: 2px solid #f0c25e; line-height: 57px; text-shadow: 0 2px 2px rgba(0, 0, 0, .55);
+  box-shadow: 0 0 14px rgba(240, 176, 74, .5), inset 0 0 0 2px rgba(60, 10, 8, .55); animation: btnrise .6s ease-out;
+}
+:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before {
+  content: ''; display: inline-block; width: 28px; height: 28px; margin-right: 9px; vertical-align: -4px; background: #ffd976;
+  --pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4 3 10l6 6M4 10h10a5.5 5.5 0 0 1 0 11h-4' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--pfeil); mask: var(--pfeil);
+}
+@keyframes btnrise { from { filter: brightness(1.9); transform: scale(1.07); } to { filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { :root #actions .b-cancel, :root #actions .b-undo { animation: none; } }
+
 /* ---------- Zug zurücknehmen: Karte liegt vorläufig, bis nachgezogen wird ---------- */
 :root .cw.fresh .face { box-shadow: 0 0 0 2.5px #e3b659, 0 3px 7px rgba(0, 0, 0, .6); }
 :root #backzone { position: absolute; left: 100px; top: 700px; width: 1528px; height: 146px; z-index: 850; box-sizing: border-box; border: 3px dashed #e3b659; border-radius: 14px; background: rgba(24, 14, 6, .74); color: #fbeccb; font: 700 40px/138px var(--display); text-align: center; pointer-events: none; }
@@ -130,3 +143,6 @@
   :root #turnPhone svg { width: 92px; color: #e8bd5c; } :root #turnPhone b { font: 900 34px/1.1 var(--display); color: #ffdf8f; } :root #turnPhone span { font: 500 18px/1.3 var(--text); }
 }
 :root #refBtn.on, :root #refBtn.on:hover { color: #fff3d2; text-shadow: 0 1px 1px #000; box-shadow: inset 0 0 0 2.5px #ffd976, 0 2px 4px rgba(0, 0, 0, .65); }
+
+/* ---------- Knopfschrift optisch mittig: die Schriftart hat oben mehr Leerraum als unten ---------- */
+:root button, :root #actions button { line-height: 1.2 !important; padding-bottom: .15em !important; }

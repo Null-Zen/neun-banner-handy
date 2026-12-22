@@ -291,7 +291,7 @@
           traitor: U.sel.src ? 'Wähle eine deiner Fahnen für den Überläufer.' : 'Wähle eine gegnerische Truppenkarte.',
           redeploy: U.sel.src ? 'Wähle das Ziel – oder wirf die Karte ab.' : 'Wähle eine deiner Karten an einer offenen Fahne.'
         }[t];
-        btns.push(['cancel', 'Abbrechen']);
+        btns.push(['cancel', 'Abbruch']);
         if (scoutBtn) btns.unshift(['scout', 'Wirken']);
         if (discardBtn) btns.unshift(['discard', 'Abwerfen']);
       } else {
@@ -310,7 +310,9 @@
     $('#tacCount').title = tac ? 'Gespielte Taktikkarten. Du darfst höchstens eine mehr spielen als der Pakt.' : 'Goldener Rand: Du hast eine Taktikkarte mehr gespielt – warte, bis der Pakt nachzieht.';
     $('#status').textContent = hint || st;
     armIdle();
-    $('#actions').innerHTML = btns.map(b => '<button data-act="btn-' + b[0] + '" class="b-' + b[0] + '">' + b[1] + '</button>').join('');
+    // Nur bei Änderung neu setzen, damit das Aufleuchten beim Erscheinen genau einmal läuft
+    const bar = $('#actions'), html = btns.map(b => '<button data-act="btn-' + b[0] + '" class="b-' + b[0] + '">' + b[1] + '</button>').join('');
+    if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
     $('#hint').textContent = '';
     $('#score').innerHTML = 'Allianz <b>' + U.match.me + '</b> : <b>' + U.match.ai + '</b> Pakt';
   }
