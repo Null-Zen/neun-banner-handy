@@ -1,8 +1,8 @@
 /* ======================================================================
    Neun Banner auf dem Handy, nur Querformat. Bühne 1852 × 856, zwei Einheiten je Bildpunkt eines iPhone 13 Pro Max.
    style.css liefert Werkstoffe und Grundformen, diese Datei die Maße und Anordnung.
-   Links 94 Einheiten für die Kamera-Aussparung, unten 42 für den Home-Balken: dort liegt nichts zum Antippen.
-   Tippflächen mindestens 76 Einheiten hoch.
+   Das Handy wird mit der Kamera nach links gehalten: links 94 Einheiten für die Aussparung, rechts nur die runden Ecken, unten 42 für den Home-Balken: dort liegt nichts zum Antippen.
+   Tippflächen mindestens 68 Einheiten hoch.
    ====================================================================== */
 :root { --s1: 23px; --s2: 26px; --s3: 28px; --s4: 34px; --s5: 44px; --s6: 58px; --s7: 118px; }
 :root, :root body { position: fixed; inset: 0; width: 100%; height: 100%; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -16,8 +16,8 @@
 /* ---------- Querbalken: Fahnenstand (Allianz links), Ansage, Hand des Pakts ---------- */
 :root #top { height: 40px; }
 :root .brand, :root #score, :root .tr button:not([data-act="menu"]) { display: none; }
-:root #status { left: 420px; width: 860px; font-size: 26px; line-height: 40px; }
-:root .tr { right: auto; left: 1618px; top: 10px; } :root .tr button { width: 140px; height: 78px; font-size: 28px; line-height: 76px; padding: 0; }
+:root #status { left: 450px; width: 860px; font-size: 26px; line-height: 40px; }
+:root .tr { right: auto; left: 1691px; top: 24px; } :root .tr button { width: 126px; height: 70px; font-size: 28px; line-height: 68px; padding: 0; }
 :root .side { top: 0 !important; width: 96px; height: 40px; z-index: 7; } :root #pMe { left: 104px; } :root #pOpp { left: 214px; }
 :root .side > svg.drape, :root .side .who { display: none; }
 :root .crest { left: 0; top: 2px; width: 36px; height: 36px; }
@@ -28,26 +28,26 @@
 
 /* ---------- Pfosten rechts ---------- */
 :root .deck { width: 120px; height: 168px; } :root .deck .card { transform: scale(1.25); }
-:root #deckX { left: 1625px; top: 104px; } :root #deckT { left: 1625px; top: 376px; }
+:root #deckX { left: 1692px; top: 108px; } :root #deckT { left: 1692px; top: 380px; }
 :root .deck .dl { font-size: 26px; line-height: 26px; top: 173px; }
 :root .deck .cnt { height: 42px; min-width: 52px; font-size: 31px; line-height: 41px; right: -15px; top: -10px; }
 :root .deck::after { content: ''; position: absolute; inset: -14px -24px -34px; } /* größere Tippfläche */
-:root #tacCount { left: 1618px; width: 140px; top: 305px; gap: 10px; }
+:root #tacCount { left: 1680px; width: 148px; top: 308px; gap: 12px; }
 :root #tacCount em { display: none; }
 :root .tk, :root .tk.ai { height: 60px; padding: 0 6px; border-radius: 30px; font-size: 0; }
 :root .tk b { width: 48px; height: 48px; font-size: 35px; line-height: 47px; }
 :root .tk.wait { box-shadow: inset 0 0 0 3px #ffd976, 0 0 10px rgba(255, 205, 100, .5); }
-:root #actions { left: 1618px; top: 580px; width: 140px; gap: 8px; }
+:root #actions { left: 1682px; top: 582px; width: 144px; gap: 8px; }
 :root #actions button { flex: 1 1 100% !important; padding: 0 !important; height: 72px; line-height: 70px; font-size: 27px; }
 :root #actions .b-end { white-space: normal; line-height: 30px; }
-:root #refBtn { left: 1618px; top: 740px; width: 140px; height: 74px; line-height: 72px; padding: 0; font-size: 24px; letter-spacing: 0; background-image: linear-gradient(rgba(255, 225, 180, .1), rgba(0, 0, 0, .22)), url(../img/leder.webp); }
-:root #hint { left: 850px; top: 52px; width: auto; max-width: 900px; transform: translateX(-50%); font-size: 26px; line-height: 31px; padding: 10px 24px; z-index: 8; text-align: center; }
+:root #refBtn { left: 1682px; top: 740px; width: 144px; height: 74px; line-height: 72px; padding: 0; font-size: 24px; letter-spacing: 0; background-image: linear-gradient(rgba(255, 225, 180, .1), rgba(0, 0, 0, .22)), url(../img/leder.webp); }
+:root #hint { left: 880px; top: 52px; width: auto; max-width: 900px; transform: translateX(-50%); font-size: 26px; line-height: 31px; padding: 10px 24px; z-index: 8; text-align: center; }
 
 /* ---------- Spielfeld ---------- */
 :root .banner { width: 72px; height: 49px; } :root .bsvg .num { font-size: 27px; }
-:root .lab { height: 29px; padding: 0 12px 0 27px; max-width: 164px; font-size: 23px; line-height: 28px; }
+:root .lab { height: 29px; padding: 0 12px 0 27px; max-width: 173px; font-size: 24px; line-height: 28px; }
 :root .lab::before { left: 9px; top: 8px; width: 13px; height: 13px; }
-:root .lab.long { font-size: 20px; padding: 0 7px 0 23px; } :root .lab.long::before { left: 6px; }
+:root .lab.long { font-size: 21px; padding: 0 7px 0 23px; } :root .lab.long::before { left: 6px; }
 /* Karten auf dem Feld: ohne Namensfeld, dafür Zahl und Bild größer */
 :root .cw.board .card { height: 88px; }
 :root .cw.board .unit, :root .cw.board .name { display: none; }
@@ -91,7 +91,7 @@
 :root .pdisc { width: 1500px; } :root .pdisc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } :root .pdisc .dcards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; min-height: 230px; } :root .pdisc .mini { width: 154px; height: 214px; }
 
 /* ---------- Formationen ---------- */
-:root #ref { left: auto; right: 262px; bottom: 34px; width: 940px; padding: 26px 36px 24px; }
+:root #ref { left: auto; right: 194px; bottom: 34px; width: 940px; padding: 26px 36px 24px; }
 :root #ref h3 button { height: 66px; line-height: 64px; padding: 0 30px; font-size: 27px; }
 :root #ref li { grid-template-columns: 38px 1fr auto; gap: 14px; padding: 9px 0; } :root #ref li b { font-size: 33px; } :root #ref li small { font-size: 25px; }
 :root #ref .ex { gap: 8px; } :root #ref .ex span { width: 50px; height: 64px; font-size: 33px; line-height: 36px; border-radius: 6px; } :root #ref .ex .sym { width: 18px; height: 18px; }

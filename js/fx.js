@@ -4,18 +4,19 @@
   const NB = root.NB;
 
   /* ---------- Layout: Handy quer, 1852×856 Einheiten = 2 je Bildpunkt eines iPhone 13 Pro Max ---------- */
-  const BS = 1.5, BCH = 88; // Kartengröße auf dem Spielbrett: ohne Namensfeld, niedrigeres Bild
+  const BS = 1.65, BCH = 88; // Kartengröße auf dem Spielbrett: ohne Namensfeld, niedrigeres Bild
   const L = NB.L = {
-    W: 1852, H: 856, COL0: 94, COLW: 168, BS, BCH, FLAGY: 386, MY0: 444, OPP0: 194, STEP: 50,
+    W: 1852, H: 856, COL0: 88, COLW: 176, BS, BCH, FLAGY: 386, MY0: 444, OPP0: 181, STEP: 55, STEPM: 46, // STEPM: engerer Abstand im Unterholz (vier Karten)
+   
     WALL: [330, 440], LAB: [331, 410], FLAG: [36, 361], HIT: [444, 276], ENV: [40, 358, 0.42, 14],
-    HAND: { x: 850, y: 724, s: 1.9, sp: 196, w: 1310 }, OPPHAND: { x: 1480, y: 1, s: 0.29, sp: 30, w: 230 },
-    DECK_T: { x: 1625, y: 376 }, DECK_X: { x: 1625, y: 104 }, DS: 1.25, // Stapel in der rechten Leiste
+    HAND: { x: 880, y: 728, s: 2, sp: 206, w: 1390 }, OPPHAND: { x: 1552, y: 1, s: 0.29, sp: 30, w: 230 },
+    DECK_T: { x: 1692, y: 380 }, DECK_X: { x: 1692, y: 108 }, DS: 1.25, // Stapel in der rechten Leiste
     DISC: { x: 1660, me: 130, ai: 130, s: 0.6 },
     CW: 96, CH: 134, BW: 96 * BS, BH: BCH * BS,
     colX: f => L.COL0 + f * L.COLW + (L.COLW - L.CW * L.BS) / 2,
     colC: f => L.COL0 + f * L.COLW + L.COLW / 2,
-    mySlotY: i => L.MY0 + L.STEP * i,
-    oppSlotY: i => L.OPP0 - L.STEP * i
+    mySlotY: (i, mud) => L.MY0 + (mud ? L.STEPM : L.STEP) * i,
+    oppSlotY: (i, mud) => L.OPP0 - (mud ? L.STEPM : L.STEP) * i
   };
 
   const FX = NB.FX = {};
@@ -37,7 +38,7 @@
   // Nebel: langsam treibende Wolken über dem ganzen Kartenstapel beider Seiten, über den Kopfzeilen etwas dünner,
   // damit die Werte lesbar bleiben. Je Fahne eine eigene kleine Leinwand in der Kartenebene: unter der Hand.
   const FK = L.BS / 1.15, FOG_W = Math.round(150 * FK), FOG_Y0 = 0, FOG_H = L.H;
-  const GY0 = L.oppSlotY(3) - 8, GY1 = L.mySlotY(3) + L.BH + 2; // Waldboden im Unterholz
+  const GY0 = L.oppSlotY(3, true) - 8, GY1 = L.mySlotY(3, true) + L.BH + 2; // Waldboden im Unterholz
   let clouds = [];
   FX.init = function (back, front) {
     bcv = back; fcv = front; bctx = back.getContext('2d'); fctx = front.getContext('2d');
@@ -129,8 +130,8 @@
       }
       const cw = L.BW, ch = L.BH, sx = L.colX(f);
       bctx.setLineDash([7, 5]); bctx.lineWidth = 2; bctx.strokeStyle = 'rgba(150,170,110,0.55)';
-      bctx.beginPath(); bctx.roundRect(sx - 4, L.mySlotY(0) - 4, cw + 8, L.mySlotY(3) - L.mySlotY(0) + ch + 8, 12); bctx.stroke();
-      bctx.beginPath(); bctx.roundRect(sx - 4, L.oppSlotY(3) - 4, cw + 8, L.oppSlotY(0) - L.oppSlotY(3) + ch + 8, 12); bctx.stroke();
+      bctx.beginPath(); bctx.roundRect(sx - 4, L.mySlotY(0) - 4, cw + 8, L.mySlotY(3, true) - L.mySlotY(0) + ch + 8, 12); bctx.stroke();
+      bctx.beginPath(); bctx.roundRect(sx - 4, L.oppSlotY(3, true) - 4, cw + 8, L.oppSlotY(0) - L.oppSlotY(3, true) + ch + 8, 12); bctx.stroke();
       bctx.setLineDash([]);
       bctx.restore();
     }
@@ -168,7 +169,7 @@
       g.clearRect(0, 0, FOG_W, FOG_H);
       for (const p of [0, 1]) {
         F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.06;
-        const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1) : L.oppSlotY(0)) + L.BH - 4 - FOG_Y0;
+        const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1, mud[f].target)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1, mud[f].target) : L.oppSlotY(0)) + L.BH - 4 - FOG_Y0;
         const art = y1 - L.BH + 42 * FK, h = y1 - y0;
         g.save(); g.beginPath(); g.rect(0, y0 - (p ? 26 : 2), FOG_W, h + (p ? 28 : 26)); g.clip(); // Mauer mit Fahne und Plaketten bleibt frei
         const hz = g.createLinearGradient(0, y0 - 12, 0, y1 + 14); // feiner Dunst zwischen den Wolken
@@ -184,7 +185,7 @@
         // Zahl und Farbsymbole jeder Karte scheinen durch
         g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;
         for (let k = 0; k < Math.round(F.n[p]); k++) {
-          const y = (p === 0 ? L.mySlotY(k) : L.oppSlotY(k)) + 19 * FK - FOG_Y0;
+          const y = (p === 0 ? L.mySlotY(k, mud[f].target) : L.oppSlotY(k, mud[f].target)) + 19 * FK - FOG_Y0;
           g.save(); g.translate(FOG_W / 2, y); g.scale(FK, 0.4 * FK);
           const q = g.createRadialGradient(0, 0, 0, 0, 0, 50);
           q.addColorStop(0, 'rgba(0,0,0,0.86)'); q.addColorStop(0.6, 'rgba(0,0,0,0.6)'); q.addColorStop(1, 'rgba(0,0,0,0)');
