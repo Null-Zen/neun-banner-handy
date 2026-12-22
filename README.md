@@ -10,7 +10,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 
 ## Bedienung
 
-- Karte antippen, dann die Fahnenspalte. Noch einmal auf die Karte tippen bricht ab.
+- Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte tippen bricht ab.
 - Lange drücken zeigt eine Karte groß, bei Fahnen und Stapeln einen Hinweis.
 - Oben links stehen die gewonnenen Fahnen, oben rechts die Handkarten des Pakts: grün Truppen, violett Taktik.
 - Verlauf, Ablage, Regeln und Optionen: Knopf **Menü**.

@@ -437,6 +437,11 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 /* Hand: schaut halb hervor, die gewählte Karte kommt hoch */
 :root .cw.hand:hover .face, :root .cw.target:hover .face, :root .deck.can:hover .face { transform: none; }
 :root .cw.hand.sel .face, :root .cw.hand.sel:hover .face { transform: translateY(-36px); }
+/* Karte am Finger: folgt sofort, das Ziel darunter leuchtet */
+:root .cw.hand, :root .cw.board.target, :root .cw.board.picked { touch-action: none; }
+:root .cw.drag { pointer-events: none; } :root .cw.drag .face, :root .cw.hand.sel.drag .face { transform: none; transition: none; box-shadow: 0 0 0 2.5px #ffd976, 0 14px 22px rgba(0, 0, 0, .6); }
+:root .colhit.over { background: linear-gradient(rgba(255, 222, 140, .38), rgba(255, 222, 140, .14)); box-shadow: inset 0 0 0 3px #ffd976; }
+:root .cw.board.over .face { box-shadow: 0 0 0 4px #ffd976, 0 0 26px #ffd976; }
 :root .banner.target:hover, :root .banner.claimable:hover { transform: none; }
 
 /* ---------- Hinweis und Großansicht ---------- */
@@ -2330,7 +2335,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       '<h3>Formationen (von stark nach schwach)</h3><ol><li><b>Keil</b>: gleiche Farbe, fortlaufende Werte</li><li><b>Phalanx</b>: drei gleiche Werte</li><li><b>Bataillon</b>: gleiche Farbe</li><li><b>Plänklerlinie</b>: fortlaufende Werte</li><li><b>Masse</b>: alles andere</li></ol>' +
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
-      '<h3>Bedienung</h3><p>Handkarte antippen, dann die Fahnenspalte. Noch einmal auf die Karte tippen bricht ab.</p>' +
+      '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne oder einen Stapel zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
@@ -2461,6 +2466,63 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     z.classList.add('show'); hideTip(); SND.play('click');
     return true;
   }
+  /* ---------- Karten mit dem Finger ziehen ---------- */
+  // Handkarten lassen sich auf eine Fahnenspalte ziehen, Listtaktiken auf die Zielkarte. Mit gewähltem Portal oder
+  // gewählter Bestechung lässt sich auch die leuchtende Karte auf dem Feld selbst verschieben.
+  let drag = null;
+  const toStage = e => { const r = $('#stage').getBoundingClientRect(); return { x: (e.clientX - r.left) / U.scale, y: (e.clientY - r.top) / U.scale }; };
+  function startDrag(el, e) {
+    const S = U.S, id = el.dataset.id;
+    if (!S || S.winner !== null || S.phase !== 'play' || S.current !== ME || U.busy) return false;
+    if (el.classList.contains('hand')) {
+      if (!legalMine().some(a => a.id === id)) { flashHint(id); return false; }
+      U.sel = { id, src: null };
+    } else {
+      const a = selActs().find(x => (x.t === 'traitor' || x.t === 'redeploy') && x.src && x.src.id === id);
+      if (!a) return false;
+      U.sel.src = { f: a.src.f, id };
+    }
+    SND.play('click'); render();
+    drag = { el, id, pid: e.pointerId, from: U.pos.get(id), hand: el.classList.contains('hand'), aim: !U.sel.src && selActs().some(a => a.src), over: null };
+    el.classList.add('drag'); el.style.zIndex = 900;
+    moveDrag(e);
+    return true;
+  }
+  // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
+  function dropTarget(e) {
+    const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
+    if (p.y < 40 || p.y > L.HAND.y || p.x > L.COL0 + 9 * L.COLW) return null;
+    const free = acts.find(a => a.t === 'scout');
+    if (free) return { a: free };
+    const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
+    if (col) return { a: col, f };
+    if (U.sel.src) return null;
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('.cw.board.target')).find(x => x && x !== drag.el);
+    const a = hit && acts.find(x => x.src && x.src.id === hit.dataset.id);
+    return a ? { a, card: hit } : null;
+  }
+  function moveDrag(e) {
+    // Karte schwebt über dem Finger, damit Zahl und Farbe sichtbar bleiben; beim Zielen auf eine Karte klein und ganz darüber
+    const p = toStage(e), D = drag, s = D.s = D.aim ? 0.85 : L.BS;
+    D.x = p.x - L.CW * s / 2; D.y = p.y - (D.aim ? L.CH * s + 34 : D.hand ? 150 : 100);
+    D.el.style.translate = (D.x - D.from.x) + 'px ' + (D.y - D.from.y) + 'px';
+    D.el.firstChild.style.transform = 'scale(' + s + ')';
+    const t = dropTarget(e), key = t && (t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
+    if (key !== D.over) { if (D.over) D.over.classList.remove('over'); if (key) key.classList.add('over'); D.over = key; }
+  }
+  function endDrag(e, cancelled) {
+    const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
+    if (D.over) D.over.classList.remove('over');
+    D.el.classList.remove('drag'); D.el.style.translate = '';
+    U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
+    if (t && t.card && t.a.t !== 'deserter') { U.sel.src = { f: t.a.src.f, id: t.a.src.id }; SND.play('click'); render(); return; }
+    if (t) return doHuman(t.a);
+    // Listtaktik neben die Zielkarte gelegt: bleibt gewählt, das Ziel lässt sich antippen
+    const aim = selActs().some(a => a.src);
+    if (cancelled || !aim || p.y > L.HAND.y) U.sel = null;
+    render();
+  }
+
   /* ---------- Langes Drücken: Karte groß zeigen, sonst Hinweis ---------- */
   function initTouch(st) {
     // Nichts darf die Bühne verschieben, auch nicht das Antippen halb verdeckter Karten
@@ -2468,10 +2530,13 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     addEventListener('orientationchange', () => setTimeout(fit, 250));
     const HOLD = 420; let timer = 0, x0 = 0, y0 = 0, held = false;
     const stop = () => clearTimeout(timer);
+    let grab = null;
     st.addEventListener('pointerdown', e => {
-      hideTip(); stop(); held = false; x0 = e.clientX; y0 = e.clientY;
+      if (drag) return;
+      grab = null; hideTip(); stop(); held = false; x0 = e.clientX; y0 = e.clientY;
       if (e.target.closest('#ov, #zoom, #ref')) return;
       const el = e.target.closest('.cw, .banner, .deck'); if (!el) return;
+      if (el.matches('.cw.hand, .cw.board.target, .cw.board.picked')) grab = { el, pid: e.pointerId };
       timer = setTimeout(() => {
         held = true;
         if (el.classList.contains('cw') && showZoom(el)) return;
@@ -2479,8 +2544,17 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         const tip = $('#tip'); tipXY = { x: x0, y: y0 }; tip.innerHTML = h; tip.classList.add('show'); placeTip();
       }, HOLD);
     });
-    st.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
-    for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, stop);
+    st.addEventListener('pointermove', e => {
+      if (drag) { if (e.pointerId === drag.pid) moveDrag(e); return; }
+      if (Math.hypot(e.clientX - x0, e.clientY - y0) <= 10) return;
+      stop();
+      if (grab && !held && e.pointerId === grab.pid) { const g = grab; grab = null; held = true; startDrag(g.el, e); }
+    });
+    for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, e => {
+      stop();
+      if (drag && e.pointerId === drag.pid) endDrag(e, n === 'pointercancel');
+      if (!drag) grab = null;
+    });
     // der Klick, der auf ein langes Drücken folgt, soll nichts auslösen
     st.addEventListener('click', e => { if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
     st.addEventListener('contextmenu', e => e.preventDefault());
