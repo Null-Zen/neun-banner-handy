@@ -90,11 +90,11 @@
 .k-guile .ico .y1 { fill: #ffdf7e; } .k-guile .ico .y2 { fill: #d79f34; }
 
 /* ---------- Rückseiten ---------- */
-.back { --b0: #2a4a36; --b9: #14261b; --b1: #ecc66a; --b2: #a87628; --b3: #f8eccb; background: linear-gradient(135deg, var(--b1), var(--b2) 40%, #5c3d12 75%, var(--b2)); }
-.tback { --b0: #54306f; --b9: #25123a; }
+.back { --b0: #3f7449; --b9: #1f4a2c; --b4: #38703f; --b1: #ecc66a; --b2: #a87628; --b3: #f8eccb; background: linear-gradient(135deg, var(--b1), var(--b2) 40%, #5c3d12 75%, var(--b2)); }
+.tback { --b0: #7a4bb0; --b9: #2b1450; --b4: #5a2f92; --b1: #e9eff8; --b2: #93a1ba; --b3: #c79bff; background: linear-gradient(135deg, #fff, #aab6c9 40%, #56637a 75%, #aab6c9); }
 .back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .back .b0 { fill: var(--b9); stroke: color-mix(in srgb, var(--b0) 70%, var(--b1)); stroke-width: .8; } .back::before { content: ''; }
-.back .b1 { fill: var(--b1); } .back .b2 { fill: var(--b2); } .back .b3 { fill: var(--b3); }
+.back .b1 { fill: var(--b1); } .back .b2 { fill: var(--b2); } .back .b3 { fill: var(--b3); } .back .b4 { fill: var(--b4); }
 
 /* ---------- Zustände ---------- */
 .cw.board.done .face { filter: brightness(.48) saturate(.5); }

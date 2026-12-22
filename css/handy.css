@@ -35,22 +35,22 @@
 :root #status.show { opacity: 1; }
 :root #hint { z-index: 8; }
 
-/* ---------- Leiste rechts wie das Feld: oben Pakt, unten Allianz, an der Mauer die gemeinsamen Stapel ---------- */
+/* ---------- Neben dem Feld, durch Messingleisten abgetrennt: links Ablagen und Truppenstapel, rechts Hand des Pakts, Taktikstapel mit Zählern und Knöpfe ---------- */
 :root .deck { width: 115px; height: 161px; } :root .deck .card { transform: scale(1.2); }
-:root #deckX { left: 1598px; top: 305px; } :root #deckT { left: 1729px; top: 305px; }
+:root #deckT { left: 91px; top: 305px; } :root #deckX { left: 1719px; top: 305px; }
+:root .deck:not(.can) .tback { box-shadow: 1.5px 1.5px 0 #b9c4d6, 3px 3px 0 #17112a, 4.5px 4.5px 0 #93a1ba, 6px 6px 0 #17112a, 7px 9px 14px rgba(0, 0, 0, .75); }
 :root .deck .dl { display: none; }
 :root .deck .cnt { height: 44px; min-width: 54px; font-size: 33px; line-height: 43px; right: -6px; top: -14px; }
-:root .deck::after { content: ''; position: absolute; inset: -14px -8px; } /* größere Tippfläche */
-:root #tacCount { left: 1592px; top: 286px; width: 54px; height: 200px; display: block; pointer-events: none; }
-:root #tacCount b { position: absolute; left: 0; width: 54px; height: 54px; border-radius: 50%; text-align: center; font: 900 39px/52px var(--display); color: #fff8e6; background: var(--horde); box-shadow: 0 0 0 3px #1c120a, inset 0 0 0 1.5px rgba(255, 255, 255, .25); pointer-events: auto; }
+:root .deck::after { content: ''; position: absolute; inset: 0 -8px; } /* größere Tippfläche */
+:root #tacCount { left: 1750px; top: 242px; width: 52px; height: 284px; display: block; pointer-events: none; }
+:root #tacCount b { position: absolute; left: 0; width: 52px; height: 52px; border-radius: 50%; text-align: center; font: 900 38px/50px var(--display); color: #fff8e6; background: var(--horde); box-shadow: 0 0 0 3px #1c120a, inset 0 0 0 1.5px rgba(255, 255, 255, .25); pointer-events: auto; }
 :root #tacCount .ai { top: 0; } :root #tacCount .me { bottom: 0; background: var(--ally); } :root #tacCount .wait { box-shadow: 0 0 0 4px #ffd976, 0 0 12px rgba(255, 205, 100, .6); }
-:root #tacCount b::after { content: ''; position: absolute; inset: -8px -4px -4px -4px; } :root #tacCount .me::after { inset: -4px -4px -10px -4px; }
-:root #actions { left: 1598px; top: 684px; width: 246px; gap: 6px; flex-wrap: nowrap; }
-:root #actions button { flex: 1 1 0 !important; padding: 0 !important; height: 62px; line-height: 60px; font-size: 31px; letter-spacing: 0; }
-:root #actions button:first-child:nth-last-child(2), :root #actions button:last-child:nth-child(2) { font-size: 27px; }
-:root .tr { right: auto; left: 1598px; top: 752px; } :root .tr button { width: 160px; height: 62px; font-size: 31px; padding: 0; }
-:root #refBtn { left: 1764px; top: 752px; width: 80px; height: 62px; padding: 0 !important; }
+:root #tacCount b::after { content: ''; position: absolute; inset: -4px -30px; } /* größere Tippfläche */
+:root #actions { left: 1722px; top: 538px; width: 112px; gap: 6px; flex-direction: column; flex-wrap: nowrap; }
+:root #actions button { flex: none !important; width: 112px; height: 62px; padding: 0 !important; font-size: 26px; letter-spacing: 0; }
+:root #refBtn { left: 1722px; top: 676px; width: 112px; height: 60px; padding: 0 !important; }
 :root #refBtn .gem { display: block; width: 50px; height: 50px; margin: 0 auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+:root .tr { right: auto; left: 1722px; top: 744px; } :root .tr button { width: 112px; height: 62px; font-size: 31px; padding: 0; }
 :root #actions button, :root .tr button, :root #refBtn { background-image: linear-gradient(rgba(255, 225, 180, .1), rgba(0, 0, 0, .22)), url(../img/leder.webp); }
 :root #actions .b-pass, :root #actions .b-end, :root #actions .b-scout, :root #actions .b-discard { background-image: var(--brass); }
 
@@ -80,6 +80,9 @@
   --pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4 3 10l6 6M4 10h10a5.5 5.5 0 0 1 0 11h-4' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   -webkit-mask: var(--pfeil); mask: var(--pfeil);
 }
+/* Allein ist „Zurück“ höher, mit dem Pfeil über dem Wort */
+:root #actions .b-cancel:only-child, :root #actions .b-undo:only-child { height: 100px; font-size: 30px; }
+:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before { display: block; width: 34px; height: 34px; margin: 0 auto 2px; }
 @keyframes btnrise { from { filter: brightness(1.9); transform: scale(1.07); } to { filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { :root #actions .b-cancel, :root #actions .b-undo { animation: none; } }
 
@@ -92,16 +95,16 @@
 
 /* ---------- Zug zurücknehmen: Karte liegt vorläufig, bis nachgezogen wird ---------- */
 :root .cw.fresh .face { box-shadow: 0 0 0 2.5px #e3b659, 0 3px 7px rgba(0, 0, 0, .6); }
-:root #backzone { position: absolute; left: 100px; top: 700px; width: 1474px; height: 146px; z-index: 850; box-sizing: border-box; border: 3px dashed #e3b659; border-radius: 14px; background: rgba(24, 14, 6, .74); color: #fbeccb; font: 700 40px/138px var(--display); text-align: center; pointer-events: none; }
+:root #backzone { position: absolute; left: 224px; top: 700px; width: 1486px; height: 146px; z-index: 850; box-sizing: border-box; border: 3px dashed #e3b659; border-radius: 14px; background: rgba(24, 14, 6, .74); color: #fbeccb; font: 700 40px/138px var(--display); text-align: center; pointer-events: none; }
 :root #backzone.over { background: rgba(122, 84, 24, .86); border-style: solid; border-color: #ffd976; }
 
-/* ---------- Portal: magisches Tor zum Abwerfen, über den gerade unbenutzten Stapeln ---------- */
+/* ---------- Portal: magisches Tor zum Abwerfen, über dem gerade unbenutzten Taktikstapel ---------- */
 :root .gating .deck, :root .gating #tacCount, :root .gating .cw.disc { opacity: .16; pointer-events: none; } :root .gating #tacCount b { pointer-events: none; }
 :root .gating #cards { z-index: 20; }
-:root #gate { position: absolute; z-index: 19; width: 186px; height: 186px; margin: -93px 0 0 -93px; border-radius: 50%; cursor: pointer; transition: transform .16s, box-shadow .16s; animation: gatein .28s ease-out;
+:root #gate { position: absolute; z-index: 19; width: 126px; height: 126px; margin: -63px 0 0 -63px; border-radius: 50%; cursor: pointer; transition: transform .16s, box-shadow .16s; animation: gatein .28s ease-out;
   background: radial-gradient(#2b6f8f, #0e2236 70%); box-shadow: 0 0 0 4px #b5843a, 0 0 44px rgba(110, 210, 255, .6); }
-:root #gate .ico { width: 136px; height: 136px; margin: 0 0 0 -68px; left: 50%; top: 25px; bottom: auto; }
-:root #gate b { position: absolute; left: 50%; top: 200px; transform: translateX(-50%); font: 700 34px/40px var(--display); color: #ffdc8c; text-shadow: 0 2px 3px #000; }
+:root #gate .ico { width: 96px; height: 96px; margin: 0 0 0 -48px; left: 50%; top: 15px; bottom: auto; }
+:root #gate b { position: absolute; left: 50%; top: 134px; transform: translateX(-50%); font: 700 27px/34px var(--display); color: #ffdc8c; text-shadow: 0 2px 3px #000; }
 :root #gate.over { transform: scale(1.1); box-shadow: 0 0 0 6px #ffd976, 0 0 80px rgba(140, 225, 255, .9); }
 :root .bcard.thrown { z-index: 21; pointer-events: none; }
 @keyframes gatein { from { opacity: 0; transform: scale(.75); } }
@@ -150,7 +153,7 @@
 :root .pdisc { width: 1500px; } :root .pdisc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } :root .pdisc .dcards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; min-height: 230px; } :root .pdisc .mini { width: 154px; height: 214px; }
 
 /* ---------- Formationen ---------- */
-:root #ref { left: auto; right: 280px; bottom: 34px; width: 940px; padding: 26px 36px 24px; }
+:root #ref { left: auto; right: 150px; bottom: 34px; width: 940px; padding: 26px 36px 24px; }
 :root #ref h3 button { height: 66px; line-height: 64px; padding: 0 30px; font-size: 27px; }
 :root #ref li { grid-template-columns: 38px 1fr auto; gap: 14px; padding: 9px 0; } :root #ref li b { font-size: 33px; } :root #ref li small { font-size: 25px; }
 :root #ref .ex { gap: 8px; } :root #ref .ex span { width: 50px; height: 64px; font-size: 33px; line-height: 36px; border-radius: 6px; } :root #ref .ex .sym { width: 18px; height: 18px; }
@@ -166,3 +169,4 @@
 
 /* ---------- Knopfschrift optisch mittig: die Schriftart hat oben mehr Leerraum als unten ---------- */
 :root button, :root #actions button { line-height: 1.2 !important; padding-bottom: .15em !important; }
+

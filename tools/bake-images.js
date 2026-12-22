@@ -88,11 +88,11 @@ function field() {
   // Heerlager der Allianz in den beiden unteren Ecken
   srand(12);
   for (const [x, y, h] of [[268, 772, 104], [300, 752, 78], [1342, 780, 118], [1310, 760, 84], [1362, 740, 96], [336, 742, 58], [1276, 748, 60]]) s += keep(x, y, fir(x, y, h, '#2b4d55', '#17303c'));
-  s += '<ellipse cx="392" cy="842" rx="120" ry="56" fill="url(#fire)"/><ellipse cx="1236" cy="846" rx="120" ry="56" fill="url(#fire)"/>';
+  s += '<ellipse cx="368" cy="842" rx="120" ry="56" fill="url(#fire)"/><ellipse cx="1236" cy="846" rx="120" ry="56" fill="url(#fire)"/>';
   const tent = (x, y, ...a) => keep(x, y, tent0(x, y, ...a));
   s += tent(322, 818, 74, '#4a6698', '#2c4270', '#0e1830', '#d8b45c') + tent(446, 812, 58, '#415c8c', '#283c68', '#0e1830', '#5f95e0') + tent(300, 876, 92, '#5a78ac', '#34507f', '#0e1830', '#5f95e0');
   s += tent(1300, 822, 74, '#4a6698', '#2c4270', '#0e1830', '#5f95e0') + tent(1184, 812, 56, '#415c8c', '#283c68', '#0e1830', '#d8b45c') + tent(1322, 882, 92, '#5a78ac', '#34507f', '#0e1830', '#d8b45c');
-  for (const x of [392, 1236]) s += poly('#2a1a10', [[x - 15, 852], [x + 14, 846], [x + 15, 851], [x - 13, 857]]) + poly('#3a2414', [[x - 14, 846], [x + 15, 853], [x + 13, 857], [x - 15, 851]]) + poly('#ef7d2c', [[x - 9, 850], [x - 11, 838], [x - 5, 842], [x - 1, 824], [x + 5, 838], [x + 9, 833], [x + 10, 846], [x + 6, 851]]) + poly('#ffd873', [[x - 4, 850], [x - 4, 842], [x, 834], [x + 4, 842], [x + 4, 850]]);
+  for (const x of [368, 1236]) s += poly('#2a1a10', [[x - 15, 852], [x + 14, 846], [x + 15, 851], [x - 13, 857]]) + poly('#3a2414', [[x - 14, 846], [x + 15, 853], [x + 13, 857], [x - 15, 851]]) + poly('#ef7d2c', [[x - 9, 850], [x - 11, 838], [x - 5, 842], [x - 1, 824], [x + 5, 838], [x + 9, 833], [x + 10, 846], [x + 6, 851]]) + poly('#ffd873', [[x - 4, 850], [x - 4, 842], [x, 834], [x + 4, 842], [x + 4, 850]]);
   for (const [x, y, h] of [[256, 900, 130], [1356, 904, 134]]) s += keep(x, y, fir(x, y, h, '#1e3a44', '#0f222e'));
   return s;
 }
@@ -140,24 +140,26 @@ function wall(x0, x1, y0, y1, seed) {
   return s + '<path fill="#e08a5a" opacity=".42" d="M' + x0 + ' ' + y0 + 'H' + x1 + 'v2.500H' + x0 + 'z"/><path fill="#0a0a14" opacity=".6" d="M' + x0 + ' ' + (y1 - 4) + 'H' + x1 + 'v5H' + x0 + 'z"/>';
 }
 
-// Handy quer (1852 × 856): Feld über die ganze Breite, rechts ein schmaler Eichenpfosten mit Stapeln und Knöpfen
+// Handy quer (1852 × 856): Feld über die ganze Breite, an beiden Seiten je ein Streifen für Stapel, Ablagen und Knöpfe
 function stage() {
-  const W = 1852, H = 856, XR = 1588, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
+  const W = 1852, H = 856, XR = W, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
   const f = field(), top = w0 / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
   let s = defs + '<clipPath id="ct"><rect x="0" y="0" width="' + XR + '" height="' + (w0 + 6) + '"/></clipPath><clipPath id="cb"><rect x="0" y="' + (w1 - 6) + '" width="' + XR + '" height="' + (H - w1 + 6) + '"/></clipPath>';
+  const T0 = 219, T1 = 1715; // Trennlinien: nur dazwischen steht die Mauer
+  s += '<clipPath id="mitte"><rect x="' + T0 + '" y="0" width="' + (T1 - T0) + '" height="' + H + '"/></clipPath><clipPath id="cm"><rect x="0" y="' + (w0 - 1) + '" width="' + XR + '" height="' + (w1 - w0 + 2) + '"/></clipPath>';
   const kx = (XR / (X1 - X0)).toFixed(4);
-  s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(-14 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
+  s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(' + -14 + ' 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
+  // Übergang vom Abendrot zum Mondblau: in der Mitte steht davor die Mauer, an den Seiten bleibt er sichtbar
+  s += '<g clip-path="url(#cm)"><g transform="translate(0 ' + w0 + ') scale(' + kx + ' ' + ((w1 - w0) / 86).toFixed(4) + ') translate(' + -X0 + ' -404)">' + f + '</g></g>';
   s += '<g clip-path="url(#cb)"><g transform="translate(0 ' + w1 + ') scale(' + kx + ' ' + bot.toFixed(4) + ') translate(' + -X0 + ' -490)">' + f + '</g></g></g>';
-  for (let c = 0; c < 9; c++) { const x = 90 + c * 166 + 3.8; for (const [y, col] of [[160, '255,196,150'], [443, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
-  s += '<rect x="0" y="' + (w0 - 8) + '" width="' + XR + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
-  s += '<g filter="url(#brush)">' + wall(-20, XR + 20, w0, w1, 5) + '</g>';
-  // Pfosten rechts, Messingleiste
-  s += '<path fill="none" stroke="#000" stroke-width="26" opacity=".6" filter="url(#soft)" d="M' + (XR + 4) + ' -20V900"/><path fill="#140c07" d="M' + XR + ' 0h' + (W - XR) + 'v' + H + 'h-' + (W - XR) + 'z"/>';
-  s += '<g filter="url(#woodV)">' + oak(XR, 0, W - XR, H, 3) + '</g>';
-  // Grenze läuft durch die Leiste: oben rötlich (Pakt), unten bläulich (Allianz), dazwischen ein Absatz aus Stein
-  s += '<path fill="#7a1f1a" opacity=".2" d="M' + XR + ' 0H' + W + 'V' + w0 + 'H' + XR + 'z"/><path fill="#1d4a86" opacity=".13" d="M' + XR + ' ' + w1 + 'H' + W + 'V' + H + 'H' + XR + 'z"/>';
-  s += '<path fill="#000" opacity=".5" filter="url(#soft)" d="M' + XR + ' ' + (w0 - 8) + 'H' + W + 'V' + (w1 + 14) + 'H' + XR + 'z"/><g filter="url(#brush)">' + wall(XR, W + 40, w0, w1, 9) + '</g>';
-  s += '<path fill="none" stroke="#4a3312" stroke-width="5" d="M' + (XR + 1) + ' -5V900"/><path fill="none" stroke="#d3a54d" stroke-width="2.4" d="M' + (XR + 1) + ' -5V900"/>';
+  for (let c = 0; c < 9; c++) { const x = 221 + c * 166 + 3.8; for (const [y, col] of [[160, '255,196,150'], [443, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
+  s += '<g clip-path="url(#mitte)"><rect x="' + T0 + '" y="' + (w0 - 8) + '" width="' + (T1 - T0) + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
+  s += '<g filter="url(#brush)">' + wall(T0, T1, w0, w1, 5) + '</g></g>';
+  // Seitenbereiche durch eine durchgehende Messingleiste abgetrennt
+  for (const x of [T0, T1]) {
+    const l = (w, c, o, dx = 0) => '<path fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity="' + o + '" d="M' + (x + dx) + ' -5V' + (H + 5) + '"/>';
+    s += '<g filter="url(#soft)">' + l(26, '#000', .6) + '</g>' + l(12, '#0f0908', 1) + l(8, '#7d5519', 1) + l(5, '#c8953f', 1, -.8) + l(1.8, '#ffe2a0', 1, -1.8);
+  }
   return svg(W, H, s);
 }
 const svg = (w, h, inner) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + inner + '</svg>';

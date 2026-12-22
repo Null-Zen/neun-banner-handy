@@ -48,7 +48,7 @@
   /* ---------- Rendern ---------- */
   function buildStatic() {
     const fl = $('#flags');
-    let h = '', w = '<div class="wall" style="top:' + L.WALL[0] + 'px;width:' + (L.COL0 + 9 * L.COLW + 4) + 'px;height:' + (L.WALL[1] - L.WALL[0]) + 'px"></div>';
+    let h = '', w = '<div class="wall" style="top:' + L.WALL[0] + 'px;left:' + (L.COL0 - 4) + 'px;background-position:-' + (L.COL0 - 4) + 'px -330px;width:' + (9 * L.COLW + 4) + 'px;height:' + (L.WALL[1] - L.WALL[0]) + 'px"></div>';
     for (let f = 0; f < 9; f++) {
       const x0 = L.COL0 + f * L.COLW;
       h += '<div class="colhit" data-act="col" data-f="' + f + '" style="left:' + (x0 + 3) + 'px;top:' + L.HIT[0] + 'px;width:' + (L.COLW - 6) + 'px;height:' + L.HIT[1] + 'px"></div>' +
@@ -84,8 +84,8 @@
     });
     // gegnerische Hand (Rückseiten; Truppen/Taktik ist öffentlich erkennbar)
     const oh = S.hands[AI].slice().sort((a, b) => (NB.isTroop(a) ? 0 : 1) - (NB.isTroop(b) ? 0 : 1));
-    const Oh = L.OPPHAND, OS = Oh.s, osp = Math.min(Oh.sp, Oh.w / Math.max(1, oh.length - 1)); // Fächer oben in der Leiste
-    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i - (oh.length - 1) / 2) * osp, y: Oh.y, s: OS, z: 200 + i, back: true }));
+    const Oh = L.OPPHAND, ost = Math.min(Oh.step, (Oh.h - 134 * Oh.s) / Math.max(1, oh.length - 1)); // rechts oben untereinander: erst Truppen, dann Taktik
+    oh.forEach((id, i) => out.push({ id, x: Oh.x, y: Oh.y + i * ost, s: Oh.s, z: 200 + i, back: true }));
     // Fahnen
     S.flags.forEach((fl, f) => {
       for (const p of [ME, AI]) fl.side[p].forEach((e, i) => {
@@ -99,7 +99,7 @@
     });
     // Ablagen (Listtaktiken + Abwurf)
     for (const p of [ME, AI]) S.discards[p].forEach((id, i) => {
-      out.push({ id, x: L.DISC.x[i % 2], y: (p === AI ? L.DISC.ai : L.DISC.me) + Math.floor(i / 2) * L.DISC.step, s: L.DISC.s, z: 40 + i, cls: 'disc' });
+      out.push({ id, x: L.DISC.x, y: (p === AI ? L.DISC.ai : L.DISC.me) + i * Math.min(L.DISC.step, (L.DISC.h[p] - 134) / Math.max(1, S.discards[p].length - 1)), s: L.DISC.s, z: 40 + i, cls: 'disc' });
     });
     return out;
   }
@@ -299,7 +299,7 @@
       }
     } else if (S.phase === 'draw') {
       if (NB.canDraw(S, ME)) st = 'Ziehe eine Karte vom Truppen- oder Taktikstapel.';
-      else { st = 'Keine Karte zu ziehen.'; btns.push(['end', canUndo() ? 'Beenden' : 'Zug beenden']); }
+      else { st = 'Keine Karte zu ziehen.'; btns.push(['end', 'Beenden']); }
     } else if (S.phase === 'scout-draw') st = 'Kundschafter: Ziehe noch ' + S.scout.draw + ' Karte(n).';
     else if (S.phase === 'scout-return') st = 'Kundschafter: Lege noch ' + S.scout.ret + ' Handkarte(n) zurück (antippen).';
     if (canUndo()) btns.unshift(['undo', 'Zurück']);
@@ -612,9 +612,9 @@
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
         '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Das Fernrohr lässt sich auch antippen.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen rechts offen; antippen zeigt alle größer.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle größer.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
-      '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt oben, Allianz unten). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
+      '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt darüber, Allianz darunter). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
       '<h4>Moraltaktiken (wie Truppen gelegt)</h4><ul>' + tl('leaderA') + tl('leaderB') + tl('cavalry') + tl('shield') + '</ul>' +
       '<h4>Umgebungstaktiken (auf eine Fahne)</h4><ul>' + tl('fog') + tl('mud') + '</ul>' +
@@ -728,7 +728,7 @@
   function showTip(el, x, y) {
     const heap = el.matches('.cw.disc'), h = heap ? discTip() : tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
     // Punktestand und Taktikzähler bleiben neben dem Fenster sichtbar
-    tipXY = { x: el.classList.contains('side') ? r.right : heap || el.matches('#tacCount, .deck') ? $('#tacCount').getBoundingClientRect().left : x, y }; tip.innerHTML = h;
+    tipXY = { x: heap || el.matches('.side, #deckT') ? r.right : el.matches('#tacCount, #deckX') ? $('#deckX').getBoundingClientRect().left : x, y }; tip.innerHTML = h;
     tip.classList.toggle('big', heap || el.matches('.banner, .side, #tacCount, .deck')); tip.classList.add('show'); placeTip();
     return true;
   }
@@ -880,7 +880,7 @@
   }
   function openFan(f, p, ids, ok) {
     const lay = document.createElement('div'), w = L.BW * FAN, gap = 22, total = ids.length * (w + gap) - gap;
-    const mid = Math.max(96 + total / 2, Math.min(L.COL0 + 9 * L.COLW - 12 - total / 2, L.colC(f))), y = p === ME ? 596 : 184;
+    const mid = Math.max(L.COL0 + 12 + total / 2, Math.min(L.COL0 + 9 * L.COLW - 12 - total / 2, L.colC(f))), y = p === ME ? 596 : 184;
     lay.id = 'fan';
     const cards = ids.map((id, i) => {
       const q = U.pos.get(id);
@@ -920,7 +920,7 @@
 
   /* ---------- Symbol rechts: Portal (Karte abwerfen) und Kundschafter (aussenden) ---------- */
   // Es steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte darauf ziehen.
-  const GATE = { x: 1721, y: 386, r: 118 };
+  const GATE = { x: 1780, y: 380, r: 96 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
   const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
   // Beim Portal erst, wenn die Feldkarte gewählt ist

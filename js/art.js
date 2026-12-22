@@ -288,12 +288,18 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
 
   /* ---------- Rückseiten ---------- */
   const corner = (() => { const one = 'M8 8h20l-5 5H13v10l-5 5z M16 16h6l-6 6z'; return '<path class="b1" d="' + one + '"/><path class="b1" transform="translate(96 0) scale(-1 1)" d="' + one + '"/><path class="b1" transform="translate(0 134) scale(1 -1)" d="' + one + '"/><path class="b1" transform="translate(96 134) scale(-1 -1)" d="' + one + '"/>'; })();
+  // Oben auf jeder Rückseite ein helles Band mit Zeichen: auch übereinandergelegt sind Truppen und Taktik zu unterscheiden
   const BACK = {
-    // Truppen: neun Fahnenspitzen um einen Schild
-    u: (() => { let r = ''; for (let i = 0; i < 9; i++) r += '<g transform="translate(48 67) rotate(' + i * 40 + ')"><path class="b1" d="M0-37l5 9-5 8z"/><path class="b2" d="M0-37l-5 9 5 8z"/></g>'; return r + '<path class="b1" d="M34 55l14-4v32c-9-5-14-10-14-17z"/><path class="b2" d="M62 55l-14-4v32c9-5 14-10 14-17z"/><path class="b3" d="M40 60l8-2.5 8 2.5v6l-8 4-8-4z"/>'; })(),
-    // Taktik: Auge im achteckigen Bannring
-    t: '<path class="b1" fill-rule="evenodd" d="' + oct(48, 67, 33) + oct(48, 67, 28) + '"/><path class="b2" d="' + 'M60.6 36.5L78.5 54.4V79.6L60.6 97.5 58.7 92.9 73.9 77.7V56.3L58.7 41.1z' + '"/>' +
-      '<path class="b1" d="M24 67l12-10 12-4v28l-12-4z"/><path class="b2" d="M72 67L60 57l-12-4v28l12-4z"/><path class="b3" d="' + oct(48, 67, 9.5) + '"/><path class="b1" d="M48 59.5v15l-3.5-7.5z"/><path class="b2" d="M48 59.5v15l3.5-7.5z"/><path class="b1" d="M48 41l3 5-3 5-3-5z M48 83l3 5-3 5-3-5z"/>'
+    // Truppen: Grün und Gold, Schild vor gekreuzten Schwertern
+    u: (() => {
+      const sword = a => '<g transform="translate(48 77) rotate(' + a + ')"><path class="b1" d="M0-45l4 7v46H0z"/><path class="b2" d="M0-45l-4 7v46h4z"/><path class="b2" d="M-11 8h22v5h-22z"/><path class="b1" d="M-2.500 13h5v13h-5z"/><circle class="b2" cy="29" r="4"/></g>';
+      return '<path class="b4" d="M5 9l4-4h78l4 4v14.500H5z"/><path class="b2" d="M5 23.500h86v1.800H5z"/><path class="b1" d="M41 8h14v6c0 4-3 6-7 7.500-4-1.500-7-3.500-7-7.500z"/><path class="b2" d="M48 8h7v6c0 4-3 6-7 7.500z"/><path class="b1" d="M13 14.500l5-3h16v6H18z M83 14.500l-5-3H62v6h16z"/>' +
+        sword(42) + sword(-42) + '<path class="b0" d="M29 56l19-6 19 6v20c0 11-8 18-19 23-11-5-19-12-19-23z"/><path class="b1" d="M32 58l16-5v43c-10-4.500-16-11-16-20z"/><path class="b2" d="M64 58l-16-5v43c10-4.500 16-11 16-20z"/><path class="b3" d="M39 63l9-3 9 3v12c0 6-3.500 9.500-9 12.500-5.500-3-9-6.500-9-12.500z"/>';
+    })(),
+    // Taktik: Violett und Silber, Auge im achteckigen Bannring
+    t: '<path class="b4" d="M5 9l4-4h78l4 4v14.500H5z"/><path class="b2" d="M5 23.500h86v1.800H5z"/><path class="b1" d="M33 14.500C38 8.500 58 8.500 63 14.500 58 20.500 38 20.500 33 14.500z"/><circle class="b0" cx="48" cy="14.500" r="4.200"/><path class="b1" d="M20 9l4 5.500-4 5.500-4-5.500z M76 9l4 5.500-4 5.500-4-5.500z"/>' +
+      '<g transform="translate(0 9)"><path class="b1" fill-rule="evenodd" d="' + oct(48, 67, 37) + oct(48, 67, 31) + '"/><path class="b2" d="M62 33l20 20v28l-20 20-2.300-5.500L76.500 78.700V55.300L59.700 38.500z"/>' +
+      '<path class="b1" d="M20 67C32 49 64 49 76 67 64 85 32 85 20 67z"/><path class="b2" d="M76 67C64 85 32 85 20 67z"/><circle class="b3" cx="48" cy="67" r="12"/><path class="b0" d="M48 57l4.500 10-4.500 10-4.500-10z"/></g>'
   };
   NB.backFace = function (tactic) {
     return '<div class="face back ' + (tactic ? 'tback' : 'uback') + '"><svg viewBox="0 0 96 134" aria-hidden="true"><path class="b0" d="M5 9l4-4h78l4 4v116l-4 4H9l-4-4z"/>' + corner + BACK[tactic ? 't' : 'u'] + '</svg></div>';
