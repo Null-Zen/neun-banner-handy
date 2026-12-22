@@ -11,6 +11,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 ## Bedienung
 
 - Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte tippen bricht ab.
+- „Zurück“ nimmt den eigenen Zug zurück, solange noch keine Karte gezogen wurde. Die golden umrandete Karte lässt sich auch wieder auf die Hand ziehen.
 - Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln, Punktestand und Taktikzählern einen Hinweis.
 - Listtaktik auf einen Stapel: Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.

@@ -20,7 +20,7 @@
   U.render = () => render();
 
   /* ---------- Speichern ---------- */
-  function snapshot() { return { S: U.S, opts: U.opts, match: U.match }; }
+  function snapshot() { return { S: U.S, undo: U.undo, opts: U.opts, match: U.match }; }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* kein Speicher */ } }
   function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 
@@ -92,9 +92,10 @@
         let cls = 'board' + (fl.owner !== null ? ' done' : '') + (NB.hasMud(fl) ? ' mud' : '');
         if (tg.bcards.has(e.id) && ((U.sel && NB.card(U.sel.id).t === 'redeploy') ? p === ME : p === AI)) cls += ' target' + (p === AI ? ' foe' : '');
         if (U.sel && U.sel.src && U.sel.src.id === e.id) cls += ' picked';
+        if (U.undo && U.undo.id === e.id) cls += ' fresh';
         out.push({ id: e.id, x: L.colX(f), y: slotY(p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
       });
-      fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' }));
+      fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' + (U.undo && U.undo.id === e.id ? ' fresh' : '') }));
     });
     // Ablagen (Listtaktiken + Abwurf)
     for (const p of [ME, AI]) S.discards[p].forEach((id, i) => {
@@ -299,9 +300,10 @@
       }
     } else if (S.phase === 'draw') {
       if (NB.canDraw(S, ME)) st = 'Ziehe eine Karte vom Truppen- oder Taktikstapel.';
-      else { st = 'Keine Karte zu ziehen.'; btns.push(['end', 'Zug beenden']); }
+      else { st = 'Keine Karte zu ziehen.'; btns.push(['end', canUndo() ? 'Beenden' : 'Zug beenden']); }
     } else if (S.phase === 'scout-draw') st = 'Kundschafter: Ziehe noch ' + S.scout.draw + ' Karte(n).';
     else if (S.phase === 'scout-return') st = 'Kundschafter: Lege noch ' + S.scout.ret + ' Handkarte(n) zurück (antippen).';
+    if (canUndo()) btns.unshift(['undo', 'Zurück']);
     if (myTurn && !U.busy && NB.claimable(S, ME).length && !U.opts.autoClaim) hint = 'Eine Fahne leuchtet: Tippe sie an, um sie zu beanspruchen.';
     const tac = NB.canPlayTactic(S, ME);
     $('#tacCount').innerHTML = '<span class="tk me' + (tac ? '' : ' wait') + '"><b>' + S.tacticsPlayed[ME] + '</b>Allianz</span><em>gespielt</em><span class="tk ai"><b>' + S.tacticsPlayed[AI] + '</b>Pakt</span>';
@@ -414,9 +416,18 @@
   function doHuman(a, at) {
     const S = U.S, pre = at || preFx(a);
     U.sel = null;
+    // Bis zum Nachziehen lässt sich der Zug zurücknehmen: Stand davor und die Karte, die vorläufig daliegt
+    U.undo = { S: NB.clone(S), id: a.src ? a.src.id : a.id };
     NB.apply(S, ME, a);
     actionFx(a, ME, pre);
     render(); afterMyPlay();
+  }
+
+  const canUndo = () => !!U.undo && !U.busy && U.S.current === ME && U.S.winner === null;
+  function undoPlay() {
+    if (!canUndo()) return;
+    U.S = U.undo.S; U.undo = null; U.sel = null;
+    SND.play('draw'); render(); save();
   }
 
   async function afterMyPlay() {
@@ -427,19 +438,19 @@
       await claimAll(ME); U.busy = false;
       if (S.winner !== null) return endGame();
     }
-    if (!NB.canDraw(S, ME) && U.opts.autoClaim) { await wait(350); return endMyTurn(); }
+    if (!NB.canDraw(S, ME) && U.opts.autoClaim && !U.undo) { await wait(350); return endMyTurn(); }
     render();
   }
 
   function endMyTurn() {
-    const S = U.S;
+    const S = U.S; U.undo = null;
     NB.endTurn(S); save(); render();
     if (S.winner !== null) return endGame();
     aiTurn();
   }
 
   function myDraw(kind) {
-    const S = U.S;
+    const S = U.S; U.undo = null;
     const wasScout = S.phase === 'scout-draw';
     NB.draw(S, ME, kind); SND.play('draw'); save();
     if (!wasScout && S.current === AI) { render(); aiTurn(); } else render();
@@ -498,7 +509,7 @@
 
   /* ---------- Spielende ---------- */
   function endGame() {
-    const S = U.S;
+    const S = U.S; U.undo = null;
     render();
     if (!S.scored) {
       S.scored = true;
@@ -551,7 +562,7 @@
     closeOverlay();
     $('#cards').querySelectorAll('.cw, .thicket, .vacant').forEach(el => el.remove()); U.pos = new Map(); U.spot = null;
     U.S = NB.createGame({ starter, advanced: U.opts.advanced });
-    U.sel = null; U.busy = false;
+    U.sel = null; U.undo = null; U.busy = false;
     NB.log(U.S, starter, 'beginnt die Schlacht');
     render(); save();
     // Austeilen sichtbar machen
@@ -590,6 +601,7 @@
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
       '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
+        '<p><b>Zurück</b> nimmt deinen Zug zurück, solange du noch keine Karte gezogen hast. Du kannst die golden umrandete Karte auch wieder auf die Hand ziehen.</p>' +
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
@@ -755,6 +767,7 @@
   }
   function startDrag(el, e, p0, from) { // p0: wo der Finger aufgesetzt hat
     const S = U.S, id = el.dataset.id;
+    if (el.classList.contains('fresh')) return startBack(el, e, p0);
     if (!S || S.winner !== null || S.phase !== 'play' || S.current !== ME || U.busy) return false;
     if (el.classList.contains('hand')) {
       if (!legalMine().some(a => a.id === id)) { flashHint(id); return false; }
@@ -773,6 +786,15 @@
     drag = { el, id, pid: e.pointerId, from: U.pos.get(id), hand: el.classList.contains('hand'), aim: !U.sel.src && selActs().some(a => a.src), over: null };
     drag.lim = drag.hand ? Math.min(L.HAND.y, p0.y - 40) : L.HAND.y; // erst ein Stück über dem Startpunkt wird abgelegt
     el.classList.add('drag'); el.style.zIndex = 900;
+    moveDrag(e);
+    return true;
+  }
+  // Vorläufig gelegte Karte zurück auf die Hand ziehen
+  function startBack(el, e, p0) {
+    if (!canUndo()) return false;
+    const z = document.createElement('div'); z.id = 'backzone'; z.textContent = 'Zurück auf die Hand'; $('#cards').appendChild(z);
+    drag = { el, id: el.dataset.id, pid: e.pointerId, from: U.pos.get(el.dataset.id), back: z, over: false, lim: Math.min(810, Math.max(L.HAND.y - GRAB, p0.y + 40)) };
+    SND.play('click'); el.classList.add('drag'); el.style.zIndex = 900;
     moveDrag(e);
     return true;
   }
@@ -796,6 +818,7 @@
     D.x = p.x - L.CW * s / 2; D.y = p.y - (D.aim ? L.CH * s + 34 : D.hand ? 150 : 100);
     D.el.style.translate = (D.x - D.from.x) + 'px ' + (D.y - D.from.y) + 'px';
     D.el.firstChild.style.transform = 'scale(' + s + ')';
+    if (D.back) { D.over = p.y > D.lim; D.back.classList.toggle('over', D.over); return; }
     const t = dropTarget(e), key = t && (t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
     if (key !== D.over) {
       document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
@@ -805,10 +828,11 @@
     }
   }
   function endDrag(e, cancelled) {
-    const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
+    const D = drag, t = cancelled || D.back ? null : dropTarget(e), p = toStage(e); drag = null;
     document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = '';
     U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
+    if (D.back) { D.back.remove(); if (D.over && !cancelled) undoPlay(); else render(); return; }
     if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
     if (t) return doHuman(t.a);
     if (!D.hand) return unpick();
@@ -949,7 +973,7 @@
         return;
       }
       const el = e.target.closest('.cw, .banner, .deck, .side, #tacCount');
-      const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked') ? el : e.target.closest('button, .banner, .deck, .side') ? null : handAbove(e);
+      const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked, .cw.fresh') ? el : e.target.closest('button, .banner, .deck, .side') ? null : handAbove(e);
       if (g) grab = { el: g, pid: e.pointerId, p: toStage(e) };
       if (!el) return;
       timer = setTimeout(() => {
@@ -1002,6 +1026,7 @@
     if (act === 'deck') { if (myTurn && (S.phase === 'draw' || S.phase === 'scout-draw') && t.classList.contains('can')) myDraw(t.dataset.kind); return; }
     if (act === 'btn-pass') { if (myTurn) doHuman({ t: 'pass' }); return; }
     if (act === 'btn-end') { if (myTurn && S.phase === 'draw' && !NB.canDraw(S, ME)) endMyTurn(); return; }
+    if (act === 'btn-undo') return undoPlay();
     if (act === 'btn-cancel') { U.sel = null; render(); return; }
     const acts = selActs();
     if (act === 'btn-scout') { const a = acts.find(x => x.t === 'scout'); if (a) doHuman(a); return; }
@@ -1099,7 +1124,7 @@
     if (d) {
       if (d.opts) Object.assign(U.opts, d.opts);
       if (d.match) Object.assign(U.match, d.match);
-      if (d.S && d.S.v === 1 && d.S.origin) U.S = d.S;
+      if (d.S && d.S.v === 1 && d.S.origin) { U.S = d.S; U.undo = d.undo || null; }
     }
     SND.on = U.opts.sound;
     applyTipSize();
