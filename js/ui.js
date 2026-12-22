@@ -179,7 +179,7 @@
       const tf = 'rotate(' + r + 'deg) scale(' + s + ')';
       inner.style.transform = tf;
       let prev = old.get(c.id);
-      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: 1, r: 0 } : { x: DECK_X.x, y: DECK_X.y, s: 1, r: 0 };
+      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: L.DS, r: 0 } : { x: DECK_X.x, y: DECK_X.y, s: L.DS, r: 0 };
       if (prev && (prev.x !== c.x || prev.y !== c.y || prev.s !== s || prev.r !== r) && !FX.reduced) {
         const moving = Math.abs(prev.x - c.x) + Math.abs(prev.y - c.y) > 2;
         if (moving) el.style.zIndex = 900;
@@ -345,7 +345,7 @@
       }
       case 'scout':
         SND.play('tactic');
-        later(200, () => { FX.ring(DECK_T.x + 48, DECK_T.y + 67, '#bfe3ff', 90); FX.ring(DECK_X.x + 48, DECK_X.y + 67, '#bfe3ff', 90); });
+        later(200, () => { FX.ring(DECK_T.x + 48 * L.DS, DECK_T.y + 67 * L.DS, '#bfe3ff', 90); FX.ring(DECK_X.x + 48 * L.DS, DECK_X.y + 67 * L.DS, '#bfe3ff', 90); });
         break;
       case 'deserter':
         SND.play('steal');

@@ -27,18 +27,20 @@
 :root #log, :root .tray, :root .zone, :root .cw.disc { display: none; }
 
 /* ---------- Pfosten rechts ---------- */
-:root #deckX { left: 1640px; top: 106px; } :root #deckT { left: 1640px; top: 352px; }
-:root .deck .dl { font-size: 24px; line-height: 28px; top: 142px; }
-:root .deck .cnt { height: 38px; min-width: 46px; font-size: 27px; line-height: 37px; right: -20px; top: -13px; }
+:root .deck { width: 120px; height: 168px; } :root .deck .card { transform: scale(1.25); }
+:root #deckX { left: 1625px; top: 104px; } :root #deckT { left: 1625px; top: 376px; }
+:root .deck .dl { font-size: 26px; line-height: 26px; top: 173px; }
+:root .deck .cnt { height: 42px; min-width: 52px; font-size: 31px; line-height: 41px; right: -15px; top: -10px; }
 :root .deck::after { content: ''; position: absolute; inset: -14px -24px -34px; } /* größere Tippfläche */
-:root #tacCount { left: 1618px; width: 140px; top: 286px; gap: 8px; }
+:root #tacCount { left: 1618px; width: 140px; top: 305px; gap: 10px; }
 :root #tacCount em { display: none; }
-:root .tk, :root .tk.ai { height: 44px; padding: 0 5px; border-radius: 22px; font-size: 0; }
-:root .tk b { width: 34px; height: 34px; font-size: 25px; line-height: 33px; }
-:root #actions { left: 1618px; top: 536px; width: 140px; gap: 12px; }
-:root #actions button { flex: 1 1 100% !important; padding: 0 !important; height: 78px; font-size: 27px; }
+:root .tk, :root .tk.ai { height: 60px; padding: 0 6px; border-radius: 30px; font-size: 0; }
+:root .tk b { width: 48px; height: 48px; font-size: 35px; line-height: 47px; }
+:root .tk.wait { box-shadow: inset 0 0 0 3px #ffd976, 0 0 10px rgba(255, 205, 100, .5); }
+:root #actions { left: 1618px; top: 580px; width: 140px; gap: 8px; }
+:root #actions button { flex: 1 1 100% !important; padding: 0 !important; height: 72px; line-height: 70px; font-size: 27px; }
 :root #actions .b-end { white-space: normal; line-height: 30px; }
-:root #refBtn { left: 1618px; top: 736px; width: 140px; height: 76px; padding: 0; font-size: 24px; letter-spacing: 0; background-image: linear-gradient(rgba(255, 225, 180, .1), rgba(0, 0, 0, .22)), url(../img/leder.webp); }
+:root #refBtn { left: 1618px; top: 740px; width: 140px; height: 74px; line-height: 72px; padding: 0; font-size: 24px; letter-spacing: 0; background-image: linear-gradient(rgba(255, 225, 180, .1), rgba(0, 0, 0, .22)), url(../img/leder.webp); }
 :root #hint { left: 850px; top: 52px; width: auto; max-width: 900px; transform: translateX(-50%); font-size: 26px; line-height: 31px; padding: 10px 24px; z-index: 8; text-align: center; }
 
 /* ---------- Spielfeld ---------- */

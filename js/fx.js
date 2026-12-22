@@ -9,7 +9,8 @@
     W: 1852, H: 856, COL0: 94, COLW: 168, BS, BCH, FLAGY: 386, MY0: 444, OPP0: 194, STEP: 50,
     WALL: [330, 440], LAB: [331, 410], FLAG: [36, 361], HIT: [444, 276], ENV: [40, 358, 0.42, 14],
     HAND: { x: 850, y: 724, s: 1.9, sp: 196, w: 1310 }, OPPHAND: { x: 1480, y: 1, s: 0.29, sp: 30, w: 230 },
-    DECK_T: { x: 1640, y: 352 }, DECK_X: { x: 1640, y: 106 }, DISC: { x: 1660, me: 130, ai: 130, s: 0.6 },
+    DECK_T: { x: 1625, y: 376 }, DECK_X: { x: 1625, y: 104 }, DS: 1.25, // Stapel in der rechten Leiste
+    DISC: { x: 1660, me: 130, ai: 130, s: 0.6 },
     CW: 96, CH: 134, BW: 96 * BS, BH: BCH * BS,
     colX: f => L.COL0 + f * L.COLW + (L.COLW - L.CW * L.BS) / 2,
     colC: f => L.COL0 + f * L.COLW + L.COLW / 2,
