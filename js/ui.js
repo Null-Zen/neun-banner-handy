@@ -258,12 +258,12 @@
       el.querySelector('.cnt').textContent = pile.length;
       el.dataset.kind = kind;
     }
-    showGate(discardBtn);
-    renderPanels(scoutBtn);
+    showGate(discardBtn ? 'redeploy' : scoutBtn ? 'scout' : null);
+    renderPanels();
     FXqueue();
   }
 
-  function renderPanels(scoutBtn) {
+  function renderPanels() {
     const S = U.S;
     const nF = p => S.flags.filter(f => f.owner === p).length;
     $('#pOpp .stats').innerHTML = 'Fahnen <b>' + nF(AI) + '</b>';
@@ -288,12 +288,11 @@
         st = {
           troop: 'Wähle eine Fahne für ' + nameOf(U.sel.id) + '.', morale: 'Wähle eine Fahne für ' + nameOf(U.sel.id) + '.',
           fog: 'Wähle die Fahne, die im Zaubernebel versinken soll.', mud: 'Wähle die Fahne, die im Unterholz verschwinden soll.',
-          scout: 'Kundschafter aussenden? Tippe auf „Wirken“.', deserter: 'Wähle eine gegnerische Karte, die verbannt wird.',
+          scout: 'Kundschafter aussenden? Tippe auf das Fernrohr.', deserter: 'Wähle eine gegnerische Karte, die verbannt wird.',
           traitor: U.sel.src ? 'Wähle eine deiner Fahnen für den Überläufer.' : 'Wähle eine gegnerische Truppenkarte.',
           redeploy: U.sel.src ? 'Wähle das Ziel – oder wirf die Karte ab.' : 'Wähle eine deiner Karten an einer offenen Fahne.'
         }[t];
         btns.push(['cancel', 'Zurück']);
-        if (scoutBtn) btns.unshift(['scout', 'Wirken']);
       } else {
         st = 'Dein Zug – spiele eine Karte aus.';
         if (legal.some(a => a.t === 'pass')) { btns.push(['pass', 'Passen']); hint = 'Du kannst keine Truppe mehr legen und darfst passen.'; }
@@ -591,6 +590,8 @@
     void sv;
   }
 
+  // „Zurück“ neben der Tafel, an derselben Stelle wie im Spiel, damit es nichts verdeckt
+  const sideBack = act => '<button class="ovback" data-act="' + act + '">Zurück</button>';
   function rulesScreen() {
     const T = NB.TACTICS;
     const tl = k => '<li><b>' + T[k].name + '</b>: ' + T[k].text.replace('1–10', '1\u2060–\u206010') + '</li>';
@@ -607,6 +608,7 @@
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
+        '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Das Fernrohr lässt sich auch antippen.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
@@ -615,7 +617,7 @@
       '<h4>Umgebungstaktiken (auf eine Fahne)</h4><ul>' + tl('fog') + tl('mud') + '</ul>' +
       '<h4>Listtaktiken (einmalig)</h4><ul>' + tl('scout') + tl('redeploy') + tl('deserter') + tl('traitor') + '</ul>' +
       '<h3>Die Farben</h3><p>' + NB.COLORS.map((c, i) => '<span class="chip suit' + i + '">' + NB.symSVG(i) + c.name + '</span>').join('') + '</p></section>' +
-      '</div><div class="row"><button class="primary" data-act="ov-back">Zurück</button></div></div>');
+      '</div></div>' + sideBack('ov-back'));
   }
 
   /* ---------- Menü, Verlauf und Ablage als Tafeln ---------- */
@@ -629,11 +631,11 @@
   }
   function logScreen() {
     overlay('<div class="dlg plog"><h2>Verlauf</h2><div class="list">' + U.S.log.slice(-40).reverse().map(e => '<p class="' + (e.p === ME ? 'me' : 'ai') + '"><b>' + (e.p === ME ? 'Du' : 'Pakt') + '</b> ' + esc(e.text) + '</p>').join('') +
-      '</div><div class="row"><button class="primary" data-act="ov-close">Zurück</button></div></div>');
+      '</div></div>' + sideBack('ov-close'));
   }
   function discScreen() {
     const row = p => '<h3>' + (p === ME ? 'Allianz' : 'Pakt') + '</h3><div class="dcards">' + (U.S.discards[p].map(id => '<div class="mini"><div class="card">' + NB.cardFace(id) + '</div></div>').join('') || '<p class="small">Noch keine Karten.</p>') + '</div>';
-    overlay('<div class="dlg pdisc"><h2>Ablage</h2><div class="two"><section>' + row(ME) + '</section><section>' + row(AI) + '</section></div><div class="row"><button class="primary" data-act="ov-close">Zurück</button></div></div>');
+    overlay('<div class="dlg pdisc"><h2>Ablage</h2><div class="two"><section>' + row(ME) + '</section><section>' + row(AI) + '</section></div></div>' + sideBack('ov-close'));
   }
 
   function optionsScreen() {
@@ -804,7 +806,7 @@
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
-    const out = acts.find(a => a.dst === -1);
+    const out = gateAct(acts);
     if (out && (onGate(p) || onGate({ x: drag.x + L.CW * drag.s / 2, y: drag.y + L.BH / 2 }))) return { a: out, gate: true };
     if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
@@ -905,30 +907,35 @@
     closeFan(NB.card(U.sel.id).t === 'deserter' ? c.id : null); pickCard(f, c.id, c);
   }
 
-  /* ---------- Portal: gewählte Karte ins magische Tor werfen ---------- */
-  // Das Tor steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte hineinziehen.
+  /* ---------- Symbol rechts: Portal (Karte abwerfen) und Kundschafter (aussenden) ---------- */
+  // Es steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte darauf ziehen.
   const GATE = { x: 1747, y: 372, r: 112 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
-  function showGate(on) {
+  const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
+  // Beim Portal erst, wenn die Feldkarte gewählt ist
+  const gateAct = acts => acts.find(a => a.t === 'scout' || (a.dst === -1 && U.sel && U.sel.src));
+  function showGate(kind) {
     let g = $('#gate');
-    $('#stage').classList.toggle('gating', on);
-    if (!on) { if (g) g.remove(); return; }
-    if (g) return;
-    g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-redeploy'; g.dataset.act = 'btn-discard';
-    g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Abwerfen');
+    $('#stage').classList.toggle('gating', !!kind);
+    if (g && g.dataset.kind === kind) return;
+    if (g) g.remove();
+    if (!kind) return;
+    g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-' + kind; g.dataset.act = 'btn-gate'; g.dataset.kind = kind;
+    g.setAttribute('role', 'button'); g.setAttribute('aria-label', GATES[kind][1]);
     g.style.left = GATE.x + 'px'; g.style.top = GATE.y + 'px';
-    g.innerHTML = NB.tacticIcon('redeploy') + '<b>Abwerfen</b>';
+    g.innerHTML = NB.tacticIcon(GATES[kind][0]) + '<b>' + GATES[kind][1] + '</b>';
     $('#stage').insertBefore(g, $('#tip'));
   }
-  // Karte fliegt ins Tor und verschwindet darin, danach gilt der Zug
+  // Karte fliegt ins Symbol und verschwindet darin, danach gilt der Zug
   function throwIn(a) {
-    const id = a.src.id, q = U.pos.get(id), el = boardEl(id), c = document.createElement('div');
-    c.className = 'bcard own thrown'; c.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px';
-    c.innerHTML = '<div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div>';
+    const id = a.src ? a.src.id : a.id, q = U.pos.get(id), w = L.CW * q.s, h = L.CH * q.s, c = document.createElement('div');
+    c.className = 'bcard own thrown'; c.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + w + 'px;height:' + h + 'px';
+    const el = document.querySelector('#cards .cw[data-id="' + id + '"]');
+    c.innerHTML = '<div class="card" style="transform:scale(' + q.s + ')">' + NB.cardFace(id) + '</div>';
     $('#stage').insertBefore(c, $('#tip')); el.style.visibility = 'hidden'; $('#gate').classList.add('over');
-    U.busy = true; SND.play('steal');
+    U.busy = true; SND.play(a.src ? 'steal' : 'tactic');
     void c.offsetWidth; c.classList.add('gone');
-    c.style.transform = 'translate(' + (GATE.x - q.x - L.BW / 2) + 'px,' + (GATE.y - q.y - L.BH / 2) + 'px) rotate(50deg) scale(.12)';
+    c.style.transform = 'translate(' + (GATE.x - q.x - w / 2) + 'px,' + (GATE.y - q.y - h / 2) + 'px) rotate(50deg) scale(.12)';
     setTimeout(() => { U.busy = false; el.style.visibility = ''; c.remove(); doHuman(a, GATE); }, 380);
   }
 
@@ -1041,6 +1048,10 @@
     SND.init();
     const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount');
     if (tk) { showTip(tk, e.clientX, e.clientY); return; }
+    if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Spielende
+      const c = $('#ov [data-act="ov-back"], #ov [data-act="ov-close"]');
+      return c ? menuAct(c.dataset.act, c) : undefined;
+    }
     if (!t) { if (U.sel && !e.target.closest('#ov')) { U.sel = null; render(); } return; }
     const act = t.dataset.act, S = U.S;
     if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'sound' || act === 'ref') return menuAct(act, t);
@@ -1062,8 +1073,7 @@
     if (act === 'btn-undo') return undoPlay();
     if (act === 'btn-cancel') { U.sel = null; render(); return; }
     const acts = selActs();
-    if (act === 'btn-scout') { const a = acts.find(x => x.t === 'scout'); if (a) doHuman(a); return; }
-    if (act === 'btn-discard') { const a = acts.find(x => x.dst === -1); if (a) throwIn(a); return; }
+    if (act === 'btn-gate') { const a = gateAct(acts); if (a) throwIn(a); return; }
     if (act === 'col') {
       const f = +t.dataset.f;
       const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));

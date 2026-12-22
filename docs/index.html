@@ -452,11 +452,11 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .banner.target:hover, :root .banner.claimable:hover { transform: none; }
 
 /* ---------- „Zurück“ (Auswahl aufheben, Zug zurücknehmen): roter Stoff mit Goldrand, nur da, wenn es etwas zurückzunehmen gibt ---------- */
-:root #actions .b-cancel, :root #actions .b-undo, :root #actions .b-cancel:hover, :root #actions .b-undo:hover {
+:root #actions .b-cancel, :root #actions .b-undo, :root #actions .b-cancel:hover, :root #actions .b-undo:hover, :root #ov .ovback, :root #ov .ovback:hover {
   background-image: linear-gradient(#a3392c, #6d1b17); color: #fff0cf; border: 2px solid #f0c25e; line-height: 57px; text-shadow: 0 2px 2px rgba(0, 0, 0, .55);
   box-shadow: 0 0 14px rgba(240, 176, 74, .5), inset 0 0 0 2px rgba(60, 10, 8, .55); animation: btnrise .6s ease-out;
 }
-:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before {
+:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before, :root #ov .ovback::before {
   content: ''; display: inline-block; width: 28px; height: 28px; margin-right: 9px; vertical-align: -4px; background: #ffd976;
   --pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4 3 10l6 6M4 10h10a5.5 5.5 0 0 1 0 11h-4' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   -webkit-mask: var(--pfeil); mask: var(--pfeil);
@@ -514,7 +514,8 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .dlg.end { padding-top: 26px; } :root .dlg.end .cr { width: 120px; height: 124px; }
 :root .cut { gap: 60px; font-size: 34px; margin: 4px 0 12px; } :root .cut .mini { width: 192px; height: 268px; } :root .cut .mini .card { transform: scale(2); }
 :root .dlg.rules { width: 1560px; padding: 34px 64px; font-size: 29px; } :root .rules .cols { columns: 1; } :root .rules p, :root .rules ul, :root .rules ol { margin-bottom: 14px; } :root .rules ul, :root .rules ol { padding-left: 38px; } :root .rules li { margin-bottom: 8px; } :root .rules h3 { margin-top: 26px; }
-:root .rules .row { position: sticky; bottom: -34px; margin: 20px -64px -34px; padding: 16px 0 22px; background: linear-gradient(transparent, #d9c08c 45%); }
+:root #ov .ovback { position: absolute; left: 1649px; top: 618px; width: 196px; height: 61px; padding: 0; font-size: 26px; letter-spacing: 0; }
+:root #ov:has(.ovback) { place-items: center start; } :root #ov:has(.ovback) .dlg { margin-left: 104px; width: 1500px; }
 :root .chip { height: 46px; padding: 0 18px; gap: 10px; font-size: 29px; line-height: 45px; margin: 0 8px 10px 0; } :root .chip .sym { width: 23px; height: 23px; }
 :root .dlg.opts { width: 1300px; } :root .opt { gap: 26px; padding: 14px 0; } :root .opt b { font-size: 32px; } :root .opt small { font-size: 26px; }
 :root .opt input { width: 48px; height: 48px; margin-top: 6px; border-radius: 6px; } :root .opt input:checked::after { width: 14px; height: 25px; margin: 6px auto; border-width: 0 6px 6px 0; }
@@ -1314,6 +1315,7 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
   };
 
   // Taktikmotive: vergoldetes Relief (bleibt liegen) oder versilbertes Relief (Sofort-Effekt)
+  const GLAS = P('g1', 'M4 43L6.7 41L4 37.3L1.3 39.3z') + P('g3', 'M4 43L6.7 41L9.4 44.7L6.7 46.7z') + P('g0', 'M6.7 41L22.4 29.4L20.3 26.7L4.7 38.3z') + P('g2', 'M6.7 41L22.4 29.4L24.4 32.1L8.7 43.7z') + P('g1', 'M21.3 30.2L24.5 27.8L21.3 23.5L18.1 25.9z') + P('g3', 'M21.3 30.2L24.5 27.8L27.7 32.1L24.5 34.5z') + P('g0', 'M24.5 27.8L39.6 16.6L36.7 12.7L21.6 23.9z') + P('g2', 'M24.5 27.8L39.6 16.6L42.6 20.5L27.4 31.7z') + P('g1', 'M38.6 17.4L41.8 15L37.6 9.4L34.4 11.8z') + P('g3', 'M38.6 17.4L41.8 15L46 20.6L42.7 23z') + P('g0', 'M41.8 15L56.4 4.2L52 -1.7L38 9.9z') + P('g2', 'M41.8 15L56.4 4.2L60.8 10.1L45.6 20.1z') + P('g1', 'M55.3 5L59.1 2.2L54 -4.7L50.2 -1.9z') + P('g3', 'M55.3 5L59.1 2.2L64.2 9.1L60.4 11.9z');
   const TAC = {
     // König: Zackenkrone, Bart, Pelzkragen und Umhang
     leaderA: Z(
@@ -1378,7 +1380,9 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     scout: Z(
       P('k1', 'M2 29l19-6v35L2 64z') + P('k3', 'M21 23l21 6v35l-21-6z') + P('k2', 'M42 29l20-6v35l-20 6z'),
       P('kl', 'M6 38l5-6 3 4 3-2 2 4z M26 34l4-4 3 6z') + P('kr', 'M7 55q6-7 12-5t10 2 9 3 6-4 6-7') + P('r0', 'M48.5 36.5l2.3-.7 2.7 3.5 2.7-5 2.3-.7-3.7 6.8 3.7 4.7-2.3.7-2.7-3.5-2.7 5-2.3.7 3.7-6.8z') +
-      '<g class="ol">' + P('g1', 'M4 43L6.7 41L4 37.3L1.3 39.3z') + P('g3', 'M4 43L6.7 41L9.4 44.7L6.7 46.7z') + P('g0', 'M6.7 41L22.4 29.4L20.3 26.7L4.7 38.3z') + P('g2', 'M6.7 41L22.4 29.4L24.4 32.1L8.7 43.7z') + P('g1', 'M21.3 30.2L24.5 27.8L21.3 23.5L18.1 25.9z') + P('g3', 'M21.3 30.2L24.5 27.8L27.7 32.1L24.5 34.5z') + P('g0', 'M24.5 27.8L39.6 16.6L36.7 12.7L21.6 23.9z') + P('g2', 'M24.5 27.8L39.6 16.6L42.6 20.5L27.4 31.7z') + P('g1', 'M38.6 17.4L41.8 15L37.6 9.4L34.4 11.8z') + P('g3', 'M38.6 17.4L41.8 15L46 20.6L42.7 23z') + P('g0', 'M41.8 15L56.4 4.2L52 -1.7L38 9.9z') + P('g2', 'M41.8 15L56.4 4.2L60.8 10.1L45.6 20.1z') + P('g1', 'M55.3 5L59.1 2.2L54 -4.7L50.2 -1.9z') + P('g3', 'M55.3 5L59.1 2.2L64.2 9.1L60.4 11.9z') + '</g>' + P('g1', 'M4 43L6.7 41L4 37.3L1.3 39.3z') + P('g3', 'M4 43L6.7 41L9.4 44.7L6.7 46.7z') + P('g0', 'M6.7 41L22.4 29.4L20.3 26.7L4.7 38.3z') + P('g2', 'M6.7 41L22.4 29.4L24.4 32.1L8.7 43.7z') + P('g1', 'M21.3 30.2L24.5 27.8L21.3 23.5L18.1 25.9z') + P('g3', 'M21.3 30.2L24.5 27.8L27.7 32.1L24.5 34.5z') + P('g0', 'M24.5 27.8L39.6 16.6L36.7 12.7L21.6 23.9z') + P('g2', 'M24.5 27.8L39.6 16.6L42.6 20.5L27.4 31.7z') + P('g1', 'M38.6 17.4L41.8 15L37.6 9.4L34.4 11.8z') + P('g3', 'M38.6 17.4L41.8 15L46 20.6L42.7 23z') + P('g0', 'M41.8 15L56.4 4.2L52 -1.7L38 9.9z') + P('g2', 'M41.8 15L56.4 4.2L60.8 10.1L45.6 20.1z') + P('g1', 'M55.3 5L59.1 2.2L54 -4.7L50.2 -1.9z') + P('g3', 'M55.3 5L59.1 2.2L64.2 9.1L60.4 11.9z') + HL('M9 36.2l10.5-7.8 M23 24.6l12-8.9 M41 9l11-8'), false),
+      '<g class="ol">' + GLAS + '</g>' + GLAS + HL('M9 36.2l10.5-7.8 M23 24.6l12-8.9 M41 9l11-8'), false),
+    // Fernrohr allein, als Symbol zum Aussenden
+    glas: Z('<g transform="translate(-.7 11)">' + GLAS + '</g>', '<g transform="translate(-.7 11)">' + HL('M9 36.2l10.5-7.8 M23 24.6l12-8.9 M41 9l11-8') + '</g>', false),
     // Portal: gemauerter Torbogen, darin Licht und ein Pfeil hinaus
     redeploy: Z(
       P('p1', 'M15 61V28l17-14v47z') + P('p2', 'M49 61V28L32 14v47z') +
@@ -2066,12 +2070,12 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       el.querySelector('.cnt').textContent = pile.length;
       el.dataset.kind = kind;
     }
-    showGate(discardBtn);
-    renderPanels(scoutBtn);
+    showGate(discardBtn ? 'redeploy' : scoutBtn ? 'scout' : null);
+    renderPanels();
     FXqueue();
   }
 
-  function renderPanels(scoutBtn) {
+  function renderPanels() {
     const S = U.S;
     const nF = p => S.flags.filter(f => f.owner === p).length;
     $('#pOpp .stats').innerHTML = 'Fahnen <b>' + nF(AI) + '</b>';
@@ -2096,12 +2100,11 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         st = {
           troop: 'Wähle eine Fahne für ' + nameOf(U.sel.id) + '.', morale: 'Wähle eine Fahne für ' + nameOf(U.sel.id) + '.',
           fog: 'Wähle die Fahne, die im Zaubernebel versinken soll.', mud: 'Wähle die Fahne, die im Unterholz verschwinden soll.',
-          scout: 'Kundschafter aussenden? Tippe auf „Wirken“.', deserter: 'Wähle eine gegnerische Karte, die verbannt wird.',
+          scout: 'Kundschafter aussenden? Tippe auf das Fernrohr.', deserter: 'Wähle eine gegnerische Karte, die verbannt wird.',
           traitor: U.sel.src ? 'Wähle eine deiner Fahnen für den Überläufer.' : 'Wähle eine gegnerische Truppenkarte.',
           redeploy: U.sel.src ? 'Wähle das Ziel – oder wirf die Karte ab.' : 'Wähle eine deiner Karten an einer offenen Fahne.'
         }[t];
         btns.push(['cancel', 'Zurück']);
-        if (scoutBtn) btns.unshift(['scout', 'Wirken']);
       } else {
         st = 'Dein Zug – spiele eine Karte aus.';
         if (legal.some(a => a.t === 'pass')) { btns.push(['pass', 'Passen']); hint = 'Du kannst keine Truppe mehr legen und darfst passen.'; }
@@ -2399,6 +2402,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     void sv;
   }
 
+  // „Zurück“ neben der Tafel, an derselben Stelle wie im Spiel, damit es nichts verdeckt
+  const sideBack = act => '<button class="ovback" data-act="' + act + '">Zurück</button>';
   function rulesScreen() {
     const T = NB.TACTICS;
     const tl = k => '<li><b>' + T[k].name + '</b>: ' + T[k].text.replace('1–10', '1\u2060–\u206010') + '</li>';
@@ -2415,6 +2420,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
+        '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Das Fernrohr lässt sich auch antippen.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
@@ -2423,7 +2429,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       '<h4>Umgebungstaktiken (auf eine Fahne)</h4><ul>' + tl('fog') + tl('mud') + '</ul>' +
       '<h4>Listtaktiken (einmalig)</h4><ul>' + tl('scout') + tl('redeploy') + tl('deserter') + tl('traitor') + '</ul>' +
       '<h3>Die Farben</h3><p>' + NB.COLORS.map((c, i) => '<span class="chip suit' + i + '">' + NB.symSVG(i) + c.name + '</span>').join('') + '</p></section>' +
-      '</div><div class="row"><button class="primary" data-act="ov-back">Zurück</button></div></div>');
+      '</div></div>' + sideBack('ov-back'));
   }
 
   /* ---------- Menü, Verlauf und Ablage als Tafeln ---------- */
@@ -2437,11 +2443,11 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   }
   function logScreen() {
     overlay('<div class="dlg plog"><h2>Verlauf</h2><div class="list">' + U.S.log.slice(-40).reverse().map(e => '<p class="' + (e.p === ME ? 'me' : 'ai') + '"><b>' + (e.p === ME ? 'Du' : 'Pakt') + '</b> ' + esc(e.text) + '</p>').join('') +
-      '</div><div class="row"><button class="primary" data-act="ov-close">Zurück</button></div></div>');
+      '</div></div>' + sideBack('ov-close'));
   }
   function discScreen() {
     const row = p => '<h3>' + (p === ME ? 'Allianz' : 'Pakt') + '</h3><div class="dcards">' + (U.S.discards[p].map(id => '<div class="mini"><div class="card">' + NB.cardFace(id) + '</div></div>').join('') || '<p class="small">Noch keine Karten.</p>') + '</div>';
-    overlay('<div class="dlg pdisc"><h2>Ablage</h2><div class="two"><section>' + row(ME) + '</section><section>' + row(AI) + '</section></div><div class="row"><button class="primary" data-act="ov-close">Zurück</button></div></div>');
+    overlay('<div class="dlg pdisc"><h2>Ablage</h2><div class="two"><section>' + row(ME) + '</section><section>' + row(AI) + '</section></div></div>' + sideBack('ov-close'));
   }
 
   function optionsScreen() {
@@ -2612,7 +2618,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
-    const out = acts.find(a => a.dst === -1);
+    const out = gateAct(acts);
     if (out && (onGate(p) || onGate({ x: drag.x + L.CW * drag.s / 2, y: drag.y + L.BH / 2 }))) return { a: out, gate: true };
     if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
@@ -2713,30 +2719,35 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     closeFan(NB.card(U.sel.id).t === 'deserter' ? c.id : null); pickCard(f, c.id, c);
   }
 
-  /* ---------- Portal: gewählte Karte ins magische Tor werfen ---------- */
-  // Das Tor steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte hineinziehen.
+  /* ---------- Symbol rechts: Portal (Karte abwerfen) und Kundschafter (aussenden) ---------- */
+  // Es steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte darauf ziehen.
   const GATE = { x: 1747, y: 372, r: 112 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
-  function showGate(on) {
+  const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
+  // Beim Portal erst, wenn die Feldkarte gewählt ist
+  const gateAct = acts => acts.find(a => a.t === 'scout' || (a.dst === -1 && U.sel && U.sel.src));
+  function showGate(kind) {
     let g = $('#gate');
-    $('#stage').classList.toggle('gating', on);
-    if (!on) { if (g) g.remove(); return; }
-    if (g) return;
-    g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-redeploy'; g.dataset.act = 'btn-discard';
-    g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Abwerfen');
+    $('#stage').classList.toggle('gating', !!kind);
+    if (g && g.dataset.kind === kind) return;
+    if (g) g.remove();
+    if (!kind) return;
+    g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-' + kind; g.dataset.act = 'btn-gate'; g.dataset.kind = kind;
+    g.setAttribute('role', 'button'); g.setAttribute('aria-label', GATES[kind][1]);
     g.style.left = GATE.x + 'px'; g.style.top = GATE.y + 'px';
-    g.innerHTML = NB.tacticIcon('redeploy') + '<b>Abwerfen</b>';
+    g.innerHTML = NB.tacticIcon(GATES[kind][0]) + '<b>' + GATES[kind][1] + '</b>';
     $('#stage').insertBefore(g, $('#tip'));
   }
-  // Karte fliegt ins Tor und verschwindet darin, danach gilt der Zug
+  // Karte fliegt ins Symbol und verschwindet darin, danach gilt der Zug
   function throwIn(a) {
-    const id = a.src.id, q = U.pos.get(id), el = boardEl(id), c = document.createElement('div');
-    c.className = 'bcard own thrown'; c.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px';
-    c.innerHTML = '<div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div>';
+    const id = a.src ? a.src.id : a.id, q = U.pos.get(id), w = L.CW * q.s, h = L.CH * q.s, c = document.createElement('div');
+    c.className = 'bcard own thrown'; c.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + w + 'px;height:' + h + 'px';
+    const el = document.querySelector('#cards .cw[data-id="' + id + '"]');
+    c.innerHTML = '<div class="card" style="transform:scale(' + q.s + ')">' + NB.cardFace(id) + '</div>';
     $('#stage').insertBefore(c, $('#tip')); el.style.visibility = 'hidden'; $('#gate').classList.add('over');
-    U.busy = true; SND.play('steal');
+    U.busy = true; SND.play(a.src ? 'steal' : 'tactic');
     void c.offsetWidth; c.classList.add('gone');
-    c.style.transform = 'translate(' + (GATE.x - q.x - L.BW / 2) + 'px,' + (GATE.y - q.y - L.BH / 2) + 'px) rotate(50deg) scale(.12)';
+    c.style.transform = 'translate(' + (GATE.x - q.x - w / 2) + 'px,' + (GATE.y - q.y - h / 2) + 'px) rotate(50deg) scale(.12)';
     setTimeout(() => { U.busy = false; el.style.visibility = ''; c.remove(); doHuman(a, GATE); }, 380);
   }
 
@@ -2849,6 +2860,10 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     SND.init();
     const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount');
     if (tk) { showTip(tk, e.clientX, e.clientY); return; }
+    if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Spielende
+      const c = $('#ov [data-act="ov-back"], #ov [data-act="ov-close"]');
+      return c ? menuAct(c.dataset.act, c) : undefined;
+    }
     if (!t) { if (U.sel && !e.target.closest('#ov')) { U.sel = null; render(); } return; }
     const act = t.dataset.act, S = U.S;
     if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'sound' || act === 'ref') return menuAct(act, t);
@@ -2870,8 +2885,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (act === 'btn-undo') return undoPlay();
     if (act === 'btn-cancel') { U.sel = null; render(); return; }
     const acts = selActs();
-    if (act === 'btn-scout') { const a = acts.find(x => x.t === 'scout'); if (a) doHuman(a); return; }
-    if (act === 'btn-discard') { const a = acts.find(x => x.dst === -1); if (a) throwIn(a); return; }
+    if (act === 'btn-gate') { const a = gateAct(acts); if (a) throwIn(a); return; }
     if (act === 'col') {
       const f = +t.dataset.f;
       const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));

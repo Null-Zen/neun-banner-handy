@@ -70,11 +70,11 @@
 :root .banner.target:hover, :root .banner.claimable:hover { transform: none; }
 
 /* ---------- „Zurück“ (Auswahl aufheben, Zug zurücknehmen): roter Stoff mit Goldrand, nur da, wenn es etwas zurückzunehmen gibt ---------- */
-:root #actions .b-cancel, :root #actions .b-undo, :root #actions .b-cancel:hover, :root #actions .b-undo:hover {
+:root #actions .b-cancel, :root #actions .b-undo, :root #actions .b-cancel:hover, :root #actions .b-undo:hover, :root #ov .ovback, :root #ov .ovback:hover {
   background-image: linear-gradient(#a3392c, #6d1b17); color: #fff0cf; border: 2px solid #f0c25e; line-height: 57px; text-shadow: 0 2px 2px rgba(0, 0, 0, .55);
   box-shadow: 0 0 14px rgba(240, 176, 74, .5), inset 0 0 0 2px rgba(60, 10, 8, .55); animation: btnrise .6s ease-out;
 }
-:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before {
+:root #actions .b-cancel:only-child::before, :root #actions .b-undo:only-child::before, :root #ov .ovback::before {
   content: ''; display: inline-block; width: 28px; height: 28px; margin-right: 9px; vertical-align: -4px; background: #ffd976;
   --pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4 3 10l6 6M4 10h10a5.5 5.5 0 0 1 0 11h-4' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   -webkit-mask: var(--pfeil); mask: var(--pfeil);
@@ -132,7 +132,8 @@
 :root .dlg.end { padding-top: 26px; } :root .dlg.end .cr { width: 120px; height: 124px; }
 :root .cut { gap: 60px; font-size: 34px; margin: 4px 0 12px; } :root .cut .mini { width: 192px; height: 268px; } :root .cut .mini .card { transform: scale(2); }
 :root .dlg.rules { width: 1560px; padding: 34px 64px; font-size: 29px; } :root .rules .cols { columns: 1; } :root .rules p, :root .rules ul, :root .rules ol { margin-bottom: 14px; } :root .rules ul, :root .rules ol { padding-left: 38px; } :root .rules li { margin-bottom: 8px; } :root .rules h3 { margin-top: 26px; }
-:root .rules .row { position: sticky; bottom: -34px; margin: 20px -64px -34px; padding: 16px 0 22px; background: linear-gradient(transparent, #d9c08c 45%); }
+:root #ov .ovback { position: absolute; left: 1649px; top: 618px; width: 196px; height: 61px; padding: 0; font-size: 26px; letter-spacing: 0; }
+:root #ov:has(.ovback) { place-items: center start; } :root #ov:has(.ovback) .dlg { margin-left: 104px; width: 1500px; }
 :root .chip { height: 46px; padding: 0 18px; gap: 10px; font-size: 29px; line-height: 45px; margin: 0 8px 10px 0; } :root .chip .sym { width: 23px; height: 23px; }
 :root .dlg.opts { width: 1300px; } :root .opt { gap: 26px; padding: 14px 0; } :root .opt b { font-size: 32px; } :root .opt small { font-size: 26px; }
 :root .opt input { width: 48px; height: 48px; margin-top: 6px; border-radius: 6px; } :root .opt input:checked::after { width: 14px; height: 25px; margin: 6px auto; border-width: 0 6px 6px 0; }
