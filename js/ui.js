@@ -729,7 +729,18 @@
   // gewählter Bestechung lässt sich auch die leuchtende Karte auf dem Feld selbst verschieben.
   let drag = null;
   const toStage = e => { const r = $('#stage').getBoundingClientRect(); return { x: (e.clientX - r.left) / U.scale, y: (e.clientY - r.top) / U.scale }; };
-  function startDrag(el, e) {
+  // Ziehen darf auch knapp über einer Handkarte beginnen: so hoch, wie ihre obere Leiste ist
+  const GRAB = 62;
+  function handAbove(e) {
+    let best = null, d = Infinity;
+    for (const el of document.querySelectorAll('.cw.hand')) {
+      const r = el.querySelector('.face').getBoundingClientRect(), dx = Math.abs(e.clientX - (r.left + r.right) / 2);
+      if (e.clientY < r.top - GRAB * U.scale || dx > r.width / 2 + 12 * U.scale || dx >= d) continue;
+      best = el; d = dx;
+    }
+    return best;
+  }
+  function startDrag(el, e, y0) {
     const S = U.S, id = el.dataset.id;
     if (!S || S.winner !== null || S.phase !== 'play' || S.current !== ME || U.busy) return false;
     if (el.classList.contains('hand')) {
@@ -742,6 +753,7 @@
     }
     SND.play('click'); render();
     drag = { el, id, pid: e.pointerId, from: U.pos.get(id), hand: el.classList.contains('hand'), aim: !U.sel.src && selActs().some(a => a.src), over: null };
+    drag.lim = drag.hand ? Math.min(L.HAND.y, y0 - 40) : L.HAND.y; // erst ein Stück über dem Startpunkt wird abgelegt
     el.classList.add('drag'); el.style.zIndex = 900;
     moveDrag(e);
     return true;
@@ -749,7 +761,7 @@
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
-    if (p.y < 0 || p.y > L.HAND.y || p.x > L.COL0 + 9 * L.COLW) return null;
+    if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
     const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
@@ -777,7 +789,7 @@
     if (t) return doHuman(t.a);
     // Listtaktik neben die Zielkarte gelegt: bleibt gewählt, das Ziel lässt sich antippen
     const aim = selActs().some(a => a.src);
-    if (cancelled || !aim || p.y > L.HAND.y) U.sel = null;
+    if (cancelled || !aim || p.y > D.lim) U.sel = null;
     render();
   }
 
@@ -793,8 +805,10 @@
       if (drag) return;
       grab = null; hideTip(); stop(); held = false; x0 = e.clientX; y0 = e.clientY;
       if (e.target.closest('#ov, #zoom, #ref')) return;
-      const el = e.target.closest('.cw, .banner, .deck, .side'); if (!el) return;
-      if (el.matches('.cw.hand, .cw.board.target, .cw.board.picked')) grab = { el, pid: e.pointerId };
+      const el = e.target.closest('.cw, .banner, .deck, .side');
+      const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked') ? el : e.target.closest('button, .banner, .deck, .side') ? null : handAbove(e);
+      if (g) grab = { el: g, pid: e.pointerId, y: toStage(e).y };
+      if (!el) return;
       timer = setTimeout(() => {
         held = true;
         if (el.classList.contains('cw') && showZoom(el)) return;
@@ -808,7 +822,7 @@
       if (drag) { if (e.pointerId === drag.pid) moveDrag(e); return; }
       if (Math.hypot(e.clientX - x0, e.clientY - y0) <= 10) return;
       stop();
-      if (grab && !held && e.pointerId === grab.pid) { const g = grab; grab = null; held = true; startDrag(g.el, e); }
+      if (grab && !held && e.pointerId === grab.pid) { const g = grab; grab = null; held = true; startDrag(g.el, e, g.y); }
     });
     for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, e => {
       stop();

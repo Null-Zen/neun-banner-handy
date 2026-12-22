@@ -63,7 +63,7 @@
 :root .cw.hand:hover .face, :root .cw.target:hover .face, :root .deck.can:hover .face { transform: none; }
 :root .cw.hand.sel .face, :root .cw.hand.sel:hover .face { transform: translateY(-42px); }
 /* Karte am Finger: folgt sofort, das Ziel darunter leuchtet */
-:root .cw.hand, :root .cw.board.target, :root .cw.board.picked { touch-action: none; }
+:root #field, :root #back, :root #front, :root #flags, :root #cards, :root .cw { touch-action: none; }
 :root .cw.drag { pointer-events: none; } :root .cw.drag .face, :root .cw.hand.sel.drag .face { transform: none; transition: none; box-shadow: 0 0 0 2.5px #ffd976, 0 14px 22px rgba(0, 0, 0, .6); }
 :root .colhit.over { background: linear-gradient(rgba(255, 222, 140, .38), rgba(255, 222, 140, .14)); box-shadow: inset 0 0 0 3px #ffd976; }
 :root .cw.board.over .face { box-shadow: 0 0 0 4px #ffd976, 0 0 26px #ffd976; }
