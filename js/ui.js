@@ -84,8 +84,8 @@
     });
     // gegnerische Hand (Rückseiten; Truppen/Taktik ist öffentlich erkennbar)
     const oh = S.hands[AI].slice().sort((a, b) => (NB.isTroop(a) ? 0 : 1) - (NB.isTroop(b) ? 0 : 1));
-    const Oh = L.OPPHAND, OS = Oh.s, top = Math.floor(oh.length / 2), low = oh.length - top, osp = Math.min(Oh.sp, Oh.w / Math.max(1, low)); // zwei Reihen oben in der Leiste
-    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i < top ? i - (top - 1) / 2 : i - top - (low - 1) / 2) * osp, y: Oh.y + (i < top ? 0 : Oh.row), s: OS, z: 200 + i, back: true }));
+    const Oh = L.OPPHAND, OS = Oh.s, osp = Math.min(Oh.sp, Oh.w / Math.max(1, oh.length - 1)); // Fächer oben in der Leiste
+    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i - (oh.length - 1) / 2) * osp, y: Oh.y, s: OS, z: 200 + i, back: true }));
     // Fahnen
     S.flags.forEach((fl, f) => {
       for (const p of [ME, AI]) fl.side[p].forEach((e, i) => {
@@ -99,7 +99,7 @@
     });
     // Ablagen (Listtaktiken + Abwurf)
     for (const p of [ME, AI]) S.discards[p].forEach((id, i) => {
-      out.push({ id, x: L.DISC.x, y: p === AI ? L.DISC.ai : L.DISC.me, s: L.DISC.s, z: 40 + i, cls: 'disc' });
+      out.push({ id, x: L.DISC.x[i % 2], y: (p === AI ? L.DISC.ai : L.DISC.me) + Math.floor(i / 2) * L.DISC.step, s: L.DISC.s, z: 40 + i, cls: 'disc' });
     });
     return out;
   }
@@ -246,7 +246,7 @@
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;
-        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : '') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
+        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : NB.hasMud(fl) ? '' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
       }
     });
     S.flags.forEach((fl, f) => thicket(f, NB.hasMud(fl)));
@@ -305,7 +305,8 @@
     if (canUndo()) btns.unshift(['undo', 'Zurück']);
     if (myTurn && !U.busy && NB.claimable(S, ME).length && !U.opts.autoClaim) hint = 'Eine Fahne leuchtet: Tippe sie an, um sie zu beanspruchen.';
     const tac = NB.canPlayTactic(S, ME);
-    $('#tacCount').innerHTML = '<span class="tk me' + (tac ? '' : ' wait') + '"><b>' + S.tacticsPlayed[ME] + '</b>Allianz</span><em>gespielt</em><span class="tk ai"><b>' + S.tacticsPlayed[AI] + '</b>Pakt</span>';
+    // Gespielte Taktikkarten am Taktikstapel: Pakt oben, Allianz unten
+    $('#tacCount').innerHTML = '<b class="ai">' + S.tacticsPlayed[AI] + '</b><b class="me' + (tac ? '' : ' wait') + '">' + S.tacticsPlayed[ME] + '</b>';
     $('#tacCount').title = tac ? 'Gespielte Taktikkarten. Du darfst höchstens eine mehr spielen als der Pakt.' : 'Goldener Rand: Du hast eine Taktikkarte mehr gespielt – warte, bis der Pakt nachzieht.';
     $('#status').textContent = hint || st;
     armIdle();
@@ -609,9 +610,9 @@
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
         '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Das Fernrohr lässt sich auch antippen.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen rechts offen; antippen zeigt alle größer.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
-      '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
+      '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt oben, Allianz unten). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
       '<h4>Moraltaktiken (wie Truppen gelegt)</h4><ul>' + tl('leaderA') + tl('leaderB') + tl('cavalry') + tl('shield') + '</ul>' +
       '<h4>Umgebungstaktiken (auf eine Fahne)</h4><ul>' + tl('fog') + tl('mud') + '</ul>' +
@@ -660,6 +661,7 @@
       ['Plänklerlinie', 'Fortlaufende Werte, Farben gemischt', [[3, 4], [2, 5], [5, 6]]],
       ['Masse', 'Alles andere', [[4, 3], [0, 7], [2, 10]]]
     ];
+    $('#refBtn').innerHTML = NB.gem;
     $('#ref').innerHTML = '<h3>Formationen nach Stärke <button data-act="ref" aria-label="Schließen">Schließen</button></h3><ol>' +
       rows.map((r, i) => '<li><i>' + (i + 1) + '</i><span><b>' + r[0] + '</b><small>' + r[1] + '</small></span>' + ex(r[2]) + '</li>').join('') + '</ol>' +
       '<p>Gleiche Formation: <b>höhere Summe</b> gewinnt. Völliger Gleichstand: wer <b>zuerst fertig</b> war.<br>' +
@@ -699,9 +701,10 @@
       return '<b>Fahne ' + (f + 1) + '</b>' + (env ? ' · ' + env : '') + '<br>Benötigt ' + NB.req(fl) + ' Karten je Seite' + (NB.hasFog(fl) ? ' – Nebel: nur die Summe zählt' : '') +
         '<br>Allianz: ' + d[0].label + '<br>Pakt: ' + d[1].label + '<br><small>' + st + '</small>';
     }
-    if (el.id === 'tacCount') {
+    if (el.id === 'tacCount' || el.id === 'deckX') { // Stapel und Zähler gehören zusammen und zeigen dasselbe
       const n = S.tacticsPlayed;
-      return '<b>Gespielte Taktikkarten</b><br>Allianz: <b>' + n[ME] + '</b><br>Pakt: <b>' + n[AI] + '</b><br><small>Erlaubt: höchstens eine mehr als der Gegner' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
+      return '<b>Taktikkarten</b> · noch ' + S.tacticDeck.length + ' im Stapel<div class="tacn"><span class="me"><b>' + n[ME] + '</b>Allianz</span><span class="ai"><b>' + n[AI] + '</b>Pakt</span></div>' +
+        '<small>Erlaubt: höchstens eine mehr als der Gegner.' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
     }
     if (el.classList.contains('side')) {
       const won = p => { const w = S.flags.map((fl, f) => fl.owner === p ? f + 1 : 0).filter(Boolean); return '<b>' + w.length + '</b>' + (w.length ? ' <small>(' + (w.length > 1 ? 'Fahnen ' : 'Fahne ') + w.join(', ') + ')</small>' : ''); };
@@ -709,16 +712,22 @@
     }
     if (el.classList.contains('deck')) {
       const k = el.dataset.kind;
-      return k === 'troop' ? '<b>Truppenstapel</b> · ' + S.troopDeck.length + ' Karten' : '<b>Taktikstapel</b> · ' + S.tacticDeck.length + ' Karten';
+      return k === 'troop' ? '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel' : '<b>Taktikstapel</b> · ' + S.tacticDeck.length + ' Karten';
     }
     return '';
   }
   let tipXY = null;
+  // Abgelegte Karten liegen laut Regel offen: ein Tipp auf eine Ablage zeigt alle, beide Seiten, größer
+  function discTip() {
+    const col = p => '<section><p>' + (p === ME ? 'Allianz' : 'Pakt') + '</p><div>' +
+      (U.S.discards[p].map(id => '<div class="mini"><div class="card">' + NB.cardFace(id) + '</div></div>').join('') || '<small>Nichts abgelegt</small>') + '</div></section>';
+    return '<b>Abgelegte Karten</b><div class="tac2">' + col(ME) + col(AI) + '</div>';
+  }
   function showTip(el, x, y) {
-    const h = tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
+    const heap = el.matches('.cw.disc'), h = heap ? discTip() : tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
     // Punktestand und Taktikzähler bleiben neben dem Fenster sichtbar
-    tipXY = { x: el.classList.contains('side') ? r.right : el.id === 'tacCount' ? r.left : x, y }; tip.innerHTML = h;
-    tip.classList.toggle('big', el.matches('.banner, .side, #tacCount')); tip.classList.add('show'); placeTip();
+    tipXY = { x: el.classList.contains('side') ? r.right : heap || el.matches('#tacCount, .deck') ? $('#tacCount').getBoundingClientRect().left : x, y }; tip.innerHTML = h;
+    tip.classList.toggle('big', heap || el.matches('.banner, .side, #tacCount, .deck')); tip.classList.add('show'); placeTip();
     return true;
   }
   function hideTip() { $('#tip').classList.remove('show'); }
@@ -909,7 +918,7 @@
 
   /* ---------- Symbol rechts: Portal (Karte abwerfen) und Kundschafter (aussenden) ---------- */
   // Es steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte darauf ziehen.
-  const GATE = { x: 1747, y: 372, r: 112 };
+  const GATE = { x: 1721, y: 386, r: 118 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
   const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
   // Beim Portal erst, wenn die Feldkarte gewählt ist
@@ -1046,7 +1055,7 @@
   /* ---------- Eingaben ---------- */
   function onClick(e) {
     SND.init();
-    const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount');
+    const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount, .cw.disc');
     if (tk) { showTip(tk, e.clientX, e.clientY); return; }
     if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Spielende
       const c = $('#ov [data-act="ov-back"], #ov [data-act="ov-close"]');

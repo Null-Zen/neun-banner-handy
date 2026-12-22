@@ -8,11 +8,11 @@
   // Abstand und Lage der Karten sind immer gleich, auch im Unterholz (vier Karten); dafür sitzt die Mauer etwas unter der Mitte.
   const BS = 1.65; // Kartengröße auf dem Spielbrett
   const L = NB.L = {
-    W: 1852, H: 856, COL0: 90, COLW: 172, BS, FLAGY: 386, MY0: 443, OPP0: 160, STEP: 52,
+    W: 1852, H: 856, COL0: 90, COLW: 166, BS, FLAGY: 386, MY0: 443, OPP0: 160, STEP: 52,
     WALL: [330, 440], LAB: [331, 410], FLAG: [36, 361], HIT: [443, 317], ENV: [40, 358, 0.42, 14],
-    HAND: { x: 864, y: 760, s: 2, sp: 206, w: 1330 }, OPPHAND: { x: 1746, y: 24, s: 0.42, sp: 42, row: 64, w: 190 },
-    DECK_T: { x: 1684, y: 420 }, DECK_X: { x: 1684, y: 156 }, DS: 1.25, // Stapel in der rechten Leiste
-    DISC: { x: 1660, me: 200, ai: 200, s: 0.6 },
+    HAND: { x: 837, y: 760, s: 2, sp: 206, w: 1330 }, OPPHAND: { x: 1721, y: 24, s: 0.5, sp: 30, w: 170 },
+    DECK_T: { x: 1729, y: 305 }, DECK_X: { x: 1598, y: 305 }, DS: 1.2, // Stapel in der rechten Leiste
+    DISC: { x: [1619, 1727], me: 494, ai: 106, s: 1, step: 32 }, // offene Ablagen: abwechselnd links und rechts
     CW: 96, CH: 134, BW: 96 * BS, BH: 134 * BS,
     colX: f => L.COL0 + f * L.COLW + (L.COLW - L.CW * L.BS) / 2,
     colC: f => L.COL0 + f * L.COLW + L.COLW / 2,

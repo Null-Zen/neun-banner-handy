@@ -265,6 +265,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     for (let i = 0; i < 6; i++) h += '<g class="suit' + i + '">' + P(i > 0 && i < 4 ? 'gd' : 'gl', 'M10 10L' + pt(i, 8.4) + 'L' + pt(i + 1, 8.4) + 'z') + '</g>';
     return '<svg viewBox="0 0 20 20" class="gem" aria-label="jede Farbe">' + h + '</svg>';
   })();
+  NB.gem = GEM;
   const faceCache = new Map();
   NB.cardFace = function (id) {
     if (faceCache.has(id)) return faceCache.get(id);

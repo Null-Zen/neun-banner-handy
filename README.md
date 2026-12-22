@@ -13,6 +13,8 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 - Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte tippen bricht ab.
 - „Zurück“ hebt die Auswahl einer Karte auf und nimmt nach dem Ausspielen den eigenen Zug zurück, solange noch keine Karte gezogen wurde. Die golden umrandete Karte lässt sich auch wieder auf die Hand ziehen.
 - Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln, Punktestand und Taktikzählern einen Hinweis.
+- Leiste rechts: oben Pakt (Hand, Ablage), an der Mauer die beiden Stapel mit den Taktikzählern, unten Allianz (Ablage, Knöpfe). Ein Tipp auf eine Ablage zeigt alle abgelegten Karten größer.
+- Das bunte Sechseck öffnet die Formationen.
 - Listtaktik auf einen Stapel: Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.
 - Portal: eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen (oder antippen).
