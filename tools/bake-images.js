@@ -122,6 +122,24 @@ const defs = '<defs>' +
   '<filter color-interpolation-filters="sRGB" id="woodH" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".0045 .09" numOctaves="4" seed="31" result="n"/><feDiffuseLighting in="n" surfaceScale="1.700" diffuseConstant="1.250" lighting-color="#ffe9cc" result="l"><feDistantLight azimuth="250" elevation="50"/></feDiffuseLighting><feBlend in="l" in2="SourceGraphic" mode="multiply" result="x"/><feComposite in="x" in2="SourceGraphic" operator="in"/></filter>' +
   '<filter color-interpolation-filters="sRGB" id="soft"><feGaussianBlur stdDeviation="7"/></filter></defs>';
 
+// Mauer im Malstil der Landschaft: kantige, flächige Quader, oben im Abendrot des Pakts, unten im Mondlicht der Allianz
+const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
+function wall(x0, x1, y0, y1, seed) {
+  const warm = [112, 62, 54], cool = [58, 76, 108], dark = [20, 14, 24], H = y1 - y0, rows = [[0, 34], [34, 76], [76, H]];
+  srand(seed);
+  let s = '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + H + '" fill="#17111c"/>';
+  rows.forEach(([a, b], r) => {
+    for (let x = x0 - R(0, 70); x < x1;) {
+      const w = R(70, 150) * (r === 1 ? 1.25 : 1), t = [.12, .5, .88][r], k = R(.18, .4), l = x + 1.5, e = x + w - 1.5, u = y0 + a + 1.5, d = y0 + b - 1.5, m = R(.3, .7);
+      const base = warm.map((v, i) => v + (cool[i] - v) * t), hi = r === 2 ? [96, 124, 164] : [186, 104, 76];
+      const A = [l + R(0, 5), u + R(0, 2)], B = [e - R(0, 5), u + R(0, 2)], C = [e - R(0, 3), d - R(0, 2)], D = [l + R(0, 3), d - R(0, 2)], P = [l + w * m, u + (d - u) * R(.4, .7)];
+      s += poly(mix(base, dark, k), [A, B, C, D]) + poly(mix(base, dark, k + .2), [D, P, C]) + poly(mix(base, dark, k + .1), [B, C, P]) + poly(mix(base, hi, r === 1 ? .04 : .16), [A, B, [B[0] - 5, B[1] + 4.5], [A[0] + 6, A[1] + 5]], 'opacity=".75"');
+      x += w;
+    }
+  });
+  return s + '<path fill="#e08a5a" opacity=".42" d="M' + x0 + ' ' + y0 + 'H' + x1 + 'v2.500H' + x0 + 'z"/><path fill="#0a0a14" opacity=".6" d="M' + x0 + ' ' + (y1 - 4) + 'H' + x1 + 'v5H' + x0 + 'z"/>';
+}
+
 // Handy quer (1852 × 856): Feld über die ganze Breite, rechts ein schmaler Eichenpfosten mit Stapeln und Knöpfen
 function stage() {
   const W = 1852, H = 856, XR = 1588, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
@@ -132,18 +150,13 @@ function stage() {
   s += '<g clip-path="url(#cb)"><g transform="translate(0 ' + w1 + ') scale(' + kx + ' ' + bot.toFixed(4) + ') translate(' + -X0 + ' -490)">' + f + '</g></g></g>';
   for (let c = 0; c < 9; c++) { const x = 90 + c * 166 + 3.8; for (const [y, col] of [[160, '255,196,150'], [443, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
   s += '<rect x="0" y="' + (w0 - 8) + '" width="' + XR + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
-  srand(5); let q = '<rect x="0" y="' + (w0 - 1) + '" width="' + XR + '" height="' + (w1 - w0 + 2) + '" fill="#1e1a19"/>';
-  for (const [y, h, bw] of [[w0, 31, 84], [w0 + 32, 46, 108], [w0 + 79, 31, 84]]) for (let x = -R(0, 60); x < XR;) {
-    const w = bw * R(.75, 1.35), t = Math.round(R(-7, 9)), c = 'rgb(' + (84 + t) + ',' + (77 + t) + ',' + (72 + t) + ')';
-    q += '<path fill="' + c + '" d="M' + f1(x + 2) + ' ' + (y + 1) + 'h' + f1(w - 4) + 'l2 2v' + (h - 5) + 'l-2 2h-' + f1(w - 4) + 'l-2-2v-' + (h - 5) + 'z"/><path stroke="#fff0d8" stroke-opacity=".28" d="M' + f1(x + 3) + ' ' + (y + 1.6) + 'h' + f1(w - 6) + '"/>'; x += w;
-  }
-  s += '<g filter="url(#stone)">' + q + '</g><path fill="#0b0808" opacity=".5" d="M0 ' + (w1 - 4) + 'h' + XR + 'v5H0z"/>';
+  s += '<g filter="url(#brush)">' + wall(-20, XR + 20, w0, w1, 5) + '</g>';
   // Pfosten rechts, Messingleiste
   s += '<path fill="none" stroke="#000" stroke-width="26" opacity=".6" filter="url(#soft)" d="M' + (XR + 4) + ' -20V900"/><path fill="#140c07" d="M' + XR + ' 0h' + (W - XR) + 'v' + H + 'h-' + (W - XR) + 'z"/>';
   s += '<g filter="url(#woodV)">' + oak(XR, 0, W - XR, H, 3) + '</g>';
   // Grenze läuft durch die Leiste: oben rötlich (Pakt), unten bläulich (Allianz), dazwischen ein Absatz aus Stein
   s += '<path fill="#7a1f1a" opacity=".2" d="M' + XR + ' 0H' + W + 'V' + w0 + 'H' + XR + 'z"/><path fill="#1d4a86" opacity=".13" d="M' + XR + ' ' + w1 + 'H' + W + 'V' + H + 'H' + XR + 'z"/>';
-  s += '<path fill="#000" opacity=".5" filter="url(#soft)" d="M' + XR + ' ' + (w0 - 8) + 'H' + W + 'V' + (w1 + 14) + 'H' + XR + 'z"/><g filter="url(#stone)"><path fill="#5b5348" d="M' + XR + ' ' + w0 + 'H' + W + 'V' + (w0 + 31) + 'H' + XR + 'z"/><path fill="#534b41" d="M' + XR + ' ' + (w0 + 33) + 'H' + W + 'V' + (w0 + 77) + 'H' + XR + 'z"/><path fill="#5b5348" d="M' + XR + ' ' + (w0 + 79) + 'H' + W + 'V' + w1 + 'H' + XR + 'z"/></g>';
+  s += '<path fill="#000" opacity=".5" filter="url(#soft)" d="M' + XR + ' ' + (w0 - 8) + 'H' + W + 'V' + (w1 + 14) + 'H' + XR + 'z"/><g filter="url(#brush)">' + wall(XR, W + 40, w0, w1, 9) + '</g>';
   s += '<path fill="none" stroke="#4a3312" stroke-width="5" d="M' + (XR + 1) + ' -5V900"/><path fill="none" stroke="#d3a54d" stroke-width="2.4" d="M' + (XR + 1) + ' -5V900"/>';
   return svg(W, H, s);
 }

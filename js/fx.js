@@ -62,7 +62,8 @@
   };
   FX.sync = function (S) {
     S.flags.forEach((fl, f) => {
-      fog[f].target = NB.hasFog(fl) ? 1 : 0;
+      // Ist die Fahne ausgespielt (beansprucht oder beide Seiten voll), bleibt nur ein Hauch
+      fog[f].target = !NB.hasFog(fl) ? 0 : fl.owner !== null || [0, 1].every(p => NB.describe(fl, p).done) ? 0.45 : 1;
       mud[f].target = NB.hasMud(fl) ? 1 : 0;
       mud[f].n = [fl.side[0].length, fl.side[1].length];
     });
@@ -140,18 +141,15 @@
 
 
   // Eine Wolke aus runden Ballen: flacher Boden, oben hell, unten blaugrau
-  function cloudSprite() {
-    const W = 220, H = 130, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'), balls = [];
-    for (let k = 0; k < 15; k++) {
-      const u = (k + 0.5) / 15 * 2 - 1, hump = 1 - u * u;
-      balls.push({ x: W / 2 + u * 78, y: 84 - rnd(0, 1) * hump * 44, r: 20 + hump * rnd(14, 28) });
-    }
-    balls.sort((a, b) => a.y - b.y);
-    for (const b of balls) {
-      const q = g.createRadialGradient(b.x - b.r * 0.25, b.y - b.r * 0.35, 0, b.x, b.y, b.r);
-      q.addColorStop(0, 'rgba(240,245,248,0.95)'); q.addColorStop(0.4, 'rgba(212,224,231,0.8)'); q.addColorStop(0.72, 'rgba(158,178,192,0.42)'); q.addColorStop(1, 'rgba(128,150,166,0)');
-      g.fillStyle = q; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill();
+  function cloudSprite() { // flacher Nebelstreif: lang ausgezogen, an den Enden dünn
+    const W = 300, H = 70, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    for (let k = 0; k < 9; k++) {
+      const u = (k + 0.5) / 9 * 2 - 1, hump = 1 - u * u, rx = 46 + hump * rnd(20, 46), ry = 6 + hump * rnd(5, 13);
+      g.save(); g.translate(W / 2 + u * 84, H / 2 + rnd(-9, 9) * hump); g.scale(rx, ry);
+      const q = g.createRadialGradient(0, -0.15, 0, 0, 0, 1);
+      q.addColorStop(0, 'rgba(206,220,232,0.5)'); q.addColorStop(0.5, 'rgba(180,198,214,0.26)'); q.addColorStop(1, 'rgba(160,180,198,0)');
+      g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
     }
     return c;
   }
@@ -171,25 +169,25 @@
       for (const p of [0, 1]) {
         F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.06;
         const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1) + L.BH - 4 : L.WALL[0] - 2) - FOG_Y0;
-        const art = y1 - L.BH + 42 * FK, h = y1 - y0;
-        g.save(); g.beginPath(); g.rect(0, y0 - (p ? 26 : 2), FOG_W, h + (p ? 28 : 26)); g.clip(); // Mauer mit Fahne und Plaketten bleibt frei
-        const hz = g.createLinearGradient(0, y0 - 12, 0, y1 + 14); // feiner Dunst zwischen den Wolken
-        hz.addColorStop(0, 'rgba(190,206,216,0)'); hz.addColorStop(0.15, 'rgba(190,206,216,0.26)'); hz.addColorStop(0.88, 'rgba(190,206,216,0.3)'); hz.addColorStop(1, 'rgba(190,206,216,0)');
-        g.fillStyle = hz; g.fillRect(0, y0 - 12, FOG_W, h + 26);
-        const rows = Math.max(3, Math.round(h / 34 / FK));
+        const h = y1 - y0;
+        g.save(); g.beginPath(); g.rect(0, p ? 0 : y0 - 4, FOG_W, p ? y1 : FOG_H); g.clip(); // die Mauer bleibt frei
+        const hz = g.createLinearGradient(0, y0 - 16, 0, y1 + 16); // feiner Dunst, oben und unten weich auslaufend
+        hz.addColorStop(0, 'rgba(172,192,210,0)'); hz.addColorStop(0.16, 'rgba(172,192,210,0.13)'); hz.addColorStop(0.86, 'rgba(172,192,210,0.2)'); hz.addColorStop(1, 'rgba(172,192,210,0)');
+        g.fillStyle = hz; g.fillRect(0, y0 - 16, FOG_W, h + 32);
+        const rows = Math.max(3, Math.round(h / 36 / FK));
         for (let k = 0; k < Math.min(rows, F.puffs[p].length); k++) {
-          const w = F.puffs[p][k], z = w.s * 0.56 * FK, x = FOG_W / 2 + (w.x + Math.sin(T * w.sp + w.ph) * 14) * FK;
-          const y = y0 + 16 + k * (h - 26) / (rows - 1) + Math.sin(T * w.sp * 1.7 + w.ph) * 3;
-          g.globalAlpha = y < art ? 0.8 : 0.88;
-          g.drawImage(clouds[w.c], x - 110 * z, y - 72 * z, 220 * z, 130 * z);
+          const w = F.puffs[p][k], z = w.s * 0.86 * FK, x = FOG_W / 2 + (w.x + Math.sin(T * w.sp + w.ph) * 22) * FK;
+          const y = y0 + 12 + k * (h - 20) / (rows - 1) + Math.sin(T * w.sp * 1.7 + w.ph) * 4;
+          g.globalAlpha = 0.85;
+          g.drawImage(clouds[w.c], x - 150 * z, y - 35 * z * 1.25, 300 * z, 70 * z * 1.25);
         }
-        // Zahl und Farbsymbole jeder Karte scheinen durch
+        // Zahl und Farbsymbole jeder Karte bleiben klar
         g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;
         for (let k = 0; k < Math.min(Math.round(F.n[p]), mud[f].n[p]); k++) { // nur wo Karten liegen
           const y = (p === 0 ? L.mySlotY(k) : L.oppSlotY(k)) + 19 * FK - FOG_Y0;
-          g.save(); g.translate(FOG_W / 2, y); g.scale(FK, 0.4 * FK);
+          g.save(); g.translate(FOG_W / 2, y); g.scale(1.3 * FK, 0.42 * FK);
           const q = g.createRadialGradient(0, 0, 0, 0, 0, 50);
-          q.addColorStop(0, 'rgba(0,0,0,0.86)'); q.addColorStop(0.6, 'rgba(0,0,0,0.6)'); q.addColorStop(1, 'rgba(0,0,0,0)');
+          q.addColorStop(0, 'rgba(0,0,0,0.8)'); q.addColorStop(0.6, 'rgba(0,0,0,0.55)'); q.addColorStop(1, 'rgba(0,0,0,0)');
           g.fillStyle = q; g.fillRect(-50, -50, 100, 100); g.restore();
         }
         g.globalCompositeOperation = 'source-over';
@@ -198,7 +196,7 @@
       const s = g.createLinearGradient(0, 0, FOG_W, 0); // seitlich weich über den Kartenrand hinaus
       s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(0.16, '#000'); s.addColorStop(0.84, '#000'); s.addColorStop(1, 'rgba(0,0,0,0)');
       g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = s; g.fillRect(0, 0, FOG_W, FOG_H);
-      F.cv.style.opacity = (F.a * 0.9).toFixed(3);
+      F.cv.style.opacity = F.a.toFixed(3);
     }
   }
 

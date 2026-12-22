@@ -246,7 +246,7 @@
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;
-        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : NB.hasMud(fl) ? '' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
+        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
       }
     });
     S.flags.forEach((fl, f) => thicket(f, NB.hasMud(fl)));
@@ -418,6 +418,8 @@
   function doHuman(a, at) {
     const S = U.S, pre = at || preFx(a);
     U.sel = null;
+    // Passen ändert nichts am Feld: der Zug endet sofort, ohne weitere Knöpfe
+    if (a.t === 'pass' && !NB.canDraw(S, ME)) { NB.apply(S, ME, a); return endMyTurn(); }
     // Bis zum Nachziehen lässt sich der Zug zurücknehmen: Stand davor und die Karte, die vorläufig daliegt
     U.undo = { S: NB.clone(S), id: a.src ? a.src.id : a.id };
     NB.apply(S, ME, a);
