@@ -184,7 +184,7 @@
         }
         // Zahl und Farbsymbole jeder Karte scheinen durch
         g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;
-        for (let k = 0; k < Math.round(F.n[p]); k++) {
+        for (let k = 0; k < Math.min(Math.round(F.n[p]), mud[f].n[p]); k++) { // nur wo Karten liegen
           const y = (p === 0 ? L.mySlotY(k) : L.oppSlotY(k)) + 19 * FK - FOG_Y0;
           g.save(); g.translate(FOG_W / 2, y); g.scale(FK, 0.4 * FK);
           const q = g.createRadialGradient(0, 0, 0, 0, 0, 50);
