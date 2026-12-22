@@ -258,11 +258,12 @@
       el.querySelector('.cnt').textContent = pile.length;
       el.dataset.kind = kind;
     }
-    renderPanels(scoutBtn, discardBtn);
+    showGate(discardBtn);
+    renderPanels(scoutBtn);
     FXqueue();
   }
 
-  function renderPanels(scoutBtn, discardBtn) {
+  function renderPanels(scoutBtn) {
     const S = U.S;
     const nF = p => S.flags.filter(f => f.owner === p).length;
     $('#pOpp .stats').innerHTML = 'Fahnen <b>' + nF(AI) + '</b>';
@@ -293,7 +294,6 @@
         }[t];
         btns.push(['cancel', 'Zurück']);
         if (scoutBtn) btns.unshift(['scout', 'Wirken']);
-        if (discardBtn) btns.unshift(['discard', 'Abwerfen']);
       } else {
         st = 'Dein Zug – spiele eine Karte aus.';
         if (legal.some(a => a.t === 'pass')) { btns.push(['pass', 'Passen']); hint = 'Du kannst keine Truppe mehr legen und darfst passen.'; }
@@ -606,6 +606,7 @@
         '<p><b>Zurück</b> hebt die Auswahl einer Karte auf. Nach dem Ausspielen nimmt es deinen Zug zurück, solange du noch keine Karte gezogen hast. Du kannst die golden umrandete Karte auch wieder auf die Hand ziehen.</p>' +
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
+        '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
@@ -803,6 +804,8 @@
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
+    const out = acts.find(a => a.dst === -1);
+    if (out && (onGate(p) || onGate({ x: drag.x + L.CW * drag.s / 2, y: drag.y + L.BH / 2 }))) return { a: out, gate: true };
     if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
@@ -821,9 +824,9 @@
     D.el.style.translate = (D.x - D.from.x) + 'px ' + (D.y - D.from.y) + 'px';
     D.el.firstChild.style.transform = 'scale(' + s + ')';
     if (D.back) { D.over = p.y > D.lim; D.back.classList.toggle('over', D.over); return; }
-    const t = dropTarget(e), key = t && (t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
+    const t = dropTarget(e), key = t && (t.gate ? $('#gate') : t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
     if (key !== D.over) {
-      document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
+      document.querySelectorAll('.colhit.over, .cw.over, #gate.over').forEach(x => x.classList.remove('over'));
       if (t && t.card) document.querySelectorAll('.cw.board.target[data-f="' + key.dataset.f + '"][data-p="' + key.dataset.p + '"]').forEach(x => x.classList.add('over')); // die ganze Reihe leuchtet
       else if (key) key.classList.add('over');
       D.over = key;
@@ -831,11 +834,12 @@
   }
   function endDrag(e, cancelled) {
     const D = drag, t = cancelled || D.back ? null : dropTarget(e), p = toStage(e); drag = null;
-    document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
+    document.querySelectorAll('.colhit.over, .cw.over, #gate.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = '';
     U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
     if (D.back) { D.back.remove(); if (D.over && !cancelled) undoPlay(); else render(); return; }
     if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
+    if (t && t.gate) return throwIn(t.a);
     if (t) return doHuman(t.a);
     if (!D.hand) return unpick();
     // Listtaktik neben die Zielkarte gelegt: bleibt gewählt, das Ziel lässt sich antippen
@@ -899,6 +903,33 @@
     if (!c) { closeFan(); return SND.play('click'); }
     if (!c.ok || fanCard(toStage(e)) !== c) return;
     closeFan(NB.card(U.sel.id).t === 'deserter' ? c.id : null); pickCard(f, c.id, c);
+  }
+
+  /* ---------- Portal: gewählte Karte ins magische Tor werfen ---------- */
+  // Das Tor steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte hineinziehen.
+  const GATE = { x: 1747, y: 372, r: 112 };
+  const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
+  function showGate(on) {
+    let g = $('#gate');
+    $('#stage').classList.toggle('gating', on);
+    if (!on) { if (g) g.remove(); return; }
+    if (g) return;
+    g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-redeploy'; g.dataset.act = 'btn-discard';
+    g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Abwerfen');
+    g.style.left = GATE.x + 'px'; g.style.top = GATE.y + 'px';
+    g.innerHTML = NB.tacticIcon('redeploy') + '<b>Abwerfen</b>';
+    $('#stage').insertBefore(g, $('#tip'));
+  }
+  // Karte fliegt ins Tor und verschwindet darin, danach gilt der Zug
+  function throwIn(a) {
+    const id = a.src.id, q = U.pos.get(id), el = boardEl(id), c = document.createElement('div');
+    c.className = 'bcard own thrown'; c.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px';
+    c.innerHTML = '<div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div>';
+    $('#stage').insertBefore(c, $('#tip')); el.style.visibility = 'hidden'; $('#gate').classList.add('over');
+    U.busy = true; SND.play('steal');
+    void c.offsetWidth; c.classList.add('gone');
+    c.style.transform = 'translate(' + (GATE.x - q.x - L.BW / 2) + 'px,' + (GATE.y - q.y - L.BH / 2) + 'px) rotate(50deg) scale(.12)';
+    setTimeout(() => { U.busy = false; el.style.visibility = ''; c.remove(); doHuman(a, GATE); }, 380);
   }
 
   /* ---------- Bannspruch: erst hervorheben, dann bestätigen ---------- */
@@ -1032,7 +1063,7 @@
     if (act === 'btn-cancel') { U.sel = null; render(); return; }
     const acts = selActs();
     if (act === 'btn-scout') { const a = acts.find(x => x.t === 'scout'); if (a) doHuman(a); return; }
-    if (act === 'btn-discard') { const a = acts.find(x => x.dst === -1); if (a) doHuman(a); return; }
+    if (act === 'btn-discard') { const a = acts.find(x => x.dst === -1); if (a) throwIn(a); return; }
     if (act === 'col') {
       const f = +t.dataset.f;
       const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));

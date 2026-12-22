@@ -15,6 +15,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 - Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln, Punktestand und Taktikzählern einen Hinweis.
 - Listtaktik auf einen Stapel: Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.
+- Portal: eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen (oder antippen).
 - Am linken Rand stehen die gewonnenen Fahnen (oben Pakt, unten Allianz), oben rechts die Handkarten des Pakts: grün Truppen, violett Taktik.
 - Verlauf, Ablage, Regeln und Optionen: Knopf **Menü**.
 

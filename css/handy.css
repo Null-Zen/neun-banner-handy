@@ -87,6 +87,17 @@
 :root #backzone { position: absolute; left: 100px; top: 700px; width: 1528px; height: 146px; z-index: 850; box-sizing: border-box; border: 3px dashed #e3b659; border-radius: 14px; background: rgba(24, 14, 6, .74); color: #fbeccb; font: 700 40px/138px var(--display); text-align: center; pointer-events: none; }
 :root #backzone.over { background: rgba(122, 84, 24, .86); border-style: solid; border-color: #ffd976; }
 
+/* ---------- Portal: magisches Tor zum Abwerfen, über den gerade unbenutzten Stapeln ---------- */
+:root .gating .deck, :root .gating #tacCount { opacity: .22; pointer-events: none; }
+:root .gating #cards { z-index: 20; }
+:root #gate { position: absolute; z-index: 19; width: 186px; height: 186px; margin: -93px 0 0 -93px; border-radius: 50%; cursor: pointer; transition: transform .16s, box-shadow .16s; animation: gatein .28s ease-out;
+  background: radial-gradient(#2b6f8f, #0e2236 70%); box-shadow: 0 0 0 4px #b5843a, 0 0 44px rgba(110, 210, 255, .6); }
+:root #gate .ico { width: 136px; height: 136px; margin: 0 0 0 -68px; left: 50%; top: 25px; bottom: auto; }
+:root #gate b { position: absolute; left: 50%; top: 200px; transform: translateX(-50%); font: 700 34px/40px var(--display); color: #ffdc8c; text-shadow: 0 2px 3px #000; }
+:root #gate.over { transform: scale(1.1); box-shadow: 0 0 0 6px #ffd976, 0 0 80px rgba(140, 225, 255, .9); }
+:root .bcard.thrown { z-index: 21; pointer-events: none; }
+@keyframes gatein { from { opacity: 0; transform: scale(.75); } }
+
 /* ---------- Bannspruch: Karte vor dunklem Feld, darunter das Bannsiegel ---------- */
 :root #ban { position: absolute; inset: 0; z-index: 22; touch-action: none; } :root #ban.out { pointer-events: none; }
 :root .bshade { position: absolute; inset: 0; background: radial-gradient(circle at 926px 600px, rgba(46, 14, 62, .74), rgba(5, 2, 10, .88) 620px); opacity: 0; transition: opacity .22s; }
