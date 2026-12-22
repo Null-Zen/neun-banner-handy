@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neun Banner">
+<meta name="theme-color" content="#0b0706">
+<title>Neun Banner</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/handy.css">
+</head>
+<body>
+<div id="turnPhone"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" d="M8 20h48v26H8z"/><path fill="currentColor" d="M50 30h3v6h-3z"/></svg><b>Bitte quer halten</b><span>Neun Banner spielt sich im Querformat.</span></div>
+<div id="view">
+<div id="stage">
+  <div id="field"></div>
+  <canvas id="back"></canvas>
+
+  <header id="top">
+    <div class="brand" data-act="menu" title="Hauptmenü">Neun Banner</div>
+    <div id="status"></div>
+    <div class="tr">
+      <span id="score"></span>
+      <button data-act="rules">Regeln</button>
+      <button data-act="options">Optionen</button>
+      <button data-act="menu">Menü</button>
+      <button id="sndBtn" data-act="sound" title="Klang an/aus" aria-label="Klang an oder aus"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="none" d="M2 7h4l5-5v16l-5-5H2z"/><path class="wv" fill="none" stroke-width="2" d="M13.500 6.500q3 3.500 0 7 M16 4q5 6 0 12"/><path class="off-x" fill="none" stroke-width="2" d="M13.500 7.500l5 5 M18.500 7.500l-5 5"/></svg></button>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ae"/><stop offset=".5" stop-color="#cf9b40"/><stop offset="1" stop-color="#6d4815"/></linearGradient></svg>
+  <aside id="pOpp" class="side horde"><svg class="drape" viewBox="0 0 236 132" aria-hidden="true"><path class="shade" d="M10 10h222v108l-28 14-28-12-28 12-28-12-28 12-28-12-28 12-28-14z"/><path class="cl1" d="M7 8h222v106l-28 14-27-12-28 12-28-12-28 12-28-12-28 12-27-14z"/><path class="cl2" d="M190 8h39v106l-28 14-11-5z"/><path class="fo" d="M62 8h12l6 113-12 5z M118 8h9l-3 108-6 0z M160 8h12l8 111-6-3-9 4z"/><path class="fl" d="M12 8h20l8 116-14 -4-18-7z M84 8h16l3 113-10 6z M135 8h14l3 116-8 3z"/><path class="trim" d="M11 8v103.500l24 12 28-12 28 12 27-12 28 12 28-12 27 12 24-12V8"/><path class="glow" d="M15 8v101l20 10 28-12 28 12 27-12 28 12 28-12 27 12 20-10V8"/><path fill="#000" opacity=".45" d="M4 8h230v5H4z"/><path class="rod" d="M0 2h236v7H0z"/><path fill="#ffe9ae" d="M0-1l5 2v9l-5 2-3-6.500z M236-1l-5 2v9l5 2 3-6.500z"/></svg><span class="crest"></span><div class="who"><b>Der Pakt</b><small>Computer</small></div><div class="stats"></div></aside>
+  <div id="log" class="tray"></div>
+  <div id="deckT" class="deck" data-act="deck" data-kind="troop"><div class="card"></div><span class="cnt">0</span><span class="dl">Truppen</span></div>
+  <aside id="pMe" class="side ally"><svg class="drape" viewBox="0 0 236 132" aria-hidden="true"><path class="shade" d="M10 10h222v108l-28 14-28-12-28 12-28-12-28 12-28-12-28 12-28-14z"/><path class="cl1" d="M7 8h222v106l-28 14-27-12-28 12-28-12-28 12-28-12-28 12-27-14z"/><path class="cl2" d="M190 8h39v106l-28 14-11-5z"/><path class="fo" d="M62 8h12l6 113-12 5z M118 8h9l-3 108-6 0z M160 8h12l8 111-6-3-9 4z"/><path class="fl" d="M12 8h20l8 116-14 -4-18-7z M84 8h16l3 113-10 6z M135 8h14l3 116-8 3z"/><path class="trim" d="M11 8v103.500l24 12 28-12 28 12 27-12 28 12 28-12 27 12 24-12V8"/><path class="glow" d="M15 8v101l20 10 28-12 28 12 27-12 28 12 28-12 27 12 20-10V8"/><path fill="#000" opacity=".45" d="M4 8h230v5H4z"/><path class="rod" d="M0 2h236v7H0z"/><path fill="#ffe9ae" d="M0-1l5 2v9l-5 2-3-6.500z M236-1l-5 2v9l5 2 3-6.500z"/></svg><span class="crest"></span><div class="who"><b>Die Allianz</b><small>Du</small></div><div class="stats"></div></aside>
+  <div id="actions"></div>
+  <div id="hint"></div>
+  <button id="refBtn" data-act="ref" aria-expanded="false">Formationen</button>
+  <aside id="ref" aria-label="Formationen nach Stärke"></aside>
+
+  <div class="tray" id="tO"></div><div class="tray" id="tM"></div>
+  <div class="zone zo">Ablage des Pakts</div>
+  <div id="deckX" class="deck" data-act="deck" data-kind="tactic"><div class="card"></div><span class="cnt">0</span><span class="dl">Taktik</span></div>
+  <div id="tacCount" aria-label="Gespielte Taktikkarten"></div>
+  <div class="zone zm">Ablage der Allianz</div>
+  <div id="zoom" aria-live="polite"></div>
+
+  <div id="flags"></div>
+  <div id="cards"></div>
+  <canvas id="front"></canvas>
+  <div id="tip"></div>
+  <div id="ov"></div>
+</div>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
+<script>
+  // Rückseiten der Stapel und Wappen der beiden Seiten
+  document.querySelector('#deckT .card').innerHTML = NB.backFace(false);
+  document.querySelector('#deckX .card').innerHTML = NB.backFace(true);
+  document.querySelector('#pOpp .crest').innerHTML = NB.crest.horde;
+  document.querySelector('#pMe .crest').innerHTML = NB.crest.ally;
+</script>
+<script src="js/ui.js"></script>
+</body>
+</html>

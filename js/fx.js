@@ -1,0 +1,286 @@
+/* Neun Banner – Effekte: Nebel, Unterholz, Partikel und Klang */
+(function (root) {
+  'use strict';
+  const NB = root.NB;
+
+  /* ---------- Layout: Handy quer, 1852×856 Einheiten = 2 je Bildpunkt eines iPhone 13 Pro Max ---------- */
+  const BS = 1.5, BCH = 88; // Kartengröße auf dem Spielbrett: ohne Namensfeld, niedrigeres Bild
+  const L = NB.L = {
+    W: 1852, H: 856, COL0: 94, COLW: 168, BS, BCH, FLAGY: 386, MY0: 444, OPP0: 194, STEP: 50,
+    WALL: [330, 440], LAB: [331, 410], FLAG: [36, 361], HIT: [444, 276], ENV: [40, 358, 0.42, 14],
+    HAND: { x: 850, y: 724, s: 1.9, sp: 196, w: 1310 }, OPPHAND: { x: 1480, y: 1, s: 0.29, sp: 30, w: 230 },
+    DECK_T: { x: 1640, y: 352 }, DECK_X: { x: 1640, y: 106 }, DISC: { x: 1660, me: 130, ai: 130, s: 0.6 },
+    CW: 96, CH: 134, BW: 96 * BS, BH: BCH * BS,
+    colX: f => L.COL0 + f * L.COLW + (L.COLW - L.CW * L.BS) / 2,
+    colC: f => L.COL0 + f * L.COLW + L.COLW / 2,
+    mySlotY: i => L.MY0 + L.STEP * i,
+    oppSlotY: i => L.OPP0 - L.STEP * i
+  };
+
+  const FX = NB.FX = {};
+  let bctx, fctx, bcv, fcv, scale = 1;
+  const parts = [], rings = [];
+  const fog = [], mud = [];
+  let fogSprite, smokeSprite;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function sprite(color, size) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    gr.addColorStop(0, color + '1)'); gr.addColorStop(0.45, color + '0.55)'); gr.addColorStop(1, color + '0)');
+    g.fillStyle = gr; g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  // Nebel: langsam treibende Wolken über dem ganzen Kartenstapel beider Seiten, über den Kopfzeilen etwas dünner,
+  // damit die Werte lesbar bleiben. Je Fahne eine eigene kleine Leinwand in der Kartenebene: unter der Hand.
+  const FK = L.BS / 1.15, FOG_W = Math.round(150 * FK), FOG_Y0 = 0, FOG_H = L.H;
+  const GY0 = L.oppSlotY(3) - 8, GY1 = L.mySlotY(3) + L.BH + 2; // Waldboden im Unterholz
+  let clouds = [];
+  FX.init = function (back, front) {
+    bcv = back; fcv = front; bctx = back.getContext('2d'); fctx = front.getContext('2d');
+    fogSprite = sprite('rgba(226,232,236,', 256);
+    clouds = Array.from({ length: 5 }, cloudSprite);
+    smokeSprite = sprite('rgba(120,116,110,', 128);
+    for (let f = 0; f < 9; f++) {
+      fog.push({ a: 0, target: 0, n: [1, 1], puffs: [0, 1].map(() => Array.from({ length: 12 }, (_, k) => ({ x: (k % 2 ? 1 : -1) * rnd(16, 32), s: rnd(0.9, 1.15), sp: rnd(0.09, 0.17), ph: rnd(0, 6.28), c: k % 5 }))) });
+      mud.push({ a: 0, target: 0, n: [0, 0], clods: Array.from({ length: 6 }, () => ({ x: rnd(6, 104), dy: rnd(3, 9), r: rnd(1.5, 3.2) })), fbub: [], blots: Array.from({ length: 26 }, () => ({ x: rnd(4, L.COLW - 8), y: rnd(GY0, GY1 - 10), rx: rnd(6, 22), ry: rnd(3, 9), dark: Math.random() < 0.6 })), bubbles: [] });
+    }
+    requestAnimationFrame(loop);
+  };
+  FX.resize = function (s) {
+    scale = s;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const [cv, ctx] of [[bcv, bctx], [fcv, fctx]]) {
+      cv.width = Math.round(L.W * s * dpr); cv.height = Math.round(L.H * s * dpr);
+      ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+    }
+  };
+  FX.sync = function (S) {
+    S.flags.forEach((fl, f) => {
+      fog[f].target = NB.hasFog(fl) ? 1 : 0;
+      mud[f].target = NB.hasMud(fl) ? 1 : 0;
+      mud[f].n = [fl.side[0].length, fl.side[1].length];
+    });
+  };
+  FX.reduced = false;
+
+  /* ---------- Partikel ---------- */
+  FX.burst = function (x, y, o) {
+    o = o || {};
+    const n = o.n || 24, cols = o.colors || ['#ffd76a', '#fff3c4', '#f0a030'];
+    for (let i = 0; i < n; i++) {
+      const ang = o.up ? rnd(-Math.PI * 0.9, -Math.PI * 0.1) : rnd(0, Math.PI * 2);
+      const sp = rnd(0.3, 1) * (o.speed || 4);
+      parts.push({
+        x: x + rnd(-(o.spread || 4), o.spread || 4), y: y + rnd(-(o.spread || 4), o.spread || 4),
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0, max: (o.life || 50) * rnd(0.7, 1.2),
+        size: (o.size || 3) * rnd(0.6, 1.3), color: cols[i % cols.length], type: o.type || 'spark',
+        grav: o.grav !== undefined ? o.grav : 0.08, rot: rnd(0, 6), vr: rnd(-0.2, 0.2), drag: o.drag || 0.985
+      });
+    }
+  };
+  FX.ring = function (x, y, color, max) { rings.push({ x, y, r: 4, max: max || 70, color: color || '#ffd76a', life: 0 }); };
+  FX.smoke = function (x, y, n) { FX.burst(x, y, { n: n || 14, type: 'smoke', speed: 1.4, life: 70, size: 26, grav: -0.02, spread: 20, colors: ['#888'] }); };
+  FX.mudSplash = function (x, y) { FX.burst(x, y, { n: 18, type: 'drop', up: true, speed: 4, life: 60, size: 3.5, grav: 0.08, colors: ['#3f5a2a', '#56702f', '#6b4a24', '#2c3d1d'] }); };
+  FX.fogPuff = function (x, y) { FX.burst(x, y, { n: 10, type: 'fog', speed: 1.2, life: 90, size: 60, grav: -0.01, spread: 30, colors: ['#fff'] }); };
+  FX.fireworks = function (ms) {
+    const end = performance.now() + (ms || 4000);
+    const pal = [['#ffd76a', '#fff3c4'], ['#6fb2ff', '#d6ebff'], ['#ff7a6a', '#ffd2c8'], ['#b98cff', '#efe3ff'], ['#7be08a', '#e0ffe4']];
+    (function shot() {
+      if (performance.now() > end) return;
+      const x = rnd(300, 1300), y = rnd(140, 460);
+      FX.burst(x, y, { n: 60, speed: 6, life: 70, size: 2.6, grav: 0.06, colors: pal[Math.floor(Math.random() * pal.length)] });
+      FX.ring(x, y, '#fff', 90);
+      NB.SND.play('pop');
+      setTimeout(shot, rnd(260, 520));
+    })();
+  };
+  FX.ash = function (ms) {
+    const end = performance.now() + (ms || 4000);
+    (function fall() {
+      if (performance.now() > end) return;
+      for (let i = 0; i < 4; i++) parts.push({ x: rnd(0, L.W), y: -10, vx: rnd(-0.4, 0.4), vy: rnd(0.6, 1.4), life: 0, max: 600, size: rnd(1.5, 3.5), color: Math.random() < 0.3 ? '#e0703a' : '#777', type: 'ash', grav: 0, rot: 0, vr: 0, drag: 1 });
+      setTimeout(fall, 60);
+    })();
+  };
+
+  /* ---------- Zeichnen ---------- */
+  // Unterholz: dunkler Waldboden in der Spalte, dornige Büschel neben den Fahnenanzeigen, gestrichelte Plätze für vier Karten.
+  // Die Ranken an den Karten selbst sind ein festes SVG über dem Kartenstapel (ui.js), damit nichts flackert.
+  function drawMud(t) {
+    for (let f = 0; f < 9; f++) {
+      const m = mud[f];
+      m.a += (m.target - m.a) * 0.05;
+      if (m.a < 0.01) continue;
+      const x0 = L.COL0 + f * L.COLW + 2, w = L.COLW - 4;
+      bctx.save();
+      bctx.globalAlpha = m.a;
+      const g = bctx.createLinearGradient(0, GY0, 0, GY1);
+      g.addColorStop(0, 'rgba(22,30,18,0)'); g.addColorStop(0.08, 'rgba(26,34,20,0.85)');
+      g.addColorStop(0.5, 'rgba(20,27,16,0.9)'); g.addColorStop(0.92, 'rgba(26,34,20,0.85)'); g.addColorStop(1, 'rgba(22,30,18,0)');
+      bctx.beginPath(); bctx.rect(x0, GY0, w, L.oppSlotY(0) + L.BH - GY0); bctx.rect(x0, L.MY0, w, GY1 - L.MY0); bctx.clip(); // die Mauer mit Fahne und Plaketten bleibt frei
+      bctx.fillStyle = g; bctx.fillRect(x0, GY0, w, GY1 - GY0);
+      for (const b of m.blots) {
+        bctx.fillStyle = b.dark ? 'rgba(8,12,6,0.45)' : 'rgba(70,86,48,0.22)';
+        bctx.beginPath(); bctx.ellipse(x0 + b.x, b.y, b.rx, b.ry, 0, 0, 7); bctx.fill();
+      }
+      const cw = L.BW, ch = L.BH, sx = L.colX(f);
+      bctx.setLineDash([7, 5]); bctx.lineWidth = 2; bctx.strokeStyle = 'rgba(150,170,110,0.55)';
+      bctx.beginPath(); bctx.roundRect(sx - 4, L.mySlotY(0) - 4, cw + 8, L.mySlotY(3) - L.mySlotY(0) + ch + 8, 12); bctx.stroke();
+      bctx.beginPath(); bctx.roundRect(sx - 4, L.oppSlotY(3) - 4, cw + 8, L.oppSlotY(0) - L.oppSlotY(3) + ch + 8, 12); bctx.stroke();
+      bctx.setLineDash([]);
+      bctx.restore();
+    }
+  }
+
+
+  // Eine Wolke aus runden Ballen: flacher Boden, oben hell, unten blaugrau
+  function cloudSprite() {
+    const W = 220, H = 130, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), balls = [];
+    for (let k = 0; k < 15; k++) {
+      const u = (k + 0.5) / 15 * 2 - 1, hump = 1 - u * u;
+      balls.push({ x: W / 2 + u * 78, y: 84 - rnd(0, 1) * hump * 44, r: 20 + hump * rnd(14, 28) });
+    }
+    balls.sort((a, b) => a.y - b.y);
+    for (const b of balls) {
+      const q = g.createRadialGradient(b.x - b.r * 0.25, b.y - b.r * 0.35, 0, b.x, b.y, b.r);
+      q.addColorStop(0, 'rgba(240,245,248,0.95)'); q.addColorStop(0.4, 'rgba(212,224,231,0.8)'); q.addColorStop(0.72, 'rgba(158,178,192,0.42)'); q.addColorStop(1, 'rgba(128,150,166,0)');
+      g.fillStyle = q; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill();
+    }
+    return c;
+  }
+  function drawFog(t) {
+    for (let f = 0; f < 9; f++) {
+      const F = fog[f];
+      F.a += (F.target - F.a) * 0.03;
+      if (F.a < 0.01) { if (F.cv) { F.cv.remove(); F.cv = null; } continue; }
+      if (!F.cv) {
+        F.cv = document.createElement('canvas'); F.cv.className = 'mist'; F.cv.width = FOG_W * 2; F.cv.height = FOG_H * 2;
+        F.cv.style.cssText = 'left:' + (L.colC(f) - FOG_W / 2) + 'px;top:' + FOG_Y0 + 'px;width:' + FOG_W + 'px;height:' + FOG_H + 'px';
+        document.getElementById('cards').appendChild(F.cv); F.cv.getContext('2d').scale(2, 2);
+      }
+      const g = F.cv.getContext('2d'), T = FX.reduced ? 0 : t / 1000;
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.clearRect(0, 0, FOG_W, FOG_H);
+      for (const p of [0, 1]) {
+        F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.06;
+        const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1) : L.oppSlotY(0)) + L.BH - 4 - FOG_Y0;
+        const art = y1 - L.BH + 42 * FK, h = y1 - y0;
+        g.save(); g.beginPath(); g.rect(0, y0 - (p ? 26 : 2), FOG_W, h + (p ? 28 : 26)); g.clip(); // Mauer mit Fahne und Plaketten bleibt frei
+        const hz = g.createLinearGradient(0, y0 - 12, 0, y1 + 14); // feiner Dunst zwischen den Wolken
+        hz.addColorStop(0, 'rgba(190,206,216,0)'); hz.addColorStop(0.15, 'rgba(190,206,216,0.26)'); hz.addColorStop(0.88, 'rgba(190,206,216,0.3)'); hz.addColorStop(1, 'rgba(190,206,216,0)');
+        g.fillStyle = hz; g.fillRect(0, y0 - 12, FOG_W, h + 26);
+        const rows = Math.max(3, Math.round(h / 34 / FK));
+        for (let k = 0; k < Math.min(rows, F.puffs[p].length); k++) {
+          const w = F.puffs[p][k], z = w.s * 0.56 * FK, x = FOG_W / 2 + (w.x + Math.sin(T * w.sp + w.ph) * 14) * FK;
+          const y = y0 + 16 + k * (h - 26) / (rows - 1) + Math.sin(T * w.sp * 1.7 + w.ph) * 3;
+          g.globalAlpha = y < art ? 0.8 : 0.88;
+          g.drawImage(clouds[w.c], x - 110 * z, y - 72 * z, 220 * z, 130 * z);
+        }
+        // Zahl und Farbsymbole jeder Karte scheinen durch
+        g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1;
+        for (let k = 0; k < Math.round(F.n[p]); k++) {
+          const y = (p === 0 ? L.mySlotY(k) : L.oppSlotY(k)) + 19 * FK - FOG_Y0;
+          g.save(); g.translate(FOG_W / 2, y); g.scale(FK, 0.4 * FK);
+          const q = g.createRadialGradient(0, 0, 0, 0, 0, 50);
+          q.addColorStop(0, 'rgba(0,0,0,0.86)'); q.addColorStop(0.6, 'rgba(0,0,0,0.6)'); q.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = q; g.fillRect(-50, -50, 100, 100); g.restore();
+        }
+        g.globalCompositeOperation = 'source-over';
+        g.restore();
+      }
+      const s = g.createLinearGradient(0, 0, FOG_W, 0); // seitlich weich über den Kartenrand hinaus
+      s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(0.16, '#000'); s.addColorStop(0.84, '#000'); s.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = s; g.fillRect(0, 0, FOG_W, FOG_H);
+      F.cv.style.opacity = (F.a * 0.9).toFixed(3);
+    }
+  }
+
+  function drawParts() {
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i]; r.life++; r.r += (r.max - r.r) * 0.12;
+      const a = 1 - r.life / 32;
+      if (a <= 0) { rings.splice(i, 1); continue; }
+      fctx.strokeStyle = r.color; fctx.globalAlpha = a; fctx.lineWidth = 3;
+      fctx.beginPath(); fctx.arc(r.x, r.y, r.r, 0, 7); fctx.stroke();
+    }
+    fctx.globalAlpha = 1;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life++; p.vx *= p.drag; p.vy = p.vy * p.drag + p.grav; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.life > p.max || p.y > L.H + 20) { parts.splice(i, 1); continue; }
+      const k = 1 - p.life / p.max;
+      if (p.type === 'spark') {
+        fctx.globalCompositeOperation = 'lighter'; fctx.globalAlpha = k; fctx.fillStyle = p.color;
+        fctx.beginPath(); fctx.arc(p.x, p.y, p.size * (0.5 + k * 0.5), 0, 7); fctx.fill();
+        fctx.globalCompositeOperation = 'source-over';
+      } else if (p.type === 'smoke' || p.type === 'fog') {
+        const s = p.size * (1 + (1 - k) * 1.5);
+        fctx.globalAlpha = k * (p.type === 'fog' ? 0.5 : 0.6);
+        fctx.drawImage(p.type === 'fog' ? fogSprite : smokeSprite, p.x - s, p.y - s, s * 2, s * 2);
+      } else if (p.type === 'confetti') {
+        fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.globalAlpha = Math.min(1, k * 2);
+        fctx.fillStyle = p.color; fctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size); fctx.restore();
+      } else {
+        fctx.globalAlpha = p.type === 'ash' ? 0.8 : k; fctx.fillStyle = p.color;
+        fctx.beginPath(); fctx.arc(p.x, p.y, p.size, 0, 7); fctx.fill();
+      }
+    }
+    fctx.globalAlpha = 1;
+  }
+
+  function loop(t) {
+    bctx.clearRect(0, 0, L.W, L.H); fctx.clearRect(0, 0, L.W, L.H);
+    drawMud(t); drawFog(t); drawParts();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Klang (WebAudio-Synthese) ---------- */
+  const SND = NB.SND = { on: true, ctx: null };
+  SND.init = function () {
+    if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {}); return; }
+    try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { SND.ctx = null; }
+  };
+  function tone(freq, start, dur, type, vol, slideTo) {
+    const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, start);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+    g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol || 0.15, start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g).connect(c.destination); o.start(start); o.stop(start + dur + 0.05);
+  }
+  function noise(start, dur, filt, f0, f1, vol) {
+    const c = SND.ctx, len = Math.ceil(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = buf;
+    const fl = c.createBiquadFilter(); fl.type = filt; fl.frequency.setValueAtTime(f0, start);
+    if (f1) fl.frequency.exponentialRampToValueAtTime(f1, start + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start + Math.min(0.02, dur / 3) + (filt === 'lowpass' && dur > 0.5 ? dur * 0.4 : 0));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    s.connect(fl).connect(g).connect(c.destination); s.start(start); s.stop(start + dur + 0.05);
+  }
+  SND.play = function (name) {
+    if (!SND.on || !SND.ctx) return;
+    const t = SND.ctx.currentTime;
+    try {
+      switch (name) {
+        case 'card': noise(t, 0.09, 'bandpass', 2400, 900, 0.35); break;
+        case 'draw': noise(t, 0.07, 'highpass', 3000, 0, 0.2); break;
+        case 'click': tone(1200, t, 0.05, 'square', 0.04); break;
+        case 'claim': [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'triangle', 0.14)); break;
+        case 'lostflag': [392, 330, 262].forEach((f, i) => tone(f, t + i * 0.12, 0.4, 'triangle', 0.12)); break;
+        case 'tactic': tone(880, t, 0.4, 'sine', 0.08); tone(1320, t + 0.06, 0.4, 'sine', 0.06); break;
+        case 'fog': noise(t, 1.6, 'lowpass', 300, 1400, 0.25); break;
+        case 'mud': tone(110, t, 0.18, 'sine', 0.3, 55); tone(90, t + 0.16, 0.2, 'sine', 0.25, 45); noise(t, 0.25, 'lowpass', 500, 200, 0.2); break;
+        case 'steal': tone(660, t, 0.25, 'sawtooth', 0.05, 220); break;
+        case 'pop': noise(t, 0.12, 'bandpass', 1200, 300, 0.25); break;
+        case 'win': [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.14, i === 3 ? 0.9 : 0.3, 'triangle', 0.15)); break;
+        case 'lose': [392, 349, 311, 262].forEach((f, i) => tone(f, t + i * 0.22, 0.5, 'triangle', 0.12)); break;
+      }
+    } catch (e) { /* Audio nicht verfügbar */ }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

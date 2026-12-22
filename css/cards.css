@@ -1,0 +1,110 @@
+/* ======================================================================
+   Karten: Truppen auf Pergament, Taktiken als Relief auf dunklem Grund.
+   Maße in Karteneinheiten (96 × 134); auf dem Feld × 1,15, in der Hand × 1,25, in der Großansicht × 3.
+   ====================================================================== */
+.cw { position: absolute; width: 96px; height: 134px; }
+.card { position: absolute; left: 0; top: 0; width: 96px; height: 134px; transform-origin: 0 0; }
+.face { position: absolute; inset: 0; border-radius: 7px; overflow: hidden; background: #17100a; box-shadow: 0 1px 0 rgba(255, 235, 190, .12), 0 3px 7px rgba(0, 0, 0, .6); transition: transform .16s, box-shadow .16s, filter .3s; }
+
+/* Farben: helle, mittlere und dunkle Fläche */
+.suit0 { --cl: #e2604b; --c: #b9332a; --cd: #741a18; }
+.suit1 { --cl: #5b9be0; --c: #2b65ae; --cd: #173a6b; }
+.suit2 { --cl: #67b06a; --c: #35803f; --cd: #1b4a26; }
+.suit3 { --cl: #f0c64e; --c: #c9930f; --cd: #7a5405; }
+.suit4 { --cl: #a57ad6; --c: #6d42a6; --cd: #3e2265; }
+.suit5 { --cl: #f39a55; --c: #d4661c; --cd: #83380a; }
+
+/* ---------- Truppen ---------- */
+.troop .band { position: absolute; left: 2px; right: 2px; top: 2px; height: 29px; display: flex; align-items: center; justify-content: space-between; padding: 0 11px;
+  border-radius: 5px 5px 0 0; color: #fff6df;
+  background: linear-gradient(100deg, rgba(255, 255, 255, .16) 0 26%, transparent 26.5% 73%, rgba(0, 0, 0, .16) 73.5%), linear-gradient(var(--c), color-mix(in srgb, var(--c) 45%, var(--cd)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--cl) 75%, white), inset 0 -1px 0 rgba(0, 0, 0, .35); }
+.troop .band b { font: 900 27px/29px var(--display); min-width: 28px; text-align: center; text-shadow: 0 1.5px 0 var(--cd), 0 0 1px var(--cd); }
+.sym { width: 15px; height: 15px; overflow: visible; }
+.sym .s0 { fill: #fff6df; } .sym .s1 { fill: #dfcba2; } .sym .s2 { fill: color-mix(in srgb, var(--c) 34%, #fff6df); }
+.troop .art { position: absolute; left: 2px; right: 2px; top: 32px; bottom: 23px; overflow: hidden; border-top: 1px solid #d9ae55;
+  background: linear-gradient(color-mix(in srgb, var(--cl) 26%, #f3e6c6), #f6ebd0 62%); }
+.troop .unit { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 21px; border-radius: 0 0 5px 5px; text-align: center; font: 700 12.5px/20px var(--display); letter-spacing: .01em; color: #33220f;
+  background: linear-gradient(#ead9b0, #d3ba83); box-shadow: inset 0 1px 0 #a98140, inset 0 2px 0 rgba(255, 250, 225, .7); }
+
+.land { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.troop .land .q0 { fill: color-mix(in srgb, var(--cl) 34%, #f3e6c6); }
+.troop .land .q1 { fill: color-mix(in srgb, var(--c) 24%, #efe0bc); }
+.troop .land .q2 { fill: color-mix(in srgb, var(--c) 37%, #e6d3a8); }
+.troop .land .q3 { fill: color-mix(in srgb, var(--cd) 42%, #c9b081); }
+
+/* ---------- Motive: eine Lichtquelle links oben ---------- */
+.ico { position: absolute; left: 50%; overflow: visible; }
+.troop .ico { width: 70px; height: 70px; margin-left: -35px; bottom: 1px; }
+.ico .gs { fill: rgba(30, 16, 6, .38); }
+.ico .ol, .ico .ol * { fill: var(--ol, #21150b); stroke: var(--ol, #21150b); stroke-width: 2.6; stroke-linejoin: round; }
+.ico .m1 { fill: #eceae2; } .ico .m2 { fill: #9a9ca0; } .ico .m3 { fill: #5e6066; }
+.ico .w1 { fill: #a87442; } .ico .w2 { fill: #744a26; } .ico .w3 { fill: #4d2f18; }
+.ico .c0 { fill: color-mix(in srgb, var(--cl) 55%, white); } .ico .c1 { fill: var(--cl); } .ico .c2 { fill: var(--c); }
+.ico .g0 { fill: #ffe6a0; } .ico .g1 { fill: #eabf5a; } .ico .g2 { fill: #ad7a26; } .ico .g3 { fill: #6f4a16; }
+.ico .h1 { fill: #d9c390; } .ico .h2 { fill: #ab9259; }
+.ico .b1 { fill: #5a5262; } .ico .b2 { fill: #37313f; } .ico .s1 { fill: #e9c39a; } .ico .s2 { fill: #bd8f66; }
+.ico .d { fill: var(--ol, #21150b); }
+.ico .k { fill: none; stroke: var(--ol, #21150b); stroke-width: .9; stroke-linecap: square; opacity: .8; }
+.ico .n { fill: none; stroke: #3b2712; stroke-width: 1.2; }
+.ico .hl { fill: none; stroke: #fffbe9; stroke-width: .9; stroke-linecap: round; opacity: .85; }
+
+/* ---------- Taktiken ----------
+   Goldrahmen: bleibt auf dem Feld. Silberrahmen mit gestrichelter Innenlinie: Sofort-Effekt. */
+.tactic { --rim1: #ffe7a3; --rim2: #d5a03c; --rim3: #7a5216; --bg1: #56305f; --bg2: #2a1636; --bg3: #150b1d; --ol: #1a0d22; --txt: #ffe9b4;
+  background: linear-gradient(135deg, var(--rim1), var(--rim2) 38%, var(--rim3) 72%, var(--rim2)); }
+.tactic.k-env { --bg1: #28545a; --bg2: #14303a; --bg3: #0a1a22; --ol: #08161c; }
+.tactic.k-guile { --rim1: #ffffff; --rim2: #b7c0cd; --rim3: #5d6775; --bg1: #3b4f70; --bg2: #1d2a40; --bg3: #0e1522; --ol: #0c121d; --txt: #eef3fa; }
+.tactic .art { position: absolute; inset: 3px; border-radius: 5px; overflow: hidden; background: radial-gradient(circle at 50% 62%, var(--bg1), var(--bg2) 62%, var(--bg3)); }
+.tactic .land { height: 98px; }
+.tactic .land .q1 { fill: color-mix(in srgb, var(--rim1) 7%, transparent); }
+.tactic .land .q2 { fill: color-mix(in srgb, var(--bg3) 55%, var(--bg1)); } .tactic .land .q3 { fill: var(--bg3); }
+.tactic .land .q4 { fill: none; stroke: color-mix(in srgb, var(--rim1) 14%, transparent); stroke-width: 1.2; }
+.tactic .ico { width: 78px; height: 78px; margin-left: -39px; bottom: 7px; }
+.tactic .ico .gs { fill: rgba(0, 0, 0, .45); }
+.tactic .band { position: absolute; left: 3px; right: 3px; top: 3px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 5px 5px 0 0; color: var(--txt);
+  font: 700 15.5px/28px var(--display); letter-spacing: 0; white-space: nowrap; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(color-mix(in srgb, var(--bg3) 88%, transparent), color-mix(in srgb, var(--bg3) 96%, transparent)); box-shadow: inset 0 -1px 0 var(--rim2); }
+.t-scout .band { font-size: 14px; }
+/* Figuren: aufgebaut wie die Truppen – Wert in der Mitte, Name unten */
+.fig .name { background: linear-gradient(#38222f, #170c14); }
+.fig .band { justify-content: space-between; padding: 0 8px; color: #ffe29a; text-shadow: 0 1.5px 0 #6b4312;
+  background: linear-gradient(100deg, rgba(255, 255, 255, .12) 0 26%, transparent 26.5% 73%, rgba(0, 0, 0, .2) 73.5%), linear-gradient(#38222f, #170c14); }
+.fig .band b { font: 900 27px/28px var(--display); text-align: center; }
+.fig.t-shield .band { padding: 0 7px; } .fig.t-shield .band b { font-size: 22px; }
+.fig .band b svg { display: block; width: 27px; height: 22.5px; margin-top: -1px; fill: currentColor; filter: drop-shadow(0 1.3px 0 #6b4312); } .fig .band b .j { fill: #e2574a; }
+.gem { flex: none; width: 16px; height: 16px; } .gem .gr { fill: #ffe7a3; } .gem .gl { fill: var(--cl); } .gem .gd { fill: var(--c); }
+.fig .name { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 20px; border-radius: 0 0 5px 5px; text-align: center; font: 700 13px/19.5px var(--display); color: #ffe29a; text-shadow: 0 1px 1px #000; box-shadow: inset 0 1px 0 var(--rim2); }
+.tactic.fig .ico { width: 70px; height: 70px; margin-left: -35px; bottom: 21px; } .fig .land { bottom: 14px; }
+.tactic .rim { position: absolute; inset: 5px; border-radius: 3px; border: 1px solid color-mix(in srgb, var(--rim1) 42%, transparent); pointer-events: none; }
+.tactic.k-guile .rim { inset: 5.5px; border: 1.4px dashed color-mix(in srgb, var(--rim1) 62%, transparent); }
+.tactic .ico .r0 { fill: #ff7d6b; } .tactic .ico .r1 { fill: #a53040; } .tactic .ico .r2 { fill: #6c1a2c; }
+.k-env .ico .r1 { fill: #d0483f; } .k-env .ico .r2 { fill: #8e2429; }
+.k-env .ico .f0 { fill: #e9f4f4; opacity: .93; } .k-env .ico .f1 { fill: #a4c6cb; opacity: .88; } .k-env .ico .f2 { fill: #6fa0a8; opacity: .8; }
+.k-env .ico .t0 { fill: #f0c66c; stroke: var(--ol); stroke-width: 1; } .k-env .ico .t2 { fill: #a3ab52; stroke: var(--ol); stroke-width: 1; } .k-env .ico .v0 { fill: none; stroke: var(--ol); stroke-width: 5.6; } .k-env .ico .v1 { fill: none; stroke: #c08f3f; stroke-width: 3.4; } .k-env .ico .v2 { fill: none; stroke: #6f7f38; stroke-width: 3.4; } .k-env .ico .v3 { fill: none; stroke: #f3d489; stroke-width: 1.1; }
+.t-fog .ico .g2 { fill: #3f7076; } .t-fog .ico .g3 { fill: #28505a; } .t-fog .ico .ol, .t-fog .ico .ol * { stroke-width: 1.6; }
+/* versilbertes Relief */
+.k-guile .ico .g0 { fill: #ffffff; } .k-guile .ico .g1 { fill: #d5dde8; } .k-guile .ico .g2 { fill: #93a1b5; } .k-guile .ico .g3 { fill: #56637a; }
+.k-guile .ico .p1 { fill: #6fc3ee; } .k-guile .ico .p2 { fill: #3a86c4; }
+.k-guile .ico .k1 { fill: #efdfb4; } .k-guile .ico .k2 { fill: #d9c48f; } .k-guile .ico .k3 { fill: #b59d68; } .k-guile .ico .kl { fill: #8f7640; } .k-guile .ico .kr { fill: none; stroke: #6b5426; stroke-width: 1.6; stroke-dasharray: 3 2.2; } .t-scout .ico .r0 { fill: #c23a2e; }
+.k-guile .ico .y1 { fill: #ffdf7e; } .k-guile .ico .y2 { fill: #d79f34; }
+
+/* ---------- Rückseiten ---------- */
+.back { --b0: #2a4a36; --b9: #14261b; --b1: #ecc66a; --b2: #a87628; --b3: #f8eccb; background: linear-gradient(135deg, var(--b1), var(--b2) 40%, #5c3d12 75%, var(--b2)); }
+.tback { --b0: #54306f; --b9: #25123a; }
+.back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.back .b0 { fill: var(--b9); stroke: color-mix(in srgb, var(--b0) 70%, var(--b1)); stroke-width: .8; } .back::before { content: ''; }
+.back .b1 { fill: var(--b1); } .back .b2 { fill: var(--b2); } .back .b3 { fill: var(--b3); }
+
+/* ---------- Zustände ---------- */
+.cw.board.done .face { filter: brightness(.48) saturate(.5); }
+.cw.hand { cursor: pointer; }
+.cw.hand:hover .face { transform: translateY(-24px); box-shadow: 0 12px 22px rgba(0, 0, 0, .65); }
+.cw.hand.sel .face { transform: translateY(-32px); box-shadow: 0 0 0 2.5px #ffd976, 0 0 22px rgba(255, 205, 96, .75), 0 14px 22px rgba(0, 0, 0, .6); }
+.cw.hand.dim .face { filter: brightness(.6) saturate(.6); }
+.cw.hand.ret .face { box-shadow: 0 0 0 2px #9fd4ff; }
+.cw.target { cursor: pointer; }
+.cw.target .face { box-shadow: 0 0 0 2.5px #9fd4ff, 0 0 18px #9fd4ff; }
+.cw.target.foe .face { box-shadow: 0 0 0 2.5px #ff7a68, 0 0 18px #ff6a5a; }
+.cw.target:hover .face { transform: translateY(-6px); }
+.cw.picked .face { box-shadow: 0 0 0 2.5px #ffd976, 0 0 22px #ffd976; }
