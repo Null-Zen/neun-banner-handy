@@ -424,7 +424,7 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .deck .cnt { height: 42px; min-width: 52px; font-size: 31px; line-height: 41px; right: -16px; top: -10px; }
 :root .deck::after { content: ''; position: absolute; inset: -10px -36px -28px; } /* größere Tippfläche */
 :root #tacCount { left: 1666px; width: 160px; top: 354px; gap: 16px; }
-:root #tacCount em { display: none; }
+:root #tacCount em { display: none; } :root #tacCount::after { content: ''; position: absolute; inset: 0 -12px; }
 :root .tk, :root .tk.ai { height: 54px; padding: 0 4px; border-radius: 27px; font-size: 0; }
 :root .tk b { width: 46px; height: 46px; font-size: 34px; line-height: 45px; }
 :root .tk.wait { box-shadow: inset 0 0 0 3px #ffd976, 0 0 10px rgba(255, 205, 100, .5); }
@@ -450,6 +450,21 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .colhit.over { background: linear-gradient(rgba(255, 222, 140, .38), rgba(255, 222, 140, .14)); box-shadow: inset 0 0 0 3px #ffd976; }
 :root .cw.board.over .face { box-shadow: 0 0 0 4px #ffd976, 0 0 26px #ffd976; }
 :root .banner.target:hover, :root .banner.claimable:hover { transform: none; }
+
+/* ---------- Bannspruch: Karte vor dunklem Feld, darunter das Bannsiegel ---------- */
+:root #ban { position: absolute; inset: 0; z-index: 22; touch-action: none; } :root #ban.out { pointer-events: none; }
+:root .bshade { position: absolute; inset: 0; background: radial-gradient(circle at 926px 600px, rgba(46, 14, 62, .74), rgba(5, 2, 10, .88) 620px); opacity: 0; transition: opacity .22s; }
+:root .bseal { position: absolute; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; opacity: 0; transform: scale(.8); transition: opacity .22s, transform .16s, box-shadow .16s;
+  background: radial-gradient(#5b2c78, #24102f 70%); box-shadow: 0 0 0 4px #b5843a, 0 0 60px rgba(190, 110, 255, .55); }
+:root .bseal .ico { width: 168px; height: 168px; margin: 0 0 0 -84px; left: 50%; top: 31px; bottom: auto; }
+:root .bseal b { position: absolute; left: 50%; top: 240px; transform: translateX(-50%); font: 700 42px/48px var(--display); color: #ffdc8c; text-shadow: 0 2px 3px #000; }
+:root #ban.show .bshade, :root #ban.show .bseal { opacity: 1; } :root #ban.show .bseal { transform: none; }
+:root #ban.show .bseal.over { transform: scale(1.12); box-shadow: 0 0 0 6px #ffd976, 0 0 90px rgba(255, 190, 110, .8); }
+:root #fan { position: absolute; inset: 0; z-index: 21; touch-action: none; } :root #fan.out { pointer-events: none; }
+:root #fan .bshade { background: rgba(5, 3, 10, .7); } :root #fan.show .bshade { opacity: 1; }
+:root .bcard { position: absolute; transition: transform .22s cubic-bezier(.2, .8, .2, 1); } :root .bcard .face { box-shadow: 0 0 0 2.5px #ff7a68, 0 0 26px rgba(255, 106, 90, .8), 0 14px 24px rgba(0, 0, 0, .7); }
+:root .bcard.own .face { box-shadow: 0 0 0 2.5px #9fd4ff, 0 0 22px rgba(159, 212, 255, .75), 0 14px 24px rgba(0, 0, 0, .7); } :root .bcard.no .face { filter: brightness(.45) saturate(.5); box-shadow: 0 6px 14px rgba(0, 0, 0, .7); }
+:root .bcard.drag { transition: none; } :root .bcard.gone { opacity: 0; transition: transform .36s ease-in, opacity .12s .26s; }
 
 /* ---------- Hinweis und Großansicht ---------- */
 :root #tip { font-size: 28px; max-width: 620px; padding: 18px 26px; } :root #tip[data-size="l"] { font-size: 32px; max-width: 720px; } :root #tip[data-size="xl"] { font-size: 37px; max-width: 820px; }
@@ -2172,8 +2187,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (p === ME) FX.burst(b.x, b.y, { n: 30, type: 'confetti', speed: 6, grav: 0.15, life: 80, size: 4, colors: ['#3d7be0', '#ffd76a', '#f3e7c4'] });
   }
 
-  function doHuman(a) {
-    const S = U.S, pre = preFx(a);
+  function doHuman(a, at) {
+    const S = U.S, pre = at || preFx(a);
     U.sel = null;
     NB.apply(S, ME, a);
     actionFx(a, ME, pre);
@@ -2351,7 +2366,9 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
       '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder den Punktestand links zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
+        '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
+        '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
@@ -2441,6 +2458,10 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       return '<b>Fahne ' + (f + 1) + '</b>' + (env ? ' · ' + env : '') + '<br>Benötigt ' + NB.req(fl) + ' Karten je Seite' + (NB.hasFog(fl) ? ' – Nebel: nur die Summe zählt' : '') +
         '<br>Allianz: ' + d[0].label + '<br>Pakt: ' + d[1].label + '<br><small>' + st + '</small>';
     }
+    if (el.id === 'tacCount') {
+      const n = S.tacticsPlayed;
+      return '<b>Gespielte Taktikkarten</b><br>Allianz: <b>' + n[ME] + '</b><br>Pakt: <b>' + n[AI] + '</b><br><small>Erlaubt: höchstens eine mehr als der Gegner' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
+    }
     if (el.classList.contains('side')) {
       const won = p => { const w = S.flags.map((fl, f) => fl.owner === p ? f + 1 : 0).filter(Boolean); return '<b>' + w.length + '</b>' + (w.length ? ' <small>(' + (w.length > 1 ? 'Fahnen ' : 'Fahne ') + w.join(', ') + ')</small>' : ''); };
       return '<b>Gewonnene Fahnen</b><br>Pakt: ' + won(AI) + '<br>Allianz: ' + won(ME) + '<br><small>Sieg: drei benachbarte oder fünf beliebige</small>';
@@ -2452,6 +2473,13 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     return '';
   }
   let tipXY = null;
+  function showTip(el, x, y) {
+    const h = tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
+    // Punktestand und Taktikzähler bleiben neben dem Fenster sichtbar
+    tipXY = { x: el.classList.contains('side') ? r.right : el.id === 'tacCount' ? r.left : x, y }; tip.innerHTML = h;
+    tip.classList.toggle('big', el.matches('.banner, .side, #tacCount')); tip.classList.add('show'); placeTip();
+    return true;
+  }
   function hideTip() { $('#tip').classList.remove('show'); }
   function placeTip() {
     const tip = $('#tip');
@@ -2501,20 +2529,25 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     }
     return best;
   }
-  function startDrag(el, e, y0) {
+  function startDrag(el, e, p0, from) { // p0: wo der Finger aufgesetzt hat
     const S = U.S, id = el.dataset.id;
     if (!S || S.winner !== null || S.phase !== 'play' || S.current !== ME || U.busy) return false;
     if (el.classList.contains('hand')) {
       if (!legalMine().some(a => a.id === id)) { flashHint(id); return false; }
       U.sel = { id, src: null };
     } else {
-      const a = selActs().find(x => (x.t === 'traitor' || x.t === 'redeploy') && x.src && x.src.id === id);
+      const a = selActs().find(x => x.src && x.src.id === id);
       if (!a) return false;
+      if (a.t === 'deserter') {
+        openBan(a.src.f, id, from); banDown(e);
+        const q = from || { x: ban.x0, y: ban.y0 };
+        Object.assign(ban.grab, { card: true, moved: true, dx: q.x - p0.x, dy: q.y - p0.y }); banMove(e); return true; // hängt dort am Finger, wo sie gegriffen wurde
+      }
       U.sel.src = { f: a.src.f, id };
     }
     SND.play('click'); render();
     drag = { el, id, pid: e.pointerId, from: U.pos.get(id), hand: el.classList.contains('hand'), aim: !U.sel.src && selActs().some(a => a.src), over: null };
-    drag.lim = drag.hand ? Math.min(L.HAND.y, y0 - 40) : L.HAND.y; // erst ein Stück über dem Startpunkt wird abgelegt
+    drag.lim = drag.hand ? Math.min(L.HAND.y, p0.y - 40) : L.HAND.y; // erst ein Stück über dem Startpunkt wird abgelegt
     el.classList.add('drag'); el.style.zIndex = 900;
     moveDrag(e);
     return true;
@@ -2525,6 +2558,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
+    if (!drag.hand && p.y < L.WALL[0] && acts.some(a => a.t === 'traitor')) return null; // zurück auf die Seite des Pakts geschoben: nichts passiert
     const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
     if (col) return { a: col, f };
     if (U.sel.src) return null;
@@ -2539,20 +2573,137 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     D.el.style.translate = (D.x - D.from.x) + 'px ' + (D.y - D.from.y) + 'px';
     D.el.firstChild.style.transform = 'scale(' + s + ')';
     const t = dropTarget(e), key = t && (t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
-    if (key !== D.over) { if (D.over) D.over.classList.remove('over'); if (key) key.classList.add('over'); D.over = key; }
+    if (key !== D.over) {
+      document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
+      if (t && t.card) document.querySelectorAll('.cw.board.target[data-f="' + key.dataset.f + '"][data-p="' + key.dataset.p + '"]').forEach(x => x.classList.add('over')); // die ganze Reihe leuchtet
+      else if (key) key.classList.add('over');
+      D.over = key;
+    }
   }
   function endDrag(e, cancelled) {
     const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
-    if (D.over) D.over.classList.remove('over');
+    document.querySelectorAll('.colhit.over, .cw.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = '';
     U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
-    if (t && t.card && t.a.t !== 'deserter') { U.sel.src = { f: t.a.src.f, id: t.a.src.id }; SND.play('click'); render(); return; }
+    if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
     if (t) return doHuman(t.a);
+    if (!D.hand) return unpick();
     // Listtaktik neben die Zielkarte gelegt: bleibt gewählt, das Ziel lässt sich antippen
     const aim = selActs().some(a => a.src);
     if (cancelled || !aim || p.y > D.lim) U.sel = null;
     render();
   }
+
+  /* ---------- Listtaktik auf einen Stapel: alle Karten der Reihe groß auffächern ---------- */
+  // Antippen wählt die Karte, Ziehen nimmt sie gleich mit, daneben tippen schließt den Fächer.
+  const FAN = 1.42; // Vergrößerung gegenüber dem Feld
+  let fan = null;
+  // Stapel antippen: mehrere Karten werden aufgefächert, eine einzelne ist sofort gewählt
+  function touchStack(f, p) {
+    if (!U.sel || U.sel.src) return false;
+    const side = U.S.flags[f].side[p], ok = selActs().filter(a => a.src && side.some(e => e.id === a.src.id));
+    if (!ok.length) return false;
+    if (side.length > 1) openFan(f, p, side.map(e => e.id), new Set(ok.map(a => a.src.id)));
+    else pickCard(f, side[0].id);
+    return true;
+  }
+  function pickCard(f, id, from) {
+    if (NB.card(U.sel.id).t === 'deserter') return openBan(f, id, from);
+    U.sel.src = { f, id }; SND.play('click'); render();
+  }
+  function openFan(f, p, ids, ok) {
+    const lay = document.createElement('div'), w = L.BW * FAN, gap = 22, total = ids.length * (w + gap) - gap;
+    const mid = Math.max(96 + total / 2, Math.min(L.COL0 + 9 * L.COLW - 12 - total / 2, L.colC(f))), y = p === ME ? 596 : 184;
+    lay.id = 'fan';
+    const cards = ids.map((id, i) => {
+      const q = U.pos.get(id);
+      return { id, ok: ok.has(id), x0: q.x + L.BW / 2, y0: q.y + L.BH / 2, x: mid - total / 2 + w / 2 + i * (w + gap), y };
+    });
+    lay.innerHTML = '<div class="bshade"></div>' + cards.map(c => '<div class="bcard' + (p === ME ? ' own' : '') + (c.ok ? '' : ' no') + '" style="left:' + (c.x0 - L.BW / 2) + 'px;top:' + (c.y0 - L.BH / 2) + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px;z-index:' + Math.round(100 + c.y0 / 10) + '"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(c.id) + '</div></div>').join('');
+    $('#stage').insertBefore(lay, $('#tip'));
+    lay.querySelectorAll('.bcard').forEach((el, i) => { cards[i].el = el; boardEl(cards[i].id).style.visibility = 'hidden'; });
+    fan = { f, lay, cards, grab: null }; SND.play('click');
+    void lay.offsetWidth; lay.classList.add('show');
+    for (const c of cards) c.el.style.transform = 'translate(' + (c.x - c.x0) + 'px,' + (c.y - c.y0) + 'px) scale(' + FAN + ')';
+  }
+  const fanCard = p => fan.cards.find(c => Math.abs(p.x - c.x) < L.BW * FAN / 2 + 10 && Math.abs(p.y - c.y) < L.BH * FAN / 2 + 10);
+  // skip: diese Karte übernimmt schon die Bann-Ansicht oder der Finger; now: ohne Rückflug
+  function closeFan(skip, now) {
+    const D = fan; fan = null;
+    D.lay.classList.remove('show'); D.lay.classList.add('out');
+    if (now) D.lay.classList.add('spent');
+    for (const c of D.cards) { if (now || c.id === skip) c.el.style.display = 'none'; else c.el.style.transform = 'none'; }
+    const back = () => { for (const c of D.cards) { const el = boardEl(c.id); if (el && !(ban && ban.id === c.id)) el.style.visibility = ''; } };
+    if (now) back(); else setTimeout(() => { back(); D.lay.remove(); }, 230);
+  }
+  function fanDown(e) { if (!fan.grab) { const p = toStage(e); fan.grab = { pid: e.pointerId, p, card: fanCard(p) }; } }
+  function fanMove(e) {
+    const g = fan.grab; if (!g || e.pointerId !== g.pid || !g.card || !g.card.ok) return;
+    const p = toStage(e); if (Math.hypot(p.x - g.p.x, p.y - g.p.y) <= 20) return;
+    closeFan(null, true); startDrag(boardEl(g.card.id), e, g.p, g.card);
+  }
+  function fanUp(e, cancelled) {
+    const g = fan.grab; if (!g || e.pointerId !== g.pid) return;
+    fan.grab = null; if (cancelled) return;
+    const c = g.card, f = fan.f;
+    if (!c) { closeFan(); return SND.play('click'); }
+    if (!c.ok || fanCard(toStage(e)) !== c) return;
+    closeFan(NB.card(U.sel.id).t === 'deserter' ? c.id : null); pickCard(f, c.id, c);
+  }
+
+  /* ---------- Bannspruch: erst hervorheben, dann bestätigen ---------- */
+  // Die gewählte Karte hebt sich vor dem abgedunkelten Feld ab. Verbannt wird sie erst, wenn sie auf das Bannsiegel gezogen
+  // oder das Siegel angetippt wird; alles andere legt sie an ihren Platz zurück, der Bannspruch bleibt gewählt.
+  const SEAL = { x: 926, y: 600, r: 150 };
+  let ban = null;
+  const boardEl = id => document.querySelector('#cards .cw[data-id="' + id + '"]');
+  function openBan(f, id, from) {
+    U.sel.src = { f, id }; SND.play('tactic'); render();
+    const q = U.pos.get(id), lay = document.createElement('div'); lay.id = 'ban';
+    lay.innerHTML = '<div class="bshade"></div><div class="bseal k-guile t-deserter" style="left:' + SEAL.x + 'px;top:' + SEAL.y + 'px">' + NB.tacticIcon('deserter') + '<b>Verbannen</b></div>' +
+      '<div class="bcard" style="left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div></div>';
+    $('#stage').insertBefore(lay, $('#tip'));
+    boardEl(id).style.visibility = 'hidden';
+    const x0 = q.x + L.BW / 2, y0 = q.y + L.BH / 2;
+    ban = { id, lay, card: lay.querySelector('.bcard'), seal: lay.querySelector('.bseal'), x0, y0, hx: x0, hy: Math.max(y0, L.BH * 0.65 + 10), grab: null, over: false, done: false };
+    if (from) { ban.card.classList.add('drag'); banPlace(from.x, from.y, 'scale(' + FAN + ')'); }
+    void lay.offsetWidth; ban.card.classList.remove('drag'); lay.classList.add('show'); banPlace(ban.hx, ban.hy);
+  }
+  function banPlace(x, y, tf) { ban.x = x; ban.y = y; ban.card.style.transform = 'translate(' + (x - ban.x0) + 'px,' + (y - ban.y0) + 'px) ' + (tf || 'scale(1.3)'); }
+  const onSeal = p => Math.hypot(p.x - SEAL.x, p.y - SEAL.y) < SEAL.r;
+  function banDown(e) {
+    if (ban.done || ban.grab) return;
+    const p = toStage(e);
+    ban.grab = { pid: e.pointerId, p, card: Math.abs(p.x - ban.x) < L.BW * 0.65 && Math.abs(p.y - ban.y) < L.BH * 0.65, seal: onSeal(p), moved: false, dx: ban.x - p.x, dy: ban.y - p.y };
+  }
+  function banMove(e) {
+    const g = ban.grab; if (!g || ban.done || e.pointerId !== g.pid) return;
+    const p = toStage(e);
+    if (!g.moved && Math.hypot(p.x - g.p.x, p.y - g.p.y) <= 20) return;
+    g.moved = true; if (!g.card) return;
+    ban.card.classList.add('drag'); banPlace(p.x + g.dx, p.y + g.dy);
+    ban.over = onSeal(p) || onSeal(ban); ban.seal.classList.toggle('over', ban.over);
+  }
+  function banUp(e, cancelled) {
+    const g = ban.grab; if (!g || ban.done || e.pointerId !== g.pid) return;
+    ban.grab = null;
+    if (cancelled) { ban.over = false; ban.seal.classList.remove('over'); ban.card.classList.remove('drag'); banPlace(ban.hx, ban.hy); return; }
+    closeBan(g.card && g.moved ? ban.over : g.seal && onSeal(toStage(e)));
+  }
+  function closeBan(yes) {
+    const D = ban, a = yes && selActs().find(x => x.t === 'deserter'); D.done = true;
+    D.card.classList.remove('drag');
+    if (a) { D.seal.classList.add('over'); D.card.classList.add('gone'); banPlace(SEAL.x, SEAL.y, 'rotate(50deg) scale(.12)'); }
+    else { D.lay.classList.remove('show'); banPlace(D.x0, D.y0, 'scale(1)'); SND.play('click'); }
+    setTimeout(() => {
+      ban = null;
+      const el = boardEl(D.id); if (el) el.style.visibility = '';
+      if (a) { D.lay.classList.remove('show'); D.lay.classList.add('out'); setTimeout(() => D.lay.remove(), 260); return doHuman(a, SEAL); }
+      D.lay.remove(); unpick();
+    }, a ? 380 : 230);
+  }
+  // Gewählte Feldkarte zurücklegen; die Taktikkarte bleibt gewählt
+  function unpick() { if (U.sel) U.sel.src = null; render(); }
 
   /* ---------- Langes Drücken: Karte groß zeigen, sonst Hinweis ---------- */
   function initTouch(st) {
@@ -2566,27 +2717,35 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       if (drag) return;
       grab = null; hideTip(); stop(); held = false; x0 = e.clientX; y0 = e.clientY;
       if (e.target.closest('#ov, #zoom, #ref')) return;
-      const el = e.target.closest('.cw, .banner, .deck, .side');
+      if (ban || fan) {
+        held = true; if (ban) banDown(e); else fanDown(e);
+        // Halten zeigt auch hier die Karte mit ihrem Text; danach liegt alles wie zuvor
+        const v = ban || fan, g = v.grab, id = g && g.card && (ban ? ban.id : g.card.id);
+        if (id) timer = setTimeout(() => { if ((ban || fan) === v && v.grab === g && !v.done) { v.grab = null; showZoom(boardEl(id)); } }, HOLD);
+        return;
+      }
+      const el = e.target.closest('.cw, .banner, .deck, .side, #tacCount');
       const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked') ? el : e.target.closest('button, .banner, .deck, .side') ? null : handAbove(e);
-      if (g) grab = { el: g, pid: e.pointerId, y: toStage(e).y };
+      if (g) grab = { el: g, pid: e.pointerId, p: toStage(e) };
       if (!el) return;
       timer = setTimeout(() => {
         held = true;
         if (el.classList.contains('cw') && showZoom(el)) return;
-        const h = tipFor(el); if (!h) { held = false; return; }
-        const tip = $('#tip'); tipXY = { x: x0, y: y0 }; tip.innerHTML = h;
-        if (el.classList.contains('side')) tipXY.x = el.getBoundingClientRect().right; // Wappen und Zahl bleiben frei
-        tip.classList.toggle('big', el.matches('.banner, .side')); tip.classList.add('show'); placeTip();
+        if (!showTip(el, x0, y0)) held = false;
       }, HOLD);
     });
     st.addEventListener('pointermove', e => {
+      if (ban || fan) { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); return ban ? banMove(e) : fanMove(e); }
       if (drag) { if (e.pointerId === drag.pid) moveDrag(e); return; }
       if (Math.hypot(e.clientX - x0, e.clientY - y0) <= 10) return;
       stop();
-      if (grab && !held && e.pointerId === grab.pid) { const g = grab; grab = null; held = true; startDrag(g.el, e, g.y); }
+      if (grab && !held && e.pointerId === grab.pid) { const g = grab; grab = null; held = true; startDrag(g.el, e, g.p); }
     });
     for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, e => {
       stop();
+      document.querySelectorAll('.spent').forEach(x => x.remove());
+      if (ban) return banUp(e, n === 'pointercancel');
+      if (fan) return fanUp(e, n === 'pointercancel');
       if (drag && e.pointerId === drag.pid) endDrag(e, n === 'pointercancel');
       if (!drag) grab = null;
     });
@@ -2599,7 +2758,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   /* ---------- Eingaben ---------- */
   function onClick(e) {
     SND.init();
-    const t = e.target.closest('[data-act]');
+    const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount');
+    if (tk) { showTip(tk, e.clientX, e.clientY); return; }
     if (!t) { if (U.sel && !e.target.closest('#ov')) { U.sel = null; render(); } return; }
     const act = t.dataset.act, S = U.S;
     if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'sound' || act === 'ref') return menuAct(act, t);
@@ -2625,7 +2785,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (act === 'col') {
       const f = +t.dataset.f;
       const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
-      if (a) doHuman(a); else if (U.sel) { U.sel = null; render(); }
+      if (a) doHuman(a); else if (touchStack(f, ME)) return; else if (U.sel && U.sel.src && U.sel.src.f === f) unpick(); else if (U.sel) { U.sel = null; render(); }
       return;
     }
     if (act === 'banner') {
@@ -2638,18 +2798,18 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     }
     if (act === 'bcard') {
       const id = t.dataset.id;
+      if (touchStack(+t.dataset.f, +t.dataset.p)) return;
       const a = acts.find(x => x.src && x.src.id === id);
       if (!a) {
         // Klick auf eigene Karte = Klick auf die Spalte
         if (+t.dataset.p === ME && U.sel) {
           const f = +t.dataset.f;
           const b = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
-          if (b) doHuman(b);
+          if (b) doHuman(b); else if (U.sel.src && U.sel.src.f === f) unpick();
         }
         return;
       }
-      if (a.t === 'deserter') return doHuman(a);
-      U.sel.src = { f: a.src.f, id }; SND.play('click'); render();
+      unpick(); // noch einmal auf die gewählte Karte getippt
     }
   }
   // Der Hinweis oben im Feld erscheint erst, wenn der Spieler ein paar Sekunden nichts getan hat
@@ -2660,7 +2820,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     idleTimer = setTimeout(() => {
       const S = U.S;
       if (!S || S.winner !== null || S.current !== ME || U.busy) return;
-      if (drag || $('#hint').textContent || $('#ov').classList.contains('show') || $('#zoom').classList.contains('show') || $('#ref').classList.contains('show')) return armIdle();
+      if (drag || ban || fan || $('#hint').textContent || $('#ov').classList.contains('show') || $('#zoom').classList.contains('show') || $('#ref').classList.contains('show')) return armIdle();
       $('#status').classList.add('show');
     }, IDLE);
   }
@@ -2734,6 +2894,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     $('#zoom').addEventListener('click', e => { e.stopPropagation(); hideZoom(); });
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && $('#zoom').classList.contains('show')) { hideZoom(); return; }
+      if (fan) { if (e.key === 'Escape') closeFan(); return; }
+      if (ban) { if (e.key === 'Escape' && !ban.done) closeBan(false); return; }
       if (e.key === 'Escape' && $('#ref').classList.contains('show')) { toggleRef(false); return; }
       if (e.key === 'Escape') { if ($('#ov').classList.contains('show') && U.S && !$('#ov .title') && !$('#ov .end')) { closeOverlay(); } else if (U.sel) { U.sel = null; render(); } }
     });
