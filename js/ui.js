@@ -590,7 +590,7 @@
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
       '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne oder einen Stapel zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder den Punktestand links zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler unter dem Taktikstapel (Allianz links, Pakt rechts). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
@@ -679,6 +679,10 @@
       let st = fl.owner === ME ? 'Gehört der Allianz.' : fl.owner === AI ? 'Gehört dem Pakt.' : (S.current === ME && NB.canClaim(S, ME, f) ? '<b>Kann jetzt beansprucht werden – antippen!</b>' : 'Noch umkämpft.');
       return '<b>Fahne ' + (f + 1) + '</b>' + (env ? ' · ' + env : '') + '<br>Benötigt ' + NB.req(fl) + ' Karten je Seite' + (NB.hasFog(fl) ? ' – Nebel: nur die Summe zählt' : '') +
         '<br>Allianz: ' + d[0].label + '<br>Pakt: ' + d[1].label + '<br><small>' + st + '</small>';
+    }
+    if (el.classList.contains('side')) {
+      const won = p => { const w = S.flags.map((fl, f) => fl.owner === p ? f + 1 : 0).filter(Boolean); return '<b>' + w.length + '</b>' + (w.length ? ' <small>(' + (w.length > 1 ? 'Fahnen ' : 'Fahne ') + w.join(', ') + ')</small>' : ''); };
+      return '<b>Gewonnene Fahnen</b><br>Pakt: ' + won(AI) + '<br>Allianz: ' + won(ME) + '<br><small>Sieg: drei benachbarte oder fünf beliebige</small>';
     }
     if (el.classList.contains('deck')) {
       const k = el.dataset.kind;
@@ -789,13 +793,15 @@
       if (drag) return;
       grab = null; hideTip(); stop(); held = false; x0 = e.clientX; y0 = e.clientY;
       if (e.target.closest('#ov, #zoom, #ref')) return;
-      const el = e.target.closest('.cw, .banner, .deck'); if (!el) return;
+      const el = e.target.closest('.cw, .banner, .deck, .side'); if (!el) return;
       if (el.matches('.cw.hand, .cw.board.target, .cw.board.picked')) grab = { el, pid: e.pointerId };
       timer = setTimeout(() => {
         held = true;
         if (el.classList.contains('cw') && showZoom(el)) return;
         const h = tipFor(el); if (!h) { held = false; return; }
-        const tip = $('#tip'); tipXY = { x: x0, y: y0 }; tip.innerHTML = h; tip.classList.add('show'); placeTip();
+        const tip = $('#tip'); tipXY = { x: x0, y: y0 }; tip.innerHTML = h;
+        if (el.classList.contains('side')) tipXY.x = el.getBoundingClientRect().right; // Wappen und Zahl bleiben frei
+        tip.classList.toggle('big', el.matches('.banner, .side')); tip.classList.add('show'); placeTip();
       }, HOLD);
     });
     st.addEventListener('pointermove', e => {
