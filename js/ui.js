@@ -291,7 +291,7 @@
           traitor: U.sel.src ? 'Wähle eine deiner Fahnen für den Überläufer.' : 'Wähle eine gegnerische Truppenkarte.',
           redeploy: U.sel.src ? 'Wähle das Ziel – oder wirf die Karte ab.' : 'Wähle eine deiner Karten an einer offenen Fahne.'
         }[t];
-        btns.push(['cancel', 'Abbruch']);
+        btns.push(['cancel', 'Zurück']);
         if (scoutBtn) btns.unshift(['scout', 'Wirken']);
         if (discardBtn) btns.unshift(['discard', 'Abwerfen']);
       } else {
@@ -603,7 +603,7 @@
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
       '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
-        '<p><b>Zurück</b> nimmt deinen Zug zurück, solange du noch keine Karte gezogen hast. Du kannst die golden umrandete Karte auch wieder auf die Hand ziehen.</p>' +
+        '<p><b>Zurück</b> hebt die Auswahl einer Karte auf. Nach dem Ausspielen nimmt es deinen Zug zurück, solange du noch keine Karte gezogen hast. Du kannst die golden umrandete Karte auch wieder auf die Hand ziehen.</p>' +
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Die Plaketten an jeder Fahne zeigen den Stand: oben der Pakt, unten die Allianz.</p>' +
