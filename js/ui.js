@@ -41,8 +41,8 @@
     return legalMine().filter(a => a.id === U.sel.id && (!U.sel.src || (a.src && a.src.id === U.sel.src.id)));
   }
   const nameOf = id => NB.cardName(id);
-  const slotY = (f, p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i, NB.hasMud(U.S.flags[f]));
-  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(f, p, i) + L.BH / 2 });
+  const slotY = (p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i);
+  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(p, i) + L.BH / 2 });
   const bannerPos = f => ({ x: L.colC(f), y: L.FLAGY - 3 });
 
   /* ---------- Rendern ---------- */
@@ -82,15 +82,15 @@
     });
     // gegnerische Hand (Rückseiten; Truppen/Taktik ist öffentlich erkennbar)
     const oh = S.hands[AI].slice().sort((a, b) => (NB.isTroop(a) ? 0 : 1) - (NB.isTroop(b) ? 0 : 1));
-    const on = oh.length, Oh = L.OPPHAND, osp = Math.min(Oh.sp, Oh.w / Math.max(1, on)), OS = Oh.s;
-    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i - (on - 1) / 2) * osp, y: Oh.y, s: OS, z: 200 + i, back: true }));
+    const Oh = L.OPPHAND, OS = Oh.s, per = Math.max(4, Math.ceil(oh.length / 2)), osp = Math.min(Oh.sp, Oh.w / per); // zwei Reihen oben in der Leiste
+    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i % per - (per - 1) / 2) * osp, y: Oh.y + Math.floor(i / per) * Oh.row, s: OS, z: 200 + i, back: true }));
     // Fahnen
     S.flags.forEach((fl, f) => {
       for (const p of [ME, AI]) fl.side[p].forEach((e, i) => {
         let cls = 'board' + (fl.owner !== null ? ' done' : '') + (NB.hasMud(fl) ? ' mud' : '');
         if (tg.bcards.has(e.id) && ((U.sel && NB.card(U.sel.id).t === 'redeploy') ? p === ME : p === AI)) cls += ' target' + (p === AI ? ' foe' : '');
         if (U.sel && U.sel.src && U.sel.src.id === e.id) cls += ' picked';
-        out.push({ id: e.id, x: L.colX(f), y: slotY(f, p, i), s: L.BS, h: L.BCH, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
+        out.push({ id: e.id, x: L.colX(f), y: slotY(p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
       });
       fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' }));
     });
@@ -106,7 +106,7 @@
     let seed = 7 + f * 131;
     const rnd = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (seed / 233280) * (b - a); };
     const cw = L.BW, ch = L.BH, M = 12;
-    const Y0 = L.oppSlotY(3, true) - 8, Y1 = L.mySlotY(3, true) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
+    const Y0 = L.oppSlotY(3) - 8, Y1 = L.mySlotY(3) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
     const gap = [L.WALL[0] - Y0, L.WALL[1] - Y0];                     // Bereich der Fahne und ihrer Anzeigen bleibt frei
     let st = '', st2 = '', hl = '', th = '', lf = '', bx = '';
     const xs = [M - 1, M + cw + 1];
@@ -239,7 +239,7 @@
       document.querySelector('.colhit[data-f="' + f + '"]').className = 'colhit' + (cols.has(f) ? ' target' : '') + (NB.hasMud(fl) ? ' mud' : '');
       const g = $('#g' + f);
       g.className = 'ghost' + (cols.has(f) && ghostOn ? ' show' : '');
-      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(f, ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
+      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;
@@ -304,9 +304,10 @@
     const tac = NB.canPlayTactic(S, ME);
     $('#tacCount').innerHTML = '<span class="tk me' + (tac ? '' : ' wait') + '"><b>' + S.tacticsPlayed[ME] + '</b>Allianz</span><em>gespielt</em><span class="tk ai"><b>' + S.tacticsPlayed[AI] + '</b>Pakt</span>';
     $('#tacCount').title = tac ? 'Gespielte Taktikkarten. Du darfst höchstens eine mehr spielen als der Pakt.' : 'Goldener Rand: Du hast eine Taktikkarte mehr gespielt – warte, bis der Pakt nachzieht.';
-    $('#status').textContent = st;
+    $('#status').textContent = hint || st;
+    armIdle();
     $('#actions').innerHTML = btns.map(b => '<button data-act="btn-' + b[0] + '" class="b-' + b[0] + '">' + b[1] + '</button>').join('');
-    $('#hint').textContent = hint;
+    $('#hint').textContent = '';
     $('#score').innerHTML = 'Allianz <b>' + U.match.me + '</b> : <b>' + U.match.ai + '</b> Pakt';
   }
 
@@ -659,7 +660,7 @@
     if (el.dataset.id && !el.classList.contains('deck')) {
       const id = el.dataset.id;
       const pos = U.pos.get(id);
-      if (pos && pos.y < 130 && !el.dataset.act && el.dataset.face === 'B') return NB.isTroop(id) ? 'Verdeckte Truppenkarte des Pakts' : 'Verdeckte Taktikkarte des Pakts';
+      if (pos && !el.dataset.act && el.dataset.face === 'B') return NB.isTroop(id) ? 'Verdeckte Truppenkarte des Pakts' : 'Verdeckte Taktikkarte des Pakts';
       const c = NB.card(id);
       if (c.type === 'troop') return '<b>' + NB.COLORS[c.c].name + ' ' + c.v + '</b> · ' + NB.UNITS[c.v] + '<br><small>Farbe ' + NB.COLORS[c.c].name + ' (' + NB.COLORS[c.c].plain + ')</small>';
       let extra = '';
@@ -742,7 +743,7 @@
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
-    if (p.y < 40 || p.y > L.HAND.y || p.x > L.COL0 + 9 * L.COLW) return null;
+    if (p.y < 0 || p.y > L.HAND.y || p.x > L.COL0 + 9 * L.COLW) return null;
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
     const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
@@ -868,6 +869,18 @@
       U.sel.src = { f: a.src.f, id }; SND.play('click'); render();
     }
   }
+  // Der Hinweis oben im Feld erscheint erst, wenn der Spieler ein paar Sekunden nichts getan hat
+  const IDLE = 4000;
+  let idleTimer = 0, hintTimer = 0;
+  function armIdle() {
+    clearTimeout(idleTimer); $('#status').classList.remove('show');
+    idleTimer = setTimeout(() => {
+      const S = U.S;
+      if (!S || S.winner !== null || S.current !== ME || U.busy) return;
+      if (drag || $('#hint').textContent || $('#ov').classList.contains('show') || $('#zoom').classList.contains('show') || $('#ref').classList.contains('show')) return armIdle();
+      $('#status').classList.add('show');
+    }, IDLE);
+  }
   function flashHint(id) {
     const S = U.S, c = NB.card(id);
     let msg = 'Diese Karte kannst du gerade nicht spielen.';
@@ -875,6 +888,7 @@
     else if (c.wild === 'leader' && S.leaderPlayed[ME]) msg = 'Du hast bereits König oder Königin ausgespielt – die zweite dieser Karten bleibt unspielbar.';
     else if (c.type === 'troop') msg = 'Alle deine Plätze an offenen Fahnen sind belegt.';
     const h = $('#hint'); h.textContent = msg; h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash');
+    clearTimeout(hintTimer); hintTimer = setTimeout(() => { h.textContent = ''; }, 4500);
   }
 
   function menuAct(act, t) {
@@ -933,6 +947,7 @@
     document.addEventListener('pointerdown', e => { if ($('#ref').classList.contains('show') && !e.target.closest('#ref, #refBtn')) toggleRef(false); }, true);
     st.addEventListener('change', onChange);
     initTouch(st);
+    document.addEventListener('pointerdown', armIdle, true);
     $('#zoom').addEventListener('click', e => { e.stopPropagation(); hideZoom(); });
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && $('#zoom').classList.contains('show')) { hideZoom(); return; }

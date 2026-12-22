@@ -124,13 +124,13 @@ const defs = '<defs>' +
 
 // Handy quer (1852 × 856): Feld über die ganze Breite, rechts ein schmaler Eichenpfosten mit Stapeln und Knöpfen
 function stage() {
-  const W = 1852, H = 856, XR = 1674, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
-  const f = field(), top = (w0 - 40) / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
+  const W = 1852, H = 856, XR = 1588, w0 = 320, w1 = 430; KX = XR / (X1 - X0);
+  const f = field(), top = w0 / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
   let s = defs + '<clipPath id="ct"><rect x="0" y="0" width="' + XR + '" height="' + (w0 + 6) + '"/></clipPath><clipPath id="cb"><rect x="0" y="' + (w1 - 6) + '" width="' + XR + '" height="' + (H - w1 + 6) + '"/></clipPath>';
   const kx = (XR / (X1 - X0)).toFixed(4);
-  s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(-14 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="translate(0 40) scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
+  s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(-14 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
   s += '<g clip-path="url(#cb)"><g transform="translate(0 ' + w1 + ') scale(' + kx + ' ' + bot.toFixed(4) + ') translate(' + -X0 + ' -490)">' + f + '</g></g></g>';
-  for (let c = 0; c < 9; c++) { const x = 88 + c * 176 + 9; for (const [y, col] of [[181, '255,196,150'], [444, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158" height="145" rx="11" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148" height="135" rx="8" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
+  for (let c = 0; c < 9; c++) { const x = 90 + c * 166 + 16.8; for (const [y, col] of [[132, '255,196,150'], [433, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="132.500" height="185" rx="10" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="122.500" height="175" rx="7" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
   s += '<rect x="0" y="' + (w0 - 8) + '" width="' + XR + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
   srand(5); let q = '<rect x="0" y="' + (w0 - 1) + '" width="' + XR + '" height="' + (w1 - w0 + 2) + '" fill="#1e1a19"/>';
   for (const [y, h, bw] of [[w0, 31, 84], [w0 + 32, 46, 108], [w0 + 79, 31, 84]]) for (let x = -R(0, 60); x < XR;) {
@@ -138,10 +138,10 @@ function stage() {
     q += '<path fill="' + c + '" d="M' + f1(x + 2) + ' ' + (y + 1) + 'h' + f1(w - 4) + 'l2 2v' + (h - 5) + 'l-2 2h-' + f1(w - 4) + 'l-2-2v-' + (h - 5) + 'z"/><path stroke="#fff0d8" stroke-opacity=".28" d="M' + f1(x + 3) + ' ' + (y + 1.6) + 'h' + f1(w - 6) + '"/>'; x += w;
   }
   s += '<g filter="url(#stone)">' + q + '</g><path fill="#0b0808" opacity=".5" d="M0 ' + (w1 - 4) + 'h' + XR + 'v5H0z"/>';
-  // Querbalken oben, Pfosten rechts, Messingleiste
-  s += '<path fill="none" stroke="#000" stroke-width="26" opacity=".6" filter="url(#soft)" d="M-20 40H' + (XR + 4) + 'V900"/><path fill="#140c07" d="M0 0h' + W + 'v40H0z M' + XR + ' 0h' + (W - XR) + 'v' + H + 'h-' + (W - XR) + 'z"/>';
-  s += '<g filter="url(#woodV)">' + oak(XR, 40, W - XR, H - 40, 3) + '</g><g filter="url(#woodH)">' + oak(0, 0, W, 40, 1, 1) + '</g><path fill="#000" opacity=".45" d="M' + XR + ' 39h300v5h-300z"/>';
-  s += '<path fill="none" stroke="#4a3312" stroke-width="5" d="M-5 41H' + (XR + 1) + 'V900"/><path fill="none" stroke="#d3a54d" stroke-width="2.4" d="M-5 41H' + (XR + 1) + 'V900"/>' + cornerIron(XR - 1, 43, -.4, .4);
+  // Pfosten rechts, Messingleiste
+  s += '<path fill="none" stroke="#000" stroke-width="26" opacity=".6" filter="url(#soft)" d="M' + (XR + 4) + ' -20V900"/><path fill="#140c07" d="M' + XR + ' 0h' + (W - XR) + 'v' + H + 'h-' + (W - XR) + 'z"/>';
+  s += '<g filter="url(#woodV)">' + oak(XR, 0, W - XR, H, 4) + '</g>';
+  s += '<path fill="none" stroke="#4a3312" stroke-width="5" d="M' + (XR + 1) + ' -5V900"/><path fill="none" stroke="#d3a54d" stroke-width="2.4" d="M' + (XR + 1) + ' -5V900"/>';
   return svg(W, H, s);
 }
 const svg = (w, h, inner) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + inner + '</svg>';
