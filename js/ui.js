@@ -41,8 +41,8 @@
     return legalMine().filter(a => a.id === U.sel.id && (!U.sel.src || (a.src && a.src.id === U.sel.src.id)));
   }
   const nameOf = id => NB.cardName(id);
-  const slotY = (f, p, i) => p === ME ? L.mySlotY(i) : L.oppSlotY(i, NB.hasMud(U.S.flags[f]));
-  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(f, p, i) + L.BH / 2 });
+  const slotY = (p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i);
+  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(p, i) + L.BH / 2 });
   const bannerPos = f => ({ x: L.colC(f), y: L.FLAGY - 3 });
 
   /* ---------- Rendern ---------- */
@@ -92,7 +92,7 @@
         let cls = 'board' + (fl.owner !== null ? ' done' : '') + (NB.hasMud(fl) ? ' mud' : '');
         if (tg.bcards.has(e.id) && ((U.sel && NB.card(U.sel.id).t === 'redeploy') ? p === ME : p === AI)) cls += ' target' + (p === AI ? ' foe' : '');
         if (U.sel && U.sel.src && U.sel.src.id === e.id) cls += ' picked';
-        out.push({ id: e.id, x: L.colX(f), y: slotY(f, p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
+        out.push({ id: e.id, x: L.colX(f), y: slotY(p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
       });
       fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' }));
     });
@@ -108,7 +108,7 @@
     let seed = 7 + f * 131;
     const rnd = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (seed / 233280) * (b - a); };
     const cw = L.BW, ch = L.BH, M = 12;
-    const Y0 = L.oppSlotY(3, true) - 8, Y1 = L.mySlotY(3) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
+    const Y0 = L.oppSlotY(3) - 8, Y1 = L.mySlotY(3) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
     const gap = [L.WALL[0] - Y0, L.WALL[1] - Y0];                     // Bereich der Fahne und ihrer Anzeigen bleibt frei
     let st = '', st2 = '', hl = '', th = '', lf = '', bx = '';
     const xs = [M - 1, M + cw + 1];
@@ -241,7 +241,7 @@
       document.querySelector('.colhit[data-f="' + f + '"]').className = 'colhit' + (cols.has(f) ? ' target' : '') + (NB.hasMud(fl) ? ' mud' : '');
       const g = $('#g' + f);
       g.className = 'ghost' + (cols.has(f) && ghostOn ? ' show' : '');
-      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(f, ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
+      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;

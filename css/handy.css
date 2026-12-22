@@ -11,7 +11,7 @@
 :root { --feld: url(../img/feld.webp); }
 :root #field { background: #1c1310 var(--feld) 0 0 / 100% 100%; }
 /* Mauer aus demselben Bild, noch einmal vor den Karten des Pakts */
-:root #cards > .wall { position: absolute; left: 0; z-index: 30; pointer-events: none; background: var(--feld) 0 -308px / 1852px 856px; box-shadow: 0 -5px 10px rgba(0, 0, 0, .6); }
+:root #cards > .wall { position: absolute; left: 0; z-index: 30; pointer-events: none; background: var(--feld) 0 -330px / 1852px 856px; box-shadow: 0 -5px 10px rgba(0, 0, 0, .6); }
 :root #cards > .lab { z-index: 31; pointer-events: none; } :root #cards > .banner { z-index: 32; } :root #cards > .vacant { z-index: 25; }
 :root button { height: 76px; line-height: 74px; padding: 0 26px; border-radius: 8px; font-size: var(--s3); }
 :root button:hover { color: #f7e3b6; } :root button.primary, :root button.primary:hover, :root button.on, :root button.on:hover { color: #311d06; }
