@@ -41,23 +41,25 @@
     return legalMine().filter(a => a.id === U.sel.id && (!U.sel.src || (a.src && a.src.id === U.sel.src.id)));
   }
   const nameOf = id => NB.cardName(id);
-  const slotY = (p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i);
-  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(p, i) + L.BH / 2 });
+  const slotY = (f, p, i) => p === ME ? L.mySlotY(i) : L.oppSlotY(i, NB.hasMud(U.S.flags[f]));
+  const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(f, p, i) + L.BH / 2 });
   const bannerPos = f => ({ x: L.colC(f), y: L.FLAGY - 3 });
 
   /* ---------- Rendern ---------- */
   function buildStatic() {
     const fl = $('#flags');
-    let h = '';
+    let h = '', w = '<div class="wall" style="top:' + L.WALL[0] + 'px;width:' + (L.COL0 + 9 * L.COLW + 4) + 'px;height:' + (L.WALL[1] - L.WALL[0]) + 'px"></div>';
     for (let f = 0; f < 9; f++) {
       const x0 = L.COL0 + f * L.COLW;
       h += '<div class="colhit" data-act="col" data-f="' + f + '" style="left:' + (x0 + 3) + 'px;top:' + L.HIT[0] + 'px;width:' + (L.COLW - 6) + 'px;height:' + L.HIT[1] + 'px"></div>' +
-        '<div class="ghost" id="g' + f + '" data-act="col" data-f="' + f + '"></div>' +
+        '<div class="ghost" id="g' + f + '" data-act="col" data-f="' + f + '"></div>';
+      w +=
         '<div class="banner" id="b' + f + '" data-act="banner" data-f="' + f + '" style="left:' + (L.colC(f) - L.FLAG[0]) + 'px;top:' + L.FLAG[1] + 'px">' + NB.bannerSVG(f + 1) + '</div>' +
         '<div class="lab ai" id="la' + f + '" style="left:' + L.colC(f) + 'px;top:' + L.LAB[0] + 'px"></div>' +
         '<div class="lab me" id="lm' + f + '" style="left:' + L.colC(f) + 'px;top:' + L.LAB[1] + 'px"></div>';
     }
     fl.innerHTML = h;
+    $('#cards').insertAdjacentHTML('afterbegin', w); // Mauer mit Fahnen steht vor den Karten des Pakts
   }
 
   function cardsLayout() {
@@ -82,15 +84,15 @@
     });
     // gegnerische Hand (Rückseiten; Truppen/Taktik ist öffentlich erkennbar)
     const oh = S.hands[AI].slice().sort((a, b) => (NB.isTroop(a) ? 0 : 1) - (NB.isTroop(b) ? 0 : 1));
-    const Oh = L.OPPHAND, OS = Oh.s, per = Math.max(4, Math.ceil(oh.length / 2)), osp = Math.min(Oh.sp, Oh.w / per); // zwei Reihen oben in der Leiste
-    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i % per - (per - 1) / 2) * osp, y: Oh.y + Math.floor(i / per) * Oh.row, s: OS, z: 200 + i, back: true }));
+    const Oh = L.OPPHAND, OS = Oh.s, top = Math.floor(oh.length / 2), low = oh.length - top, osp = Math.min(Oh.sp, Oh.w / Math.max(1, low)); // zwei Reihen oben in der Leiste
+    oh.forEach((id, i) => out.push({ id, x: Oh.x - 48 * OS + (i < top ? i - (top - 1) / 2 : i - top - (low - 1) / 2) * osp, y: Oh.y + (i < top ? 0 : Oh.row), s: OS, z: 200 + i, back: true }));
     // Fahnen
     S.flags.forEach((fl, f) => {
       for (const p of [ME, AI]) fl.side[p].forEach((e, i) => {
         let cls = 'board' + (fl.owner !== null ? ' done' : '') + (NB.hasMud(fl) ? ' mud' : '');
         if (tg.bcards.has(e.id) && ((U.sel && NB.card(U.sel.id).t === 'redeploy') ? p === ME : p === AI)) cls += ' target' + (p === AI ? ' foe' : '');
         if (U.sel && U.sel.src && U.sel.src.id === e.id) cls += ' picked';
-        out.push({ id: e.id, x: L.colX(f), y: slotY(p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
+        out.push({ id: e.id, x: L.colX(f), y: slotY(f, p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
       });
       fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' }));
     });
@@ -106,7 +108,7 @@
     let seed = 7 + f * 131;
     const rnd = (a, b) => { seed = (seed * 9301 + 49297) % 233280; return a + (seed / 233280) * (b - a); };
     const cw = L.BW, ch = L.BH, M = 12;
-    const Y0 = L.oppSlotY(3) - 8, Y1 = L.mySlotY(3) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
+    const Y0 = L.oppSlotY(3, true) - 8, Y1 = L.mySlotY(3) + ch + 8, W = cw + 2 * M, H = Y1 - Y0;
     const gap = [L.WALL[0] - Y0, L.WALL[1] - Y0];                     // Bereich der Fahne und ihrer Anzeigen bleibt frei
     let st = '', st2 = '', hl = '', th = '', lf = '', bx = '';
     const xs = [M - 1, M + cw + 1];
@@ -239,7 +241,7 @@
       document.querySelector('.colhit[data-f="' + f + '"]').className = 'colhit' + (cols.has(f) ? ' target' : '') + (NB.hasMud(fl) ? ' mud' : '');
       const g = $('#g' + f);
       g.className = 'ghost' + (cols.has(f) && ghostOn ? ' show' : '');
-      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
+      g.style.left = L.colX(f) + 'px'; g.style.top = slotY(f, ME, fl.side[ME].length) + 'px'; g.style.width = L.BW + 'px'; g.style.height = L.BH + 'px';
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;

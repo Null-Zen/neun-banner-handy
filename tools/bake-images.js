@@ -124,13 +124,13 @@ const defs = '<defs>' +
 
 // Handy quer (1852 × 856): Feld über die ganze Breite, rechts ein schmaler Eichenpfosten mit Stapeln und Knöpfen
 function stage() {
-  const W = 1852, H = 856, XR = 1588, w0 = 320, w1 = 430; KX = XR / (X1 - X0);
+  const W = 1852, H = 856, XR = 1642, w0 = 308, w1 = 418; KX = XR / (X1 - X0);
   const f = field(), top = w0 / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
   let s = defs + '<clipPath id="ct"><rect x="0" y="0" width="' + XR + '" height="' + (w0 + 6) + '"/></clipPath><clipPath id="cb"><rect x="0" y="' + (w1 - 6) + '" width="' + XR + '" height="' + (H - w1 + 6) + '"/></clipPath>';
   const kx = (XR / (X1 - X0)).toFixed(4);
   s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(-14 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
   s += '<g clip-path="url(#cb)"><g transform="translate(0 ' + w1 + ') scale(' + kx + ' ' + bot.toFixed(4) + ') translate(' + -X0 + ' -490)">' + f + '</g></g></g>';
-  for (let c = 0; c < 9; c++) { const x = 90 + c * 166 + 16.8; for (const [y, col] of [[132, '255,196,150'], [433, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="132.500" height="185" rx="10" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="122.500" height="175" rx="7" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
+  for (let c = 0; c < 9; c++) { const x = 90 + c * 172 + 6.8; for (const [y, col] of [[123, '255,196,150'], [421, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
   s += '<rect x="0" y="' + (w0 - 8) + '" width="' + XR + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
   srand(5); let q = '<rect x="0" y="' + (w0 - 1) + '" width="' + XR + '" height="' + (w1 - w0 + 2) + '" fill="#1e1a19"/>';
   for (const [y, h, bw] of [[w0, 31, 84], [w0 + 32, 46, 108], [w0 + 79, 31, 84]]) for (let x = -R(0, 60); x < XR;) {
@@ -140,7 +140,7 @@ function stage() {
   s += '<g filter="url(#stone)">' + q + '</g><path fill="#0b0808" opacity=".5" d="M0 ' + (w1 - 4) + 'h' + XR + 'v5H0z"/>';
   // Pfosten rechts, Messingleiste
   s += '<path fill="none" stroke="#000" stroke-width="26" opacity=".6" filter="url(#soft)" d="M' + (XR + 4) + ' -20V900"/><path fill="#140c07" d="M' + XR + ' 0h' + (W - XR) + 'v' + H + 'h-' + (W - XR) + 'z"/>';
-  s += '<g filter="url(#woodV)">' + oak(XR, 0, W - XR, H, 4) + '</g>';
+  s += '<g filter="url(#woodV)">' + oak(XR, 0, W - XR, H, 3) + '</g>';
   s += '<path fill="none" stroke="#4a3312" stroke-width="5" d="M' + (XR + 1) + ' -5V900"/><path fill="none" stroke="#d3a54d" stroke-width="2.4" d="M' + (XR + 1) + ' -5V900"/>';
   return svg(W, H, s);
 }
