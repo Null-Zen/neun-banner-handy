@@ -19,12 +19,10 @@
     match: { me: 0, ai: 0, games: 0, lastWinner: null }
   };
   window.NB_UI = U; // für Tests
-  U.test = { aiTurn: () => aiTurn() };
   U.render = () => render();
 
   /* ---------- Speichern ---------- */
-  function snapshot() { return { S: U.S, opts: U.opts, match: U.match }; }
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* kein Speicher */ } }
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: U.S, opts: U.opts, match: U.match })); } catch (e) { /* kein Speicher */ } }
   function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 
   /* ---------- Skalierung ---------- */
@@ -43,6 +41,8 @@
     if (!U.sel) return [];
     return legalMine().filter(a => a.id === U.sel.id && (!U.sel.src || (a.src && a.src.id === U.sel.src.id)));
   }
+  // Zug, der die gewählte Karte an Fahne f bringt
+  const actAt = (acts, f) => acts.find(a => a.f === f || (U.sel.src && a.dst === f));
   const nameOf = id => NB.cardName(id);
   const slotY = (p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i);
   const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(p, i) + L.BH / 2 });
@@ -179,14 +179,14 @@
       el.className = 'cw ' + (c.cls || '');
       el.dataset.act = c.act || '';
       if (c.f !== undefined) { el.dataset.f = c.f; el.dataset.p = c.p; }
-      const s = c.s || 1, r = c.r || 0;
+      const s = c.s;
       el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; el.style.zIndex = c.z;
-      el.style.width = (96 * s) + 'px'; el.style.height = ((c.h || 134) * s) + 'px';
-      const tf = 'rotate(' + r + 'deg) scale(' + s + ')';
+      el.style.width = (96 * s) + 'px'; el.style.height = (134 * s) + 'px';
+      const tf = 'scale(' + s + ')';
       inner.style.transform = tf;
       let prev = old.get(c.id);
-      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: L.DS, r: 0 } : { x: DECK_X.x, y: DECK_X.y, s: L.DS, r: 0 };
-      if (prev && (prev.x !== c.x || prev.y !== c.y || prev.s !== s || prev.r !== r) && !FX.reduced) {
+      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: L.DS } : { x: DECK_X.x, y: DECK_X.y, s: L.DS };
+      if (prev && (prev.x !== c.x || prev.y !== c.y || prev.s !== s) && !FX.reduced) {
         const moving = Math.abs(prev.x - c.x) + Math.abs(prev.y - c.y) > 2;
         if (moving) el.style.zIndex = 900;
         const spot = U.spot && U.spot.id === c.id && moving;
@@ -200,18 +200,18 @@
             { transform: 'translate(' + (dx * 0.35) + 'px,' + (dy * 0.35 - 50) + 'px)', offset: 0.7 },
             { transform: 'none' }], { duration: D, easing: 'ease-in-out' });
           inner.animate([
-            { transform: 'rotate(' + prev.r + 'deg) scale(' + prev.s + ')' },
+            { transform: 'scale(' + prev.s + ')' },
             { transform: 'rotate(-4deg) scale(' + big + ')', offset: 0.22 },
             { transform: 'rotate(3deg) scale(' + big + ')', offset: 0.7 },
             { transform: tf }], { duration: D, easing: 'ease-in-out' });
           an.onfinish = () => { el.style.zIndex = c.z; el.classList.remove('spot'); };
         } else {
           const an = el.animate([{ transform: 'translate(' + (prev.x - c.x) + 'px,' + (prev.y - c.y) + 'px)' }, { transform: 'none' }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
-          inner.animate([{ transform: 'rotate(' + prev.r + 'deg) scale(' + prev.s + ')' }, { transform: tf }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          inner.animate([{ transform: 'scale(' + prev.s + ')' }, { transform: tf }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
           if (moving) an.onfinish = () => { el.style.zIndex = c.z; };
         }
       }
-      nu.set(c.id, { x: c.x, y: c.y, s, r });
+      nu.set(c.id, { x: c.x, y: c.y, s });
     }
     // Karten, die zurück in einen Stapel gehen
     for (const [id, el] of existing) {
@@ -250,7 +250,7 @@
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;
-        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
+        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '');
       }
     });
     S.flags.forEach((fl, f) => thicket(f, NB.hasMud(fl)));
@@ -270,9 +270,6 @@
 
   function renderPanels() {
     const S = U.S;
-    // Log
-    $('#log').innerHTML = S.log.slice(-14).map(e => '<p class="' + (e.p === ME ? 'me' : 'ai') + '"><b>' + (e.p === ME ? 'Du' : 'Pakt') + '</b> ' + esc(e.text) + '</p>').join('');
-    $('#log').scrollTop = 99999;
     // Status & Knöpfe
     let st = '', hint = '';
     const myTurn = S.current === ME && S.winner === null;
@@ -304,14 +301,12 @@
     const tac = NB.canPlayTactic(S, ME);
     // Gespielte Taktikkarten am Taktikstapel: Pakt oben, Allianz unten
     $('#tacCount').innerHTML = '<b class="ai">' + S.tacticsPlayed[AI] + '</b><b class="me' + (tac ? '' : ' wait') + '">' + S.tacticsPlayed[ME] + '</b>';
-    $('#tacCount').title = tac ? 'Gespielte Taktikkarten. Du darfst höchstens eine mehr spielen als der Pakt.' : 'Goldener Rand: Du hast eine Taktikkarte mehr gespielt – warte, bis der Pakt nachzieht.';
     $('#status').textContent = hint || st;
     armIdle();
     // Nur bei Änderung neu setzen, damit das Aufleuchten beim Erscheinen genau einmal läuft
     const bar = $('#actions'), html = btns.map(b => '<button data-act="btn-' + b[0] + '" class="b-' + b[0] + '">' + b[1] + '</button>').join('');
     if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
     $('#hint').textContent = '';
-    $('#score').innerHTML = 'Allianz <b>' + U.match.me + '</b> : <b>' + U.match.ai + '</b> Pakt';
   }
 
   /* ---------- Effekte zu Zügen ---------- */
@@ -585,19 +580,16 @@
   function closeOverlay() { const o = $('#ov'); o.classList.remove('show'); o.innerHTML = ''; }
 
   function titleScreen() {
-    const sv = loadSaved();
     const canResume = U.S && U.S.winner === null;
     overlay('<div class="dlg title">' +
       '<div class="hero">' + NB.crest.ally + '<div><h1>Neun Banner</h1><p class="sub">Ein Kartenduell an der Grenzmauer</p></div>' + NB.crest.horde + '</div>' +
       '<div class="line9">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => '<span>' + NB.bannerSVG(i) + '</span>').join('') + '</div>' +
-      '<p class="lore">Die Allianz und der Pakt ringen um die Grenzlande. Beide werben an, wer für Gold kämpft – Söldner, Plünderer, Assassinen und Zauberinnen – und rollen Ballisten und Triboks an die Front. Neun Banner stehen zwischen den Heeren – wer drei benachbarte oder fünf beliebige erobert, entscheidet den Krieg.</p>' +
       '<div class="row">' + (canResume ? '<button class="primary" data-act="ov-resume">Weiterspielen</button>' : '') +
       '<button class="' + (canResume ? '' : 'primary') + '" data-act="ov-new">Neue Schlacht</button></div>' +
       '<div class="lv"><span>Stärke des Gegners:</span>' + Object.keys(NB.LEVELS).map(k => '<button data-act="ov-level" data-l="' + k + '" class="' + (U.opts.level === k ? 'on' : '') + '">' + NB.LEVELS[k].label + '</button>').join('') + '</div>' +
       '<div class="row small"><button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' + (U.match.games ? '<button data-act="ov-reset">Punktestand zurücksetzen</button>' : '') + '</div>' +
       (U.match.games ? '<p class="small">Gesamtstand nach ' + U.match.games + ' Schlacht(en): Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' : '') +
       '</div>');
-    void sv;
   }
 
   function resetScreen() {
@@ -639,7 +631,7 @@
     overlay('<div class="dlg pmenu"><h2>Menü</h2><div class="grid">' +
       '<button data-act="ov-log">Verlauf</button>' +
       '<button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' +
-      '<button data-act="sound" class="snd">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
+      '<button data-act="sound">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
       '<p class="small">Gesamtstand: Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' +
       '<div class="row"><button class="primary" data-act="ov-close">Weiterspielen</button></div></div>');
   }
@@ -714,8 +706,7 @@
         '<small>Erlaubt: höchstens eine mehr als der Gegner.' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
     }
     if (el.classList.contains('deck')) {
-      const k = el.dataset.kind;
-      return k === 'troop' ? '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel' : '<b>Taktikstapel</b> · ' + S.tacticDeck.length + ' Karten';
+      return '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel';
     }
     return '';
   }
@@ -836,7 +827,7 @@
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
     if (!drag.hand && p.y < L.WALL[0] && acts.some(a => a.t === 'traitor')) return null; // zurück auf die Seite des Pakts geschoben: nichts passiert
-    const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
+    const col = actAt(acts, f);
     if (col) return { a: col, f };
     if (U.sel.src) return null;
     const hit = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('.cw.board.target')).find(x => x && x !== drag.el);
@@ -861,7 +852,7 @@
     const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
     document.querySelectorAll('.colhit.over, .cw.over, #gate.over, .deck.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = ''; $('#stage').classList.remove('giving');
-    U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
+    U.pos.set(D.id, { x: D.x, y: D.y, s: D.s }); // von hier fliegt sie an ihren Platz oder zurück
     if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
     if (t && t.gate) return throwIn(t.a);
     if (t && t.deck) return giveBack();
@@ -1131,15 +1122,14 @@
     if (act === 'btn-gate') { const a = gateAct(acts); if (a) throwIn(a); return; }
     if (act === 'col') {
       const f = +t.dataset.f;
-      const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
+      const a = actAt(acts, f);
       if (a) doHuman(a); else if (touchStack(f, ME)) return; else if (U.sel && U.sel.src && U.sel.src.f === f) unpick(); else if (U.sel) { U.sel = null; render(); }
       return;
     }
     if (act === 'banner') {
       const f = +t.dataset.f;
-      const a = acts.find(x => x.t === 'env' && x.f === f);
+      const a = actAt(acts, f);
       if (a) return doHuman(a);
-      if (U.sel) { const b = acts.find(x => ((x.t === 'troop' || x.t === 'morale') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f)); if (b) return doHuman(b); }
       if (myTurn && NB.claimable(S, ME).includes(f)) { NB.claim(S, ME, f); claimFx(f, ME); save(); render(); if (S.winner !== null) endGame(); }
       return;
     }
@@ -1151,7 +1141,7 @@
         // Eigener Stapel: eine gewählte Karte wird dort angelegt, wenn das geht; sonst zeigt er wie der des Pakts seine Karten groß
         const f = +t.dataset.f, p = +t.dataset.p;
         if (p === ME && U.sel) {
-          const b = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
+          const b = actAt(acts, f);
           if (b) return doHuman(b);
           if (U.sel.src && U.sel.src.f === f) return unpick();
         }
@@ -1190,11 +1180,10 @@
       case 'rules': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; rulesScreen(); break;
       case 'options': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; optionsScreen(); break;
       case 'ref': toggleRef(); break;
-      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); $('#sndBtn').classList.toggle('off', !U.opts.sound); if (t.classList.contains('snd')) t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
+      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
       case 'ov-back': if (U.back === 'title' || !U.S) titleScreen(); else closeOverlay(); U.back = null; break;
       case 'ov-resume': closeOverlay(); render(); if (U.S.current === AI) aiTurn(); else startMyTurn(); break;
-      case 'ov-new': newGame(); break;
-      case 'ov-next': newGame(); break;
+      case 'ov-new': case 'ov-next': newGame(); break;
       case 'ov-title': titleScreen(); break;
       case 'ov-go': U.S = null; startGame(U.pendingStarter); break;
       case 'ov-reset': resetScreen(); break;
@@ -1213,13 +1202,13 @@
   function onChange(e) {
     const k = e.target.dataset.opt; if (!k) return;
     U.opts[k] = e.target.checked;
-    if (k === 'sound') { SND.on = U.opts.sound; $('#sndBtn').classList.toggle('off', !U.opts.sound); }
+    if (k === 'sound') SND.on = U.opts.sound;
     save(); if (U.S) render();
   }
 
   /* ---------- Start ---------- */
-  function boot(data) {
-    const d = (data && data.S !== undefined) ? data : loadSaved();
+  function boot() {
+    const d = loadSaved();
     if (d) {
       if (d.opts) Object.assign(U.opts, d.opts);
       if (d.match) Object.assign(U.match, d.match);
@@ -1247,15 +1236,8 @@
       if (e.key === 'Escape' && $('#ref').classList.contains('show')) { toggleRef(false); return; }
       if (e.key === 'Escape') { if ($('#ov').classList.contains('show') && U.S && !$('#ov .title') && !$('#ov .end')) { closeOverlay(); } else if (U.sel) { U.sel = null; render(); } }
     });
-    $('#sndBtn').classList.toggle('off', !U.opts.sound);
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(snapshot);
-    if (U.S) {
-      render();
-      if (data && data.S && U.S.winner === null) { if (U.S.current === AI) aiTurn(); else startMyTurn(); return; }
-    }
+    if (U.S) render();
     titleScreen();
   }
-  const H = window.claude && window.claude.hot;
-  const go = () => (H && H.ready) ? H.ready(boot) : boot((H && H.data) || null);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

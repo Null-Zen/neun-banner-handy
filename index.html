@@ -23,29 +23,20 @@
   <canvas id="back"></canvas>
 
   <header id="top">
-    <div class="brand" data-act="menu" title="Hauptmenü">Neun Banner</div>
     <div id="status"></div>
     <div class="tr">
-      <span id="score"></span>
-      <button data-act="rules">Regeln</button>
-      <button data-act="options">Optionen</button>
       <button data-act="menu">Menü</button>
-      <button id="sndBtn" data-act="sound" title="Klang an/aus" aria-label="Klang an oder aus"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="none" d="M2 7h4l5-5v16l-5-5H2z"/><path class="wv" fill="none" stroke-width="2" d="M13.500 6.500q3 3.500 0 7 M16 4q5 6 0 12"/><path class="off-x" fill="none" stroke-width="2" d="M13.500 7.500l5 5 M18.500 7.500l-5 5"/></svg></button>
     </div>
   </header>
 
-  <div id="log" class="tray"></div>
-  <div id="deckT" class="deck" data-act="deck" data-kind="troop"><div class="card"></div><span class="cnt">0</span><span class="dl">Truppen</span></div>
+  <div id="deckT" class="deck" data-act="deck" data-kind="troop"><div class="card"></div><span class="cnt">0</span></div>
   <div id="actions"></div>
   <div id="hint"></div>
   <button id="refBtn" data-act="ref" aria-expanded="false" aria-label="Formationen"></button>
   <aside id="ref" aria-label="Formationen nach Stärke"></aside>
 
-  <div class="tray" id="tO"></div><div class="tray" id="tM"></div>
-  <div class="zone zo">Ablage des Pakts</div>
-  <div id="deckX" class="deck" data-act="deck" data-kind="tactic"><div class="card"></div><span class="cnt">0</span><span class="dl">Taktik</span></div>
+  <div id="deckX" class="deck" data-act="deck" data-kind="tactic"><div class="card"></div><span class="cnt">0</span></div>
   <div id="tacCount" aria-label="Gespielte Taktikkarten"></div>
-  <div class="zone zm">Ablage der Allianz</div>
   <div id="zoom" aria-live="polite"></div>
 
   <div id="flags"></div>

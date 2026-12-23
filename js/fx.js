@@ -48,9 +48,9 @@
     smokeSprite = sprite('rgba(120,116,110,', 128);
     for (let f = 0; f < 9; f++) {
       fog.push({ a: 0, target: 0, n: [1, 1], puffs: [0, 1].map(() => Array.from({ length: 12 }, (_, k) => ({ x: (k % 2 ? 1 : -1) * rnd(16, 32), s: rnd(0.9, 1.15), sp: rnd(0.09, 0.17), ph: rnd(0, 6.28), c: k % 5 }))) });
-      mud.push({ a: 0, target: 0, n: [0, 0], clods: Array.from({ length: 6 }, () => ({ x: rnd(6, 104), dy: rnd(3, 9), r: rnd(1.5, 3.2) })), fbub: [], blots: Array.from({ length: 26 }, () => ({ x: rnd(4, L.COLW - 8), y: rnd(GY0, GY1 - 10), rx: rnd(6, 22), ry: rnd(3, 9), dark: Math.random() < 0.6 })), bubbles: [] });
+      mud.push({ a: 0, target: 0, n: [0, 0], blots: Array.from({ length: 26 }, () => ({ x: rnd(4, L.COLW - 8), y: rnd(GY0, GY1 - 10), rx: rnd(6, 22), ry: rnd(3, 9), dark: Math.random() < 0.6 })), bubbles: [] });
     }
-    requestAnimationFrame(loop);
+    wake();
   };
   FX.resize = function (s) {
     scale = s;
@@ -59,6 +59,7 @@
       cv.width = Math.round(L.W * s * dpr); cv.height = Math.round(L.H * s * dpr);
       ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
     }
+    mudDirty = true; wake();
   };
   FX.sync = function (S) {
     S.flags.forEach((fl, f) => {
@@ -67,6 +68,7 @@
       mud[f].target = NB.hasMud(fl) ? 1 : 0;
       mud[f].n = [fl.side[0].length, fl.side[1].length];
     });
+    wake();
   };
   FX.reduced = false;
 
@@ -84,8 +86,9 @@
         grav: o.grav !== undefined ? o.grav : 0.08, rot: rnd(0, 6), vr: rnd(-0.2, 0.2), drag: o.drag || 0.985
       });
     }
+    wake();
   };
-  FX.ring = function (x, y, color, max) { rings.push({ x, y, r: 4, max: max || 70, color: color || '#ffd76a', life: 0 }); };
+  FX.ring = function (x, y, color, max) { rings.push({ x, y, r: 4, max: max || 70, color: color || '#ffd76a', life: 0 }); wake(); };
   FX.smoke = function (x, y, n) { FX.burst(x, y, { n: n || 14, type: 'smoke', speed: 1.4, life: 70, size: 26, grav: -0.02, spread: 20, colors: ['#888'] }); };
   FX.mudSplash = function (x, y) { FX.burst(x, y, { n: 18, type: 'drop', up: true, speed: 4, life: 60, size: 3.5, grav: 0.08, colors: ['#3f5a2a', '#56702f', '#6b4a24', '#2c3d1d'] }); };
   FX.fogPuff = function (x, y) { FX.burst(x, y, { n: 10, type: 'fog', speed: 1.2, life: 90, size: 60, grav: -0.01, spread: 30, colors: ['#fff'] }); };
@@ -106,17 +109,21 @@
     (function fall() {
       if (performance.now() > end) return;
       for (let i = 0; i < 4; i++) parts.push({ x: rnd(0, L.W), y: -10, vx: rnd(-0.4, 0.4), vy: rnd(0.6, 1.4), life: 0, max: 600, size: rnd(1.5, 3.5), color: Math.random() < 0.3 ? '#e0703a' : '#777', type: 'ash', grav: 0, rot: 0, vr: 0, drag: 1 });
-      setTimeout(fall, 60);
+      wake(); setTimeout(fall, 60);
     })();
   };
 
   /* ---------- Zeichnen ---------- */
   // Unterholz: dunkler Waldboden in der Spalte, dornige Büschel neben den Fahnenanzeigen, gestrichelte Plätze für vier Karten.
   // Die Ranken an den Karten selbst sind ein festes SVG über dem Kartenstapel (ui.js), damit nichts flackert.
-  function drawMud(t) {
+  let mudDirty = false;
+  function drawMud() {
+    const moving = mud.some(m => m.a !== m.target);
+    if (!moving && !mudDirty) return false;
+    mudDirty = false; bctx.clearRect(0, 0, L.W, L.H);
     for (let f = 0; f < 9; f++) {
       const m = mud[f];
-      m.a += (m.target - m.a) * 0.05;
+      m.a = Math.abs(m.target - m.a) < 0.01 ? m.target : m.a + (m.target - m.a) * 0.05;
       if (m.a < 0.01) continue;
       const x0 = L.COL0 + f * L.COLW + 2, w = L.COLW - 4;
       bctx.save();
@@ -137,8 +144,8 @@
       bctx.setLineDash([]);
       bctx.restore();
     }
+    return moving;
   }
-
 
   // Eine Wolke aus runden Ballen: flacher Boden, oben hell, unten blaugrau
   function cloudSprite() { // flacher Nebelstreif: lang ausgezogen, an den Enden dünn
@@ -153,21 +160,26 @@
     }
     return c;
   }
+  // Der Nebel treibt langsam: 30 Bilder in der Sekunde und eine einfache Auflösung genügen
+  let fogT = 0;
   function drawFog(t) {
+    if (!fog.some(F => F.target || F.cv)) return false;
+    if (t - fogT < 30) return true;
+    fogT = t;
     for (let f = 0; f < 9; f++) {
       const F = fog[f];
-      F.a += (F.target - F.a) * 0.03;
+      F.a += (F.target - F.a) * 0.06;
       if (F.a < 0.01) { if (F.cv) { F.cv.remove(); F.cv = null; } continue; }
       if (!F.cv) {
-        F.cv = document.createElement('canvas'); F.cv.className = 'mist'; F.cv.width = FOG_W * 2; F.cv.height = FOG_H * 2;
+        F.cv = document.createElement('canvas'); F.cv.className = 'mist'; F.cv.width = FOG_W; F.cv.height = FOG_H;
         F.cv.style.cssText = 'left:' + (L.colC(f) - FOG_W / 2) + 'px;top:' + FOG_Y0 + 'px;width:' + FOG_W + 'px;height:' + FOG_H + 'px';
-        document.getElementById('cards').appendChild(F.cv); F.cv.getContext('2d').scale(2, 2);
+        document.getElementById('cards').appendChild(F.cv);
       }
       const g = F.cv.getContext('2d'), T = FX.reduced ? 0 : t / 1000;
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       g.clearRect(0, 0, FOG_W, FOG_H);
       for (const p of [0, 1]) {
-        F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.06;
+        F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.12;
         const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1) + L.BH - 4 : L.WALL[0] - 2) - FOG_Y0;
         const h = y1 - y0;
         g.save(); g.beginPath(); g.rect(0, p ? 0 : y0 - 4, FOG_W, p ? y1 : FOG_H); g.clip(); // die Mauer bleibt frei
@@ -198,9 +210,15 @@
       g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = s; g.fillRect(0, 0, FOG_W, FOG_H);
       F.cv.style.opacity = F.a.toFixed(3);
     }
+    return true;
   }
 
+  let partsShown = false;
   function drawParts() {
+    const any = parts.length + rings.length > 0;
+    if (any || partsShown) fctx.clearRect(0, 0, L.W, L.H);
+    partsShown = any;
+    if (!any) return false;
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i]; r.life++; r.r += (r.max - r.r) * 0.12;
       const a = 1 - r.life / 32;
@@ -231,11 +249,19 @@
       }
     }
     fctx.globalAlpha = 1;
+    return true;
   }
 
+  // Die Bildschleife läuft nur, solange sich etwas bewegt; sonst ruht sie und spart Strom.
+  // Schnellere Bildschirme als 60 Hz werden gebremst, damit die Effekte überall gleich schnell ablaufen.
+  let running = false, lastT = 0;
+  function wake() { if (!running) { running = true; requestAnimationFrame(loop); } }
   function loop(t) {
-    bctx.clearRect(0, 0, L.W, L.H); fctx.clearRect(0, 0, L.W, L.H);
-    drawMud(t); drawFog(t); drawParts();
+    if (t - lastT >= 12) {
+      lastT = t;
+      const a = drawMud(), b = drawFog(t), c = drawParts();
+      if (!a && !b && !c) { running = false; return; }
+    }
     requestAnimationFrame(loop);
   }
 

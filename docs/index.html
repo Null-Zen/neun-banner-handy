@@ -147,10 +147,9 @@
   --display: 'Grenze', 'Palatino Linotype', Georgia, serif;
   --text: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --s1: 15px; --s2: 17px; --s3: 20px; --s4: 26px; --s5: 34px; --s6: 48px; --s7: 92px;
-  --ink: #f3e6c8; --ink2: #cbb68c; --gold: #e8bd5c; --gold1: #ffe9ae; --gold2: #a57527; --dark: #120c08;
+  --ink: #f3e6c8; --ink2: #cbb68c; --gold: #e8bd5c;
   --brown: #35210f; --brown2: #6b4a24; --ally: #3f78c9; --horde: #b8322d;
   --brass: linear-gradient(#ffe9ae, #d9a545 45%, #a57527);
-  --tray: inset 0 2px 7px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 225, 170, .16);
 }
 * { box-sizing: border-box; }
 /* Ziffern gleich hoch auf einer Linie; !important, weil jede font-Kurzschreibweise das sonst zurücksetzt */
@@ -163,7 +162,6 @@ canvas#back, canvas#front { position: absolute; left: 0; top: 0; width: 1600px; 
 #back { z-index: 1; } #flags { z-index: 2; } #cards { z-index: 3; } #front { z-index: 4; }
 #flags, #cards { position: absolute; inset: 0; pointer-events: none; }
 #flags > *, #cards > * { pointer-events: auto; }
-#flags > .lab { pointer-events: none; }
 
 /* ---------- Knöpfe: Leder mit Messingrand und Nieten ---------- */
 button { position: relative; font-variant-numeric: inherit; height: 40px; padding: 0 18px; border: 0; border-radius: 5px; cursor: pointer; color: #f7e3b6; font: 700 var(--s3)/38px var(--display); letter-spacing: .015em; white-space: nowrap; text-shadow: 0 1px 1px #000;
@@ -172,39 +170,25 @@ button { position: relative; font-variant-numeric: inherit; height: 40px; paddin
 button:hover { color: #fff3d2; box-shadow: inset 0 0 0 1.5px #ffdf94, inset 0 0 0 3px rgba(20, 10, 4, .6), 0 0 9px rgba(255, 205, 110, .3), 0 2px 4px rgba(0, 0, 0, .65); }
 button:active { transform: translateY(1px); }
 button:focus-visible { outline: 2px solid #ffe08f; outline-offset: 2px; }
-button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout, #actions .b-discard { color: #311d06; text-shadow: 0 1px 0 rgba(255, 246, 214, .55);
+button.primary, button.on, #actions .b-pass, #actions .b-end { color: #311d06; text-shadow: 0 1px 0 rgba(255, 246, 214, .55);
   background: radial-gradient(circle at 7px 50%, #fff3cf 1.3px, #7b5317 2.2px, transparent 2.8px), radial-gradient(circle at calc(100% - 7px) 50%, #fff3cf 1.3px, #7b5317 2.2px, transparent 2.8px), var(--brass);
   box-shadow: inset 0 0 0 1.5px #fff0c2, inset 0 0 0 3px rgba(110, 72, 16, .5), 0 2px 4px rgba(0, 0, 0, .65); }
 
 /* ---------- Querbalken ---------- */
 #top { position: absolute; inset: 0 0 auto 0; height: 46px; z-index: 6; }
-.brand { position: absolute; left: 0; width: 252px; text-align: center; font: 900 31px/44px var(--display); letter-spacing: .02em; cursor: pointer; }
-.brand, .dlg h1, .dlg h2 { color: var(--gold); background: linear-gradient(#fff0c0 18%, #e8b852 52%, #b17c2b 84%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1.5px 0 #1b0f05); }
+.dlg h1, .dlg h2 { color: var(--gold); background: linear-gradient(#fff0c0 18%, #e8b852 52%, #b17c2b 84%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1.5px 0 #1b0f05); }
 #status { position: absolute; left: 480px; width: 652px; text-align: center; font: 700 23px/44px var(--display); letter-spacing: .01em; color: #fbeccb; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .6); }
 .tr { position: absolute; right: 10px; top: 6px; display: flex; gap: 7px; align-items: center; }
 .tr button { height: 33px; font-size: 18px; line-height: 31px; padding: 0 17px; }
-#score { margin-right: 10px; font: 700 18px/33px var(--display); color: var(--ink2); text-shadow: 0 1px 2px #000; }
-#score b { color: var(--gold1); font-weight: 900; font-size: 21px; }
-#sndBtn { padding: 0 14px; } #sndBtn svg { width: 17px; height: 17px; vertical-align: -2.5px; fill: currentColor; stroke: currentColor; }
-#sndBtn .off-x { display: none; } #sndBtn.off { opacity: .6; } #sndBtn.off .off-x { display: inline; } #sndBtn.off .wv { display: none; }
 
 /* ---------- Wappen ---------- */
 .cr { width: 100%; height: 100%; overflow: visible; }
 .cr .c-r { fill: #c8953c; stroke: #2a1808; stroke-width: 2; } .cr .c-l { fill: #ffe9b0; } .cr .c-d { fill: #c79745; } .cr .c-k { fill: #1a0f08; }
 .ally .cr .c-a, .cr.ally .c-a { fill: #3e6fba; } .ally .cr .c-b, .cr.ally .c-b { fill: #274a86; } .horde .cr .c-a, .cr.horde .c-a { fill: #9c2c28; } .horde .cr .c-b, .cr.horde .c-b { fill: #66191b; }
 
-/* In das Holz eingelassene Fächer: Chronik und Ablagen */
-.tray { position: absolute; border-radius: 5px; background: linear-gradient(rgba(12, 7, 4, .8), rgba(20, 12, 7, .66)); box-shadow: var(--tray); }
-#log { left: 14px; top: 194px; width: 224px; height: 166px; z-index: 5; padding: 9px 8px 9px 12px; overflow-y: auto; font: 500 var(--s1)/19px var(--text); color: #e4d3ad; scrollbar-width: thin; scrollbar-color: #7a5a2c transparent; }
-#log p { margin: 0 0 5px; } #log p b { font: 700 16px/19px var(--display); }
-#log p.me b { color: #9cc4ff; } #log p.ai b { color: #ff9d8c; }
-#tO { left: 1370px; top: 56px; width: 220px; height: 304px; } #tM { left: 1370px; top: 592px; width: 220px; height: 294px; }
-.zone { position: absolute; left: 1370px; width: 220px; z-index: 2; text-align: center; }
-.zo { top: 60px; } .zm { top: 596px; }
-.zone, .deck .dl { font: 700 18px/22px var(--display); letter-spacing: .01em; color: var(--ink2); text-shadow: 0 1px 2px #000; }
 
 #actions { position: absolute; left: 14px; top: 688px; width: 224px; display: flex; flex-wrap: wrap; gap: 9px; z-index: 5; }
-#actions button { flex: 1 1 100%; } #actions button:first-child:nth-last-child(2), #actions button:last-child:nth-child(2) { flex: 1 1 90px; padding: 0 8px; }
+#actions button { flex: 1 1 100%; }
 #hint { position: absolute; left: 20px; top: 744px; width: 212px; z-index: 5; padding: 9px 13px; font: 500 var(--s1)/18px var(--text); }
 #hint:empty { display: none; }
 #hint.flash { animation: flash 1.4s; }
@@ -221,7 +205,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 .deck .card { position: relative; }
 .deck .face { box-shadow: 1.5px 1.5px 0 #c5a15a, 3px 3px 0 #1a100a, 4.5px 4.5px 0 #b08d4b, 6px 6px 0 #1a100a, 7px 9px 14px rgba(0, 0, 0, .75); }
 .deck .cnt { position: absolute; right: -15px; top: -11px; min-width: 38px; height: 32px; padding: 0 8px; text-align: center; font: 900 22px/31px var(--display); color: #2e1b06; background: var(--brass); clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); }
-.deck .dl { position: absolute; left: -40px; right: -40px; top: 143px; text-align: center; }
 .deck.empty .face { opacity: .25; }
 .deck.can { cursor: pointer; }
 .deck.can .face { box-shadow: 0 0 0 2.5px #ffd976, 0 0 20px rgba(255, 205, 100, .7), 4.5px 4.5px 0 2px #b08d4b, 7px 9px 14px rgba(0, 0, 0, .75); }
@@ -250,7 +233,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
   background: linear-gradient(#36261a, #170f09); box-shadow: inset 0 0 0 1.5px #a57a35, inset 0 0 0 2.5px #0f0905; }
 .lab::before { content: ''; position: absolute; left: 7px; top: 6px; width: 10px; height: 10px; transform: rotate(45deg) scale(.82); border-radius: 1px; }
 .lab.ai::before { background: linear-gradient(135deg, #ff9a86 48%, #a82a26 52%); } .lab.me::before { background: linear-gradient(135deg, #a9cdff 48%, #2c5fae 52%); }
-.lab.long { font-size: 16px; letter-spacing: -.01em; padding: 0 6px 0 19px; } .lab.long::before { left: 5px; }
 .lab.won { color: #2e1b06; background: var(--brass); box-shadow: inset 0 0 0 1.5px #fff0c2, inset 0 0 0 2.5px #7d5517; }
 .lab.lost { color: #a4906a; box-shadow: inset 0 0 0 1.5px #57411e, inset 0 0 0 2.5px #0f0905; text-decoration: line-through; }
 
@@ -326,7 +308,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 .title .line9 { display: flex; justify-content: center; gap: 12px; margin: 22px 0 18px; padding-bottom: 0; }
 .title .line9 span { width: 62px; height: 42px; } .title .line9 span:nth-child(-n+3) .cloth { fill: #3b74c8; } .title .line9 span:nth-child(n+7) .cloth { fill: #b4302b; }
 .title .line9 span:nth-child(-n+3) .edge, .title .line9 span:nth-child(n+7) .edge { fill: #f0c665; } .title .line9 span:nth-child(-n+3) .num, .title .line9 span:nth-child(n+7) .num { fill: #fff8e2; }
-.title .lore { max-width: 700px; margin: 0 auto; font-size: var(--s3); color: #e2d1aa; }
 .title .small { color: var(--ink2); margin: 14px 0 0; }
 
 .dlg.end .cr { width: 118px; height: 122px; } .dlg.end.lost h2 { background-image: linear-gradient(#a8302a, #65151a); }
@@ -379,8 +360,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root button:active { transform: translateY(2px); filter: brightness(1.15); }
 
 :root #top { height: 0; }
-:root .brand, :root #score, :root .tr button:not([data-act="menu"]) { display: none; }
-:root #log, :root .tray, :root .zone { display: none; }
 
 /* ---------- Hinweis oben im Feld: erscheint nach ein paar Sekunden ohne Eingabe ---------- */
 :root #status, :root #hint { left: 926px; top: 12px; width: max-content; max-width: 1420px; transform: translateX(-50%); padding: 11px 34px; font-size: 36px; line-height: 44px; text-align: center; pointer-events: none; }
@@ -398,7 +377,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .deck.over .face { filter: brightness(1.25); }
 .cw.leaving { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { :root .deck.can .face { animation: none; } }
-:root .deck .dl { display: none; }
 :root .deck .cnt { height: 44px; min-width: 54px; font-size: 33px; line-height: 43px; right: -6px; top: -14px; }
 /* Größere Tippflächen; der Truppenstapel hat nach unten am meisten Platz */
 :root .deck::after { content: ''; position: absolute; inset: 0 -8px; } :root #deckT::after { inset: -4px -10px -24px; }
@@ -418,7 +396,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 :root .lab.open { display: none; } /* Karten zählen sich selbst; angezeigt wird erst die fertige Formation, auch im Unterholz */
 :root .lab { height: 29px; padding: 0 12px 0 27px; max-width: 165px; font-size: 24px; line-height: 28px; }
 :root .lab::before { left: 9px; top: 8px; width: 13px; height: 13px; }
-:root .lab.long { font-size: 21px; padding: 0 6px 0 22px; } :root .lab.long::before { left: 6px; }
 /* Hand: schaut halb hervor, die gewählte Karte kommt hoch */
 :root .cw.hand:hover .face, :root .cw.target:hover .face, :root .deck.can:hover .face { transform: none; }
 :root .cw.hand.sel .face, :root .cw.hand.sel:hover .face { transform: translateY(-42px); }
@@ -501,10 +478,11 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 /* ---------- Tafeln ---------- */
 :root .dlg { width: 1080px; max-height: 812px; padding: 36px 56px 36px; font-size: 30px; line-height: 1.32; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 :root .dlg .lead { font-size: 33px; } :root .dlg .big { font-size: 38px; }
+.dlg .warn { color: #8c2a1c; font-weight: 700; }
 :root .dlg .row { gap: 22px; margin-top: 26px; } :root .dlg .row button { height: 88px; line-height: 86px; padding: 0 48px; font-size: 36px; }
 :root .dlg .row.small button { height: 78px; line-height: 76px; padding: 0 40px; font-size: 30px; }
 :root .dlg .lv { gap: 14px; margin-top: 24px; font-size: 30px; } :root .dlg .lv button { height: 76px; line-height: 74px; padding: 0 34px; font-size: 30px; }
-:root .dlg.title { width: 1360px; padding: 34px 90px 40px; } :root .title .lore { display: none; }
+:root .dlg.title { width: 1360px; padding: 34px 90px 40px; }
 :root .title .cr { width: 164px; height: 170px; } :root .title .sub { font-size: 34px; }
 :root .title .line9 { gap: 22px; margin: 26px 0 8px; } :root .title .line9 span { width: 84px; height: 57px; }
 :root .title .small { font-size: 26px; }
@@ -536,7 +514,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 
 /* ---------- Knopfschrift optisch mittig: die Schriftart hat oben mehr Leerraum als unten ---------- */
 :root button, :root #actions button { line-height: 1.2 !important; padding-bottom: .15em !important; }
-:root .dlg .warn { color: #8c2a1c; font-weight: 700; }
 
 </style>
 </head>
@@ -548,29 +525,20 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
   <canvas id="back"></canvas>
 
   <header id="top">
-    <div class="brand" data-act="menu" title="Hauptmenü">Neun Banner</div>
     <div id="status"></div>
     <div class="tr">
-      <span id="score"></span>
-      <button data-act="rules">Regeln</button>
-      <button data-act="options">Optionen</button>
       <button data-act="menu">Menü</button>
-      <button id="sndBtn" data-act="sound" title="Klang an/aus" aria-label="Klang an oder aus"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="none" d="M2 7h4l5-5v16l-5-5H2z"/><path class="wv" fill="none" stroke-width="2" d="M13.500 6.500q3 3.500 0 7 M16 4q5 6 0 12"/><path class="off-x" fill="none" stroke-width="2" d="M13.500 7.500l5 5 M18.500 7.500l-5 5"/></svg></button>
     </div>
   </header>
 
-  <div id="log" class="tray"></div>
-  <div id="deckT" class="deck" data-act="deck" data-kind="troop"><div class="card"></div><span class="cnt">0</span><span class="dl">Truppen</span></div>
+  <div id="deckT" class="deck" data-act="deck" data-kind="troop"><div class="card"></div><span class="cnt">0</span></div>
   <div id="actions"></div>
   <div id="hint"></div>
   <button id="refBtn" data-act="ref" aria-expanded="false" aria-label="Formationen"></button>
   <aside id="ref" aria-label="Formationen nach Stärke"></aside>
 
-  <div class="tray" id="tO"></div><div class="tray" id="tM"></div>
-  <div class="zone zo">Ablage des Pakts</div>
-  <div id="deckX" class="deck" data-act="deck" data-kind="tactic"><div class="card"></div><span class="cnt">0</span><span class="dl">Taktik</span></div>
+  <div id="deckX" class="deck" data-act="deck" data-kind="tactic"><div class="card"></div><span class="cnt">0</span></div>
   <div id="tacCount" aria-label="Gespielte Taktikkarten"></div>
-  <div class="zone zm">Ablage der Allianz</div>
   <div id="zoom" aria-live="polite"></div>
 
   <div id="flags"></div>
@@ -595,10 +563,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
     { name: 'Bernstein', plain: 'Orange',  hex: '#e2742a', dark: '#8a420f', sym: '✚' }
   ];
   // Ein gemeinsamer Kartensatz für beide Seiten: Söldner, Kriegsmaschinen und Magie der Grenzlande
-  NB.SIDES = [
-    { name: 'Allianz', long: 'Die Allianz' },
-    { name: 'Pakt', long: 'Der Pakt' }
-  ];
   NB.UNITS = ['', 'Bauer', 'Wilderer', 'Plünderer', 'Söldner', 'Berserker',
     'Assassine', 'Balliste', 'Kavallerie', 'Zauberin', 'Tribok'];
 
@@ -1001,8 +965,6 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
     const st = NB.scoreText(NB.sideScore(fl, p), NB.hasFog(fl));
     return Object.assign({ done: true }, st);
   };
-
-  NB.clone = S => JSON.parse(JSON.stringify(S));
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1571,9 +1533,9 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     smokeSprite = sprite('rgba(120,116,110,', 128);
     for (let f = 0; f < 9; f++) {
       fog.push({ a: 0, target: 0, n: [1, 1], puffs: [0, 1].map(() => Array.from({ length: 12 }, (_, k) => ({ x: (k % 2 ? 1 : -1) * rnd(16, 32), s: rnd(0.9, 1.15), sp: rnd(0.09, 0.17), ph: rnd(0, 6.28), c: k % 5 }))) });
-      mud.push({ a: 0, target: 0, n: [0, 0], clods: Array.from({ length: 6 }, () => ({ x: rnd(6, 104), dy: rnd(3, 9), r: rnd(1.5, 3.2) })), fbub: [], blots: Array.from({ length: 26 }, () => ({ x: rnd(4, L.COLW - 8), y: rnd(GY0, GY1 - 10), rx: rnd(6, 22), ry: rnd(3, 9), dark: Math.random() < 0.6 })), bubbles: [] });
+      mud.push({ a: 0, target: 0, n: [0, 0], blots: Array.from({ length: 26 }, () => ({ x: rnd(4, L.COLW - 8), y: rnd(GY0, GY1 - 10), rx: rnd(6, 22), ry: rnd(3, 9), dark: Math.random() < 0.6 })), bubbles: [] });
     }
-    requestAnimationFrame(loop);
+    wake();
   };
   FX.resize = function (s) {
     scale = s;
@@ -1582,6 +1544,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       cv.width = Math.round(L.W * s * dpr); cv.height = Math.round(L.H * s * dpr);
       ctx.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
     }
+    mudDirty = true; wake();
   };
   FX.sync = function (S) {
     S.flags.forEach((fl, f) => {
@@ -1590,6 +1553,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       mud[f].target = NB.hasMud(fl) ? 1 : 0;
       mud[f].n = [fl.side[0].length, fl.side[1].length];
     });
+    wake();
   };
   FX.reduced = false;
 
@@ -1607,8 +1571,9 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         grav: o.grav !== undefined ? o.grav : 0.08, rot: rnd(0, 6), vr: rnd(-0.2, 0.2), drag: o.drag || 0.985
       });
     }
+    wake();
   };
-  FX.ring = function (x, y, color, max) { rings.push({ x, y, r: 4, max: max || 70, color: color || '#ffd76a', life: 0 }); };
+  FX.ring = function (x, y, color, max) { rings.push({ x, y, r: 4, max: max || 70, color: color || '#ffd76a', life: 0 }); wake(); };
   FX.smoke = function (x, y, n) { FX.burst(x, y, { n: n || 14, type: 'smoke', speed: 1.4, life: 70, size: 26, grav: -0.02, spread: 20, colors: ['#888'] }); };
   FX.mudSplash = function (x, y) { FX.burst(x, y, { n: 18, type: 'drop', up: true, speed: 4, life: 60, size: 3.5, grav: 0.08, colors: ['#3f5a2a', '#56702f', '#6b4a24', '#2c3d1d'] }); };
   FX.fogPuff = function (x, y) { FX.burst(x, y, { n: 10, type: 'fog', speed: 1.2, life: 90, size: 60, grav: -0.01, spread: 30, colors: ['#fff'] }); };
@@ -1629,17 +1594,21 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     (function fall() {
       if (performance.now() > end) return;
       for (let i = 0; i < 4; i++) parts.push({ x: rnd(0, L.W), y: -10, vx: rnd(-0.4, 0.4), vy: rnd(0.6, 1.4), life: 0, max: 600, size: rnd(1.5, 3.5), color: Math.random() < 0.3 ? '#e0703a' : '#777', type: 'ash', grav: 0, rot: 0, vr: 0, drag: 1 });
-      setTimeout(fall, 60);
+      wake(); setTimeout(fall, 60);
     })();
   };
 
   /* ---------- Zeichnen ---------- */
   // Unterholz: dunkler Waldboden in der Spalte, dornige Büschel neben den Fahnenanzeigen, gestrichelte Plätze für vier Karten.
   // Die Ranken an den Karten selbst sind ein festes SVG über dem Kartenstapel (ui.js), damit nichts flackert.
-  function drawMud(t) {
+  let mudDirty = false;
+  function drawMud() {
+    const moving = mud.some(m => m.a !== m.target);
+    if (!moving && !mudDirty) return false;
+    mudDirty = false; bctx.clearRect(0, 0, L.W, L.H);
     for (let f = 0; f < 9; f++) {
       const m = mud[f];
-      m.a += (m.target - m.a) * 0.05;
+      m.a = Math.abs(m.target - m.a) < 0.01 ? m.target : m.a + (m.target - m.a) * 0.05;
       if (m.a < 0.01) continue;
       const x0 = L.COL0 + f * L.COLW + 2, w = L.COLW - 4;
       bctx.save();
@@ -1660,8 +1629,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       bctx.setLineDash([]);
       bctx.restore();
     }
+    return moving;
   }
-
 
   // Eine Wolke aus runden Ballen: flacher Boden, oben hell, unten blaugrau
   function cloudSprite() { // flacher Nebelstreif: lang ausgezogen, an den Enden dünn
@@ -1676,21 +1645,26 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     }
     return c;
   }
+  // Der Nebel treibt langsam: 30 Bilder in der Sekunde und eine einfache Auflösung genügen
+  let fogT = 0;
   function drawFog(t) {
+    if (!fog.some(F => F.target || F.cv)) return false;
+    if (t - fogT < 30) return true;
+    fogT = t;
     for (let f = 0; f < 9; f++) {
       const F = fog[f];
-      F.a += (F.target - F.a) * 0.03;
+      F.a += (F.target - F.a) * 0.06;
       if (F.a < 0.01) { if (F.cv) { F.cv.remove(); F.cv = null; } continue; }
       if (!F.cv) {
-        F.cv = document.createElement('canvas'); F.cv.className = 'mist'; F.cv.width = FOG_W * 2; F.cv.height = FOG_H * 2;
+        F.cv = document.createElement('canvas'); F.cv.className = 'mist'; F.cv.width = FOG_W; F.cv.height = FOG_H;
         F.cv.style.cssText = 'left:' + (L.colC(f) - FOG_W / 2) + 'px;top:' + FOG_Y0 + 'px;width:' + FOG_W + 'px;height:' + FOG_H + 'px';
-        document.getElementById('cards').appendChild(F.cv); F.cv.getContext('2d').scale(2, 2);
+        document.getElementById('cards').appendChild(F.cv);
       }
       const g = F.cv.getContext('2d'), T = FX.reduced ? 0 : t / 1000;
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       g.clearRect(0, 0, FOG_W, FOG_H);
       for (const p of [0, 1]) {
-        F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.06;
+        F.n[p] += (Math.max(1, mud[f].n[p]) - F.n[p]) * 0.12;
         const y0 = (p === 0 ? L.mySlotY(0) : L.oppSlotY(F.n[1] - 1)) - FOG_Y0, y1 = (p === 0 ? L.mySlotY(F.n[0] - 1) + L.BH - 4 : L.WALL[0] - 2) - FOG_Y0;
         const h = y1 - y0;
         g.save(); g.beginPath(); g.rect(0, p ? 0 : y0 - 4, FOG_W, p ? y1 : FOG_H); g.clip(); // die Mauer bleibt frei
@@ -1721,9 +1695,15 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = s; g.fillRect(0, 0, FOG_W, FOG_H);
       F.cv.style.opacity = F.a.toFixed(3);
     }
+    return true;
   }
 
+  let partsShown = false;
   function drawParts() {
+    const any = parts.length + rings.length > 0;
+    if (any || partsShown) fctx.clearRect(0, 0, L.W, L.H);
+    partsShown = any;
+    if (!any) return false;
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i]; r.life++; r.r += (r.max - r.r) * 0.12;
       const a = 1 - r.life / 32;
@@ -1754,11 +1734,19 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       }
     }
     fctx.globalAlpha = 1;
+    return true;
   }
 
+  // Die Bildschleife läuft nur, solange sich etwas bewegt; sonst ruht sie und spart Strom.
+  // Schnellere Bildschirme als 60 Hz werden gebremst, damit die Effekte überall gleich schnell ablaufen.
+  let running = false, lastT = 0;
+  function wake() { if (!running) { running = true; requestAnimationFrame(loop); } }
   function loop(t) {
-    bctx.clearRect(0, 0, L.W, L.H); fctx.clearRect(0, 0, L.W, L.H);
-    drawMud(t); drawFog(t); drawParts();
+    if (t - lastT >= 12) {
+      lastT = t;
+      const a = drawMud(), b = drawFog(t), c = drawParts();
+      if (!a && !b && !c) { running = false; return; }
+    }
     requestAnimationFrame(loop);
   }
 
@@ -1837,12 +1825,10 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     match: { me: 0, ai: 0, games: 0, lastWinner: null }
   };
   window.NB_UI = U; // für Tests
-  U.test = { aiTurn: () => aiTurn() };
   U.render = () => render();
 
   /* ---------- Speichern ---------- */
-  function snapshot() { return { S: U.S, opts: U.opts, match: U.match }; }
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* kein Speicher */ } }
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: U.S, opts: U.opts, match: U.match })); } catch (e) { /* kein Speicher */ } }
   function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 
   /* ---------- Skalierung ---------- */
@@ -1861,6 +1847,8 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (!U.sel) return [];
     return legalMine().filter(a => a.id === U.sel.id && (!U.sel.src || (a.src && a.src.id === U.sel.src.id)));
   }
+  // Zug, der die gewählte Karte an Fahne f bringt
+  const actAt = (acts, f) => acts.find(a => a.f === f || (U.sel.src && a.dst === f));
   const nameOf = id => NB.cardName(id);
   const slotY = (p, i) => (p === ME ? L.mySlotY : L.oppSlotY)(i);
   const cardPos = (f, p, i) => ({ x: L.colX(f) + L.BW / 2, y: slotY(p, i) + L.BH / 2 });
@@ -1997,14 +1985,14 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       el.className = 'cw ' + (c.cls || '');
       el.dataset.act = c.act || '';
       if (c.f !== undefined) { el.dataset.f = c.f; el.dataset.p = c.p; }
-      const s = c.s || 1, r = c.r || 0;
+      const s = c.s;
       el.style.left = c.x + 'px'; el.style.top = c.y + 'px'; el.style.zIndex = c.z;
-      el.style.width = (96 * s) + 'px'; el.style.height = ((c.h || 134) * s) + 'px';
-      const tf = 'rotate(' + r + 'deg) scale(' + s + ')';
+      el.style.width = (96 * s) + 'px'; el.style.height = (134 * s) + 'px';
+      const tf = 'scale(' + s + ')';
       inner.style.transform = tf;
       let prev = old.get(c.id);
-      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: L.DS, r: 0 } : { x: DECK_X.x, y: DECK_X.y, s: L.DS, r: 0 };
-      if (prev && (prev.x !== c.x || prev.y !== c.y || prev.s !== s || prev.r !== r) && !FX.reduced) {
+      if (!prev && old.size) prev = NB.isTroop(c.id) ? { x: DECK_T.x, y: DECK_T.y, s: L.DS } : { x: DECK_X.x, y: DECK_X.y, s: L.DS };
+      if (prev && (prev.x !== c.x || prev.y !== c.y || prev.s !== s) && !FX.reduced) {
         const moving = Math.abs(prev.x - c.x) + Math.abs(prev.y - c.y) > 2;
         if (moving) el.style.zIndex = 900;
         const spot = U.spot && U.spot.id === c.id && moving;
@@ -2018,18 +2006,18 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
             { transform: 'translate(' + (dx * 0.35) + 'px,' + (dy * 0.35 - 50) + 'px)', offset: 0.7 },
             { transform: 'none' }], { duration: D, easing: 'ease-in-out' });
           inner.animate([
-            { transform: 'rotate(' + prev.r + 'deg) scale(' + prev.s + ')' },
+            { transform: 'scale(' + prev.s + ')' },
             { transform: 'rotate(-4deg) scale(' + big + ')', offset: 0.22 },
             { transform: 'rotate(3deg) scale(' + big + ')', offset: 0.7 },
             { transform: tf }], { duration: D, easing: 'ease-in-out' });
           an.onfinish = () => { el.style.zIndex = c.z; el.classList.remove('spot'); };
         } else {
           const an = el.animate([{ transform: 'translate(' + (prev.x - c.x) + 'px,' + (prev.y - c.y) + 'px)' }, { transform: 'none' }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
-          inner.animate([{ transform: 'rotate(' + prev.r + 'deg) scale(' + prev.s + ')' }, { transform: tf }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          inner.animate([{ transform: 'scale(' + prev.s + ')' }, { transform: tf }], { duration: DUR, easing: 'cubic-bezier(.2,.8,.2,1)' });
           if (moving) an.onfinish = () => { el.style.zIndex = c.z; };
         }
       }
-      nu.set(c.id, { x: c.x, y: c.y, s, r });
+      nu.set(c.id, { x: c.x, y: c.y, s });
     }
     // Karten, die zurück in einen Stapel gehen
     for (const [id, el] of existing) {
@@ -2068,7 +2056,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       for (const [p, id] of [[ME, 'lm'], [AI, 'la']]) {
         const d = NB.describe(fl, p), el = $('#' + id + f);
         el.textContent = d.label;
-        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '') + (d.label.length > 13 ? ' long' : '');
+        el.className = 'lab ' + (p === ME ? 'me' : 'ai') + (d.done ? ' done' : ' open') + (fl.owner === p ? ' won' : '') + (fl.owner !== null && fl.owner !== p ? ' lost' : '');
       }
     });
     S.flags.forEach((fl, f) => thicket(f, NB.hasMud(fl)));
@@ -2088,9 +2076,6 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
 
   function renderPanels() {
     const S = U.S;
-    // Log
-    $('#log').innerHTML = S.log.slice(-14).map(e => '<p class="' + (e.p === ME ? 'me' : 'ai') + '"><b>' + (e.p === ME ? 'Du' : 'Pakt') + '</b> ' + esc(e.text) + '</p>').join('');
-    $('#log').scrollTop = 99999;
     // Status & Knöpfe
     let st = '', hint = '';
     const myTurn = S.current === ME && S.winner === null;
@@ -2122,14 +2107,12 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     const tac = NB.canPlayTactic(S, ME);
     // Gespielte Taktikkarten am Taktikstapel: Pakt oben, Allianz unten
     $('#tacCount').innerHTML = '<b class="ai">' + S.tacticsPlayed[AI] + '</b><b class="me' + (tac ? '' : ' wait') + '">' + S.tacticsPlayed[ME] + '</b>';
-    $('#tacCount').title = tac ? 'Gespielte Taktikkarten. Du darfst höchstens eine mehr spielen als der Pakt.' : 'Goldener Rand: Du hast eine Taktikkarte mehr gespielt – warte, bis der Pakt nachzieht.';
     $('#status').textContent = hint || st;
     armIdle();
     // Nur bei Änderung neu setzen, damit das Aufleuchten beim Erscheinen genau einmal läuft
     const bar = $('#actions'), html = btns.map(b => '<button data-act="btn-' + b[0] + '" class="b-' + b[0] + '">' + b[1] + '</button>').join('');
     if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; }
     $('#hint').textContent = '';
-    $('#score').innerHTML = 'Allianz <b>' + U.match.me + '</b> : <b>' + U.match.ai + '</b> Pakt';
   }
 
   /* ---------- Effekte zu Zügen ---------- */
@@ -2403,19 +2386,16 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   function closeOverlay() { const o = $('#ov'); o.classList.remove('show'); o.innerHTML = ''; }
 
   function titleScreen() {
-    const sv = loadSaved();
     const canResume = U.S && U.S.winner === null;
     overlay('<div class="dlg title">' +
       '<div class="hero">' + NB.crest.ally + '<div><h1>Neun Banner</h1><p class="sub">Ein Kartenduell an der Grenzmauer</p></div>' + NB.crest.horde + '</div>' +
       '<div class="line9">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => '<span>' + NB.bannerSVG(i) + '</span>').join('') + '</div>' +
-      '<p class="lore">Die Allianz und der Pakt ringen um die Grenzlande. Beide werben an, wer für Gold kämpft – Söldner, Plünderer, Assassinen und Zauberinnen – und rollen Ballisten und Triboks an die Front. Neun Banner stehen zwischen den Heeren – wer drei benachbarte oder fünf beliebige erobert, entscheidet den Krieg.</p>' +
       '<div class="row">' + (canResume ? '<button class="primary" data-act="ov-resume">Weiterspielen</button>' : '') +
       '<button class="' + (canResume ? '' : 'primary') + '" data-act="ov-new">Neue Schlacht</button></div>' +
       '<div class="lv"><span>Stärke des Gegners:</span>' + Object.keys(NB.LEVELS).map(k => '<button data-act="ov-level" data-l="' + k + '" class="' + (U.opts.level === k ? 'on' : '') + '">' + NB.LEVELS[k].label + '</button>').join('') + '</div>' +
       '<div class="row small"><button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' + (U.match.games ? '<button data-act="ov-reset">Punktestand zurücksetzen</button>' : '') + '</div>' +
       (U.match.games ? '<p class="small">Gesamtstand nach ' + U.match.games + ' Schlacht(en): Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' : '') +
       '</div>');
-    void sv;
   }
 
   function resetScreen() {
@@ -2457,7 +2437,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     overlay('<div class="dlg pmenu"><h2>Menü</h2><div class="grid">' +
       '<button data-act="ov-log">Verlauf</button>' +
       '<button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' +
-      '<button data-act="sound" class="snd">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
+      '<button data-act="sound">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
       '<p class="small">Gesamtstand: Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' +
       '<div class="row"><button class="primary" data-act="ov-close">Weiterspielen</button></div></div>');
   }
@@ -2532,8 +2512,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         '<small>Erlaubt: höchstens eine mehr als der Gegner.' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
     }
     if (el.classList.contains('deck')) {
-      const k = el.dataset.kind;
-      return k === 'troop' ? '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel' : '<b>Taktikstapel</b> · ' + S.tacticDeck.length + ' Karten';
+      return '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel';
     }
     return '';
   }
@@ -2654,7 +2633,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     const free = acts.find(a => a.t === 'scout');
     if (free) return { a: free };
     if (!drag.hand && p.y < L.WALL[0] && acts.some(a => a.t === 'traitor')) return null; // zurück auf die Seite des Pakts geschoben: nichts passiert
-    const col = acts.find(a => ((a.t === 'troop' || a.t === 'morale' || a.t === 'env') && a.f === f) || (U.sel.src && a.dst === f));
+    const col = actAt(acts, f);
     if (col) return { a: col, f };
     if (U.sel.src) return null;
     const hit = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('.cw.board.target')).find(x => x && x !== drag.el);
@@ -2679,7 +2658,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
     document.querySelectorAll('.colhit.over, .cw.over, #gate.over, .deck.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = ''; $('#stage').classList.remove('giving');
-    U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
+    U.pos.set(D.id, { x: D.x, y: D.y, s: D.s }); // von hier fliegt sie an ihren Platz oder zurück
     if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
     if (t && t.gate) return throwIn(t.a);
     if (t && t.deck) return giveBack();
@@ -2949,15 +2928,14 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     if (act === 'btn-gate') { const a = gateAct(acts); if (a) throwIn(a); return; }
     if (act === 'col') {
       const f = +t.dataset.f;
-      const a = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
+      const a = actAt(acts, f);
       if (a) doHuman(a); else if (touchStack(f, ME)) return; else if (U.sel && U.sel.src && U.sel.src.f === f) unpick(); else if (U.sel) { U.sel = null; render(); }
       return;
     }
     if (act === 'banner') {
       const f = +t.dataset.f;
-      const a = acts.find(x => x.t === 'env' && x.f === f);
+      const a = actAt(acts, f);
       if (a) return doHuman(a);
-      if (U.sel) { const b = acts.find(x => ((x.t === 'troop' || x.t === 'morale') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f)); if (b) return doHuman(b); }
       if (myTurn && NB.claimable(S, ME).includes(f)) { NB.claim(S, ME, f); claimFx(f, ME); save(); render(); if (S.winner !== null) endGame(); }
       return;
     }
@@ -2969,7 +2947,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         // Eigener Stapel: eine gewählte Karte wird dort angelegt, wenn das geht; sonst zeigt er wie der des Pakts seine Karten groß
         const f = +t.dataset.f, p = +t.dataset.p;
         if (p === ME && U.sel) {
-          const b = acts.find(x => ((x.t === 'troop' || x.t === 'morale' || x.t === 'env') && x.f === f) || ((x.t === 'traitor' || x.t === 'redeploy') && U.sel.src && x.dst === f));
+          const b = actAt(acts, f);
           if (b) return doHuman(b);
           if (U.sel.src && U.sel.src.f === f) return unpick();
         }
@@ -3008,11 +2986,10 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       case 'rules': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; rulesScreen(); break;
       case 'options': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; optionsScreen(); break;
       case 'ref': toggleRef(); break;
-      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); $('#sndBtn').classList.toggle('off', !U.opts.sound); if (t.classList.contains('snd')) t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
+      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
       case 'ov-back': if (U.back === 'title' || !U.S) titleScreen(); else closeOverlay(); U.back = null; break;
       case 'ov-resume': closeOverlay(); render(); if (U.S.current === AI) aiTurn(); else startMyTurn(); break;
-      case 'ov-new': newGame(); break;
-      case 'ov-next': newGame(); break;
+      case 'ov-new': case 'ov-next': newGame(); break;
       case 'ov-title': titleScreen(); break;
       case 'ov-go': U.S = null; startGame(U.pendingStarter); break;
       case 'ov-reset': resetScreen(); break;
@@ -3031,13 +3008,13 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   function onChange(e) {
     const k = e.target.dataset.opt; if (!k) return;
     U.opts[k] = e.target.checked;
-    if (k === 'sound') { SND.on = U.opts.sound; $('#sndBtn').classList.toggle('off', !U.opts.sound); }
+    if (k === 'sound') SND.on = U.opts.sound;
     save(); if (U.S) render();
   }
 
   /* ---------- Start ---------- */
-  function boot(data) {
-    const d = (data && data.S !== undefined) ? data : loadSaved();
+  function boot() {
+    const d = loadSaved();
     if (d) {
       if (d.opts) Object.assign(U.opts, d.opts);
       if (d.match) Object.assign(U.match, d.match);
@@ -3065,17 +3042,10 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       if (e.key === 'Escape' && $('#ref').classList.contains('show')) { toggleRef(false); return; }
       if (e.key === 'Escape') { if ($('#ov').classList.contains('show') && U.S && !$('#ov .title') && !$('#ov .end')) { closeOverlay(); } else if (U.sel) { U.sel = null; render(); } }
     });
-    $('#sndBtn').classList.toggle('off', !U.opts.sound);
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(snapshot);
-    if (U.S) {
-      render();
-      if (data && data.S && U.S.winner === null) { if (U.S.current === AI) aiTurn(); else startMyTurn(); return; }
-    }
+    if (U.S) render();
     titleScreen();
   }
-  const H = window.claude && window.claude.hot;
-  const go = () => (H && H.ready) ? H.ready(boot) : boot((H && H.data) || null);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
 </script>

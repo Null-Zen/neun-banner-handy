@@ -12,10 +12,6 @@
     { name: 'Bernstein', plain: 'Orange',  hex: '#e2742a', dark: '#8a420f', sym: '✚' }
   ];
   // Ein gemeinsamer Kartensatz für beide Seiten: Söldner, Kriegsmaschinen und Magie der Grenzlande
-  NB.SIDES = [
-    { name: 'Allianz', long: 'Die Allianz' },
-    { name: 'Pakt', long: 'Der Pakt' }
-  ];
   NB.UNITS = ['', 'Bauer', 'Wilderer', 'Plünderer', 'Söldner', 'Berserker',
     'Assassine', 'Balliste', 'Kavallerie', 'Zauberin', 'Tribok'];
 
@@ -418,6 +414,4 @@
     const st = NB.scoreText(NB.sideScore(fl, p), NB.hasFog(fl));
     return Object.assign({ done: true }, st);
   };
-
-  NB.clone = S => JSON.parse(JSON.stringify(S));
 })(typeof window !== 'undefined' ? window : globalThis);

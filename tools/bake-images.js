@@ -96,14 +96,6 @@ function field() {
   for (const [x, y, h] of [[256, 900, 130], [1356, 904, 134]]) s += keep(x, y, fir(x, y, h, '#1e3a44', '#0f222e'));
   return s;
 }
-const oak = (x, y, w, h, n, horiz) => { // Eichenbohlen
-  let s = ''; const L = horiz ? h : w, step = L / n;
-  for (let i = 0; i < n; i++) { const t = [0, 5, -4, 3, -2][i % 5], c = 'rgb(' + (58 + t) + ',' + (39 + t) + ',' + (26 + t) + ')';
-    s += horiz ? '<rect x="' + x + '" y="' + f1(y + i * step) + '" width="' + w + '" height="' + f1(step - 1.2) + '" fill="' + c + '"/>' : '<rect x="' + f1(x + i * step) + '" y="' + y + '" width="' + f1(step - 1.4) + '" height="' + h + '" fill="' + c + '"/>'; }
-  return s;
-};
-const stud = (x, y, r) => '<circle cx="' + (x + 1) + '" cy="' + (y + 1.5) + '" r="' + r + '" fill="#000" opacity=".55"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#stud)"/>';
-const cornerIron = (x, y, sx, sy) => '<g transform="translate(' + x + ' ' + y + ') scale(' + sx + ' ' + sy + ')"><path fill="#000" opacity=".45" d="M0 0h88L32 36 4 92H0z"/><path fill="#9a7230" d="M0 0h80L64 13H30L13 30v34L0 80z"/><path fill="#d8ab52" d="M0 0h80l-4 3.500H3.500V76L0 80z"/><path fill="#5d421a" d="M64 13H30L13 30v34l-3 3V28L28 10h39z"/></g>';
 
 const defs = '<defs>' +
   '<linearGradient id="sky" x1="0" y1="46" x2="0" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1b0c14"/><stop offset=".35" stop-color="#3a151b"/><stop offset=".72" stop-color="#75301f"/><stop offset="1" stop-color="#a5532f"/></linearGradient>' +
