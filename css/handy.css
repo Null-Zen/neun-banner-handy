@@ -108,6 +108,7 @@
 :root #fan .bshade { background: rgba(5, 3, 10, .7); } :root #fan.show .bshade { opacity: 1; }
 :root .bcard { position: absolute; transition: transform .22s cubic-bezier(.2, .8, .2, 1); } :root .bcard .face { box-shadow: 0 0 0 2.5px #ff7a68, 0 0 26px rgba(255, 106, 90, .8), 0 14px 24px rgba(0, 0, 0, .7); }
 :root .bcard.own .face { box-shadow: 0 0 0 2.5px #9fd4ff, 0 0 22px rgba(159, 212, 255, .75), 0 14px 24px rgba(0, 0, 0, .7); } :root .bcard.no .face { filter: brightness(.45) saturate(.5); box-shadow: 0 6px 14px rgba(0, 0, 0, .7); }
+:root #fan.look .bshade { background: rgba(5, 3, 10, .52); } :root #fan.look .bcard .face { box-shadow: 0 0 0 2px #1a0f08, 0 0 22px rgba(0, 0, 0, .6), 0 14px 24px rgba(0, 0, 0, .7); }
 :root .bcard.drag { transition: none; } :root .bcard.gone { opacity: 0; transition: transform .36s ease-in, opacity .12s .26s; }
 
 /* ---------- Lichtkranz an Portal und Bannsiegel: dreht sich langsam, das Leuchten atmet; nichts blinkt ---------- */
