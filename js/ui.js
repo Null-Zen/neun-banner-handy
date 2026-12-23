@@ -892,6 +892,14 @@
   const GATE = { x: 1773, y: 370, r: 96 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
   const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
+  // Lichtkranz hinter dem Symbol, achtfach gleich: beim Bannsiegel ein Bannstern mit Runen, beim Portal ein Strudel
+  const KRANZ = (() => {
+    const acht = s => [0, 1, 2, 3, 4, 5, 6, 7].map(i => '<g transform="rotate(' + i * 45 + ')">' + s + '</g>').join(''), svg = s => '<svg class="kranz" viewBox="-100 -100 200 200" aria-hidden="true">' + s + '</svg>';
+    return {
+      deserter: svg(acht('<path class="str" d="M-13-64L0-99 13-64z"/><path class="lin" d="M0-70L49.500-49.500"/><path class="lin" d="M0-70L70 0"/><path class="run" d="M0-88l3.500 6-3.500 6-3.500-6z M24-66l5 2-2 5"/>')),
+      redeploy: svg(acht('<path class="str" d="M0-58C14-70 34-82 60-79 42-76 30-66 22-54z"/><path class="lin" d="M4-34C22-42 44-44 66-30"/><path class="run" d="M31-85l3.500 4-3.500 4-3.500-4z"/>'))
+    };
+  })();
   // Beim Portal erst, wenn die Feldkarte gewählt ist
   const gateAct = acts => acts.find(a => a.t === 'scout' || (a.dst === -1 && U.sel && U.sel.src));
   function showGate(kind) {
@@ -903,7 +911,7 @@
     g = document.createElement('div'); g.id = 'gate'; g.className = 'k-guile t-' + kind; g.dataset.act = 'btn-gate'; g.dataset.kind = kind;
     g.setAttribute('role', 'button'); g.setAttribute('aria-label', GATES[kind][1]);
     g.style.left = GATE.x + 'px'; g.style.top = GATE.y + 'px';
-    g.innerHTML = NB.tacticIcon(GATES[kind][0]) + '<b>' + GATES[kind][1] + '</b>';
+    g.innerHTML = (KRANZ[kind] || '') + NB.tacticIcon(GATES[kind][0]) + '<b>' + GATES[kind][1] + '</b>';
     $('#stage').insertBefore(g, $('#tip'));
   }
   // Karte fliegt ins Symbol und verschwindet darin, danach gilt der Zug
@@ -928,7 +936,7 @@
   function openBan(f, id, from) {
     U.sel.src = { f, id }; SND.play('tactic'); render();
     const q = U.pos.get(id), lay = document.createElement('div'); lay.id = 'ban';
-    lay.innerHTML = '<div class="bshade"></div><div class="bseal k-guile t-deserter" style="left:' + SEAL.x + 'px;top:' + SEAL.y + 'px">' + NB.tacticIcon('deserter') + '<b>Verbannen</b></div>' +
+    lay.innerHTML = '<div class="bshade"></div><div class="bseal k-guile t-deserter" style="left:' + SEAL.x + 'px;top:' + SEAL.y + 'px">' + KRANZ.deserter + NB.tacticIcon('deserter') + '<b>Verbannen</b></div>' +
       '<div class="bcard" style="left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div></div>';
     $('#stage').insertBefore(lay, $('#tip'));
     boardEl(id).style.visibility = 'hidden';

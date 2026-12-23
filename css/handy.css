@@ -110,6 +110,23 @@
 :root .bcard.own .face { box-shadow: 0 0 0 2.5px #9fd4ff, 0 0 22px rgba(159, 212, 255, .75), 0 14px 24px rgba(0, 0, 0, .7); } :root .bcard.no .face { filter: brightness(.45) saturate(.5); box-shadow: 0 6px 14px rgba(0, 0, 0, .7); }
 :root .bcard.drag { transition: none; } :root .bcard.gone { opacity: 0; transition: transform .36s ease-in, opacity .12s .26s; }
 
+/* ---------- Lichtkranz an Portal und Bannsiegel: dreht sich langsam, das Leuchten atmet; nichts blinkt ---------- */
+:root #gate.t-redeploy { --l: 120, 212, 255; width: 138px; height: 138px; margin: -69px 0 0 -69px; background: none; box-shadow: none; }
+:root #gate.t-redeploy .ico { width: 104px; height: 104px; margin-left: -52px; top: 17px; } :root #gate.t-redeploy b { top: 140px; font-size: 25px; line-height: 28px; }
+:root .bseal { --l: 196, 122, 255; background: none; box-shadow: none; } :root .bseal b { top: 252px; }
+:root #gate.t-redeploy::before, :root #gate.t-redeploy::after, :root .bseal::before, :root .bseal::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+:root #gate.t-redeploy::before { background: radial-gradient(#2f7698, #0c2033 70%); box-shadow: 0 0 0 4px #e6bb63, 0 0 0 7px #1a0f08; }
+:root .bseal::before { background: radial-gradient(#713a99, #220e34 70%); box-shadow: 0 0 0 5px #e6bb63, 0 0 0 9px #1a0f08; }
+:root #gate.t-redeploy::after { inset: -4px; box-shadow: 0 0 34px 9px rgba(var(--l), .95), inset 0 0 26px 4px rgba(var(--l), .75); animation: atmen 2.4s ease-in-out infinite; }
+:root .bseal::after { inset: -5px; box-shadow: 0 0 56px 15px rgba(var(--l), .95), inset 0 0 42px 7px rgba(var(--l), .75); animation: atmen 2.4s ease-in-out infinite; }
+@keyframes atmen { 0%, 100% { opacity: .38; } 50% { opacity: 1; } }
+.kranz { position: absolute; left: 50%; top: 50%; width: 172px; height: 172px; margin: -86px 0 0 -86px; animation: drehen 19.2s linear infinite; pointer-events: none; }
+.bseal .kranz { width: 288px; height: 288px; margin: -144px 0 0 -144px; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+.kranz .str { fill: rgba(var(--l), .34); } .kranz .lin { fill: none; stroke: rgba(var(--l), .5); stroke-width: 1.6; } .kranz .run { fill: #ffe3a0; opacity: .9; }
+:root #gate.t-redeploy.over, :root #ban.show .bseal.over { box-shadow: none; } :root #gate.t-redeploy.over::before, :root .bseal.over::before { box-shadow: 0 0 0 6px #ffe08f, 0 0 0 9px #1a0f08; filter: brightness(1.25); } :root #gate.t-redeploy.over::after, :root .bseal.over::after { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { :root #gate.t-redeploy::after, :root .bseal::after, .kranz { animation: none; } }
+
 /* ---------- Hinweis und Großansicht ---------- */
 :root #tip { font-size: 28px; max-width: 620px; padding: 18px 26px; } :root #tip[data-size="l"] { font-size: 32px; max-width: 720px; } :root #tip[data-size="xl"] { font-size: 37px; max-width: 820px; }
 :root #tip.big { font-size: 38px; max-width: 900px; padding: 22px 32px; } :root #tip.big[data-size="l"] { font-size: 43px; max-width: 1000px; } :root #tip.big[data-size="xl"] { font-size: 48px; max-width: 1100px; }
