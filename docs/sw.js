@@ -1,5 +1,5 @@
 // Hält das Spiel offline bereit. Wird von tools/build-app.js erzeugt.
-const CACHE = 'neunbanner-handy-ed0740b4cd', FILES = ["./","manifest.webmanifest","app-180.png","app-192.png","app-512.png"];
+const CACHE = 'neunbanner-handy-1ad42b88b3', FILES = ["./","manifest.webmanifest","app-180.png","app-192.png","app-512.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('neunbanner-handy-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

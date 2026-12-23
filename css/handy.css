@@ -31,6 +31,10 @@
 :root .deck { width: 115px; height: 161px; } :root .deck .card { transform: scale(1.2); }
 :root #deckX { left: 74px; top: 305px; } :root #deckT { left: 1716px; top: 305px; }
 :root .deck:not(.can) .tback { box-shadow: 1.5px 1.5px 0 #b9c4d6, 3px 3px 0 #17112a, 4.5px 4.5px 0 #93a1ba, 6px 6px 0 #17112a, 7px 9px 14px rgba(0, 0, 0, .75); }
+/* Hier darfst du ziehen, auch dreimal beim Kundschafter: hell genug, um sich vom Messingrahmen abzuheben; flammt einmal auf und leuchtet dann ruhig */
+:root .deck.can .face { box-shadow: 0 0 0 2.5px #fff6d2, 0 0 0 6px #ffc83d, 0 0 20px 11px rgba(255, 200, 80, .9), 0 0 46px 20px rgba(255, 165, 50, .5); animation: aufleuchten .8s ease-out; }
+@keyframes aufleuchten { 0% { filter: brightness(1); } 30% { filter: brightness(1.75); } 100% { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { :root .deck.can .face { animation: none; } }
 :root .deck .dl { display: none; }
 :root .deck .cnt { height: 44px; min-width: 54px; font-size: 33px; line-height: 43px; right: -6px; top: -14px; }
 /* Größere Tippflächen; der Truppenstapel hat nach unten am meisten Platz */
