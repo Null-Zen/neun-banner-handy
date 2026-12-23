@@ -32,7 +32,7 @@
     traitor:  { kind: 'guile', name: 'Bestechung',    text: 'Nimm eine gegnerische Truppenkarte von einer offenen Fahne und lege sie auf deine Seite einer offenen Fahne.' }
   };
   NB.KIND_NAME = { morale: 'Moraltaktik', env: 'Umgebungstaktik', guile: 'Listtaktik' };
-  NB.FORMATIONS = ['Masse', 'Plänklerlinie', 'Bataillon', 'Phalanx', 'Keil'];
+  NB.FORMATIONS = ['Masse', 'Geplänkel', 'Bataillon', 'Phalanx', 'Keil'];
 
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -184,7 +184,7 @@
       for (const c of cols) { const arr = P.byCol[c]; if (arr.length >= k) b = Math.max(b, ks + ws + topSum(arr, k)); }
       if (b >= 0) return 200 + b;
     }
-    // Plänklerlinie
+    // Geplänkel
     if (distinct) {
       for (let s = 11 - N; s >= 1; s--) {
         if (!kv.every(v => v >= s && v < s + N)) continue;
