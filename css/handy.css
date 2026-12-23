@@ -78,9 +78,6 @@
 /* ---------- Hinweise zu Taktikkarten und Ablage ---------- */
 :root .tacn { display: flex; gap: 46px; margin: 14px 0 12px; } :root .tacn span { display: flex; align-items: center; gap: 14px; font: 700 38px/1 var(--display); }
 :root .tacn b { width: 58px; height: 58px; border-radius: 50%; text-align: center; font: 900 41px/56px var(--display); color: #fff8e6; background: var(--ally); } :root .tacn .ai b { background: var(--horde); }
-:root .tac2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 12px 0 6px; } :root .tac2 section + section { border-left: 2px solid rgba(203, 182, 140, .3); padding-left: 30px; }
-:root .tac2 p { margin: 0 0 12px; font: 700 34px/1 var(--display); }
-:root .tac2 section > div { display: flex; flex-wrap: wrap; gap: 12px; width: 378px; min-height: 165px; } :root .tac2 .mini { width: 118px; height: 165px; } :root .tac2 .mini .card { transform: scale(1.23); }
 
 /* ---------- Portal: magisches Tor zum Abwerfen, rechts über dem gerade unbenutzten Truppenstapel ---------- */
 :root .gating .deck, :root .gating #tacCount { opacity: .16; pointer-events: none; } :root .gating .cw.disc { pointer-events: none; } :root .gating .cw.disc .face { filter: brightness(.34) saturate(.6); } :root .gating #tacCount b { pointer-events: none; }

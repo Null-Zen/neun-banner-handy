@@ -13,10 +13,10 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 - Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte oder daneben tippen hebt die Auswahl auf.
 - Eine gelegte Karte bleibt liegen. Sind beide Stapel leer, endet der Zug von selbst.
 - Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln und Taktikzählern einen Hinweis.
-- Linke Leiste: die Ablagen (oben Pakt, unten Allianz) und dazwischen der Taktikstapel mit den Zählern gespielter Taktikkarten (oben Pakt, unten Allianz). Ein Tipp auf eine Ablage zeigt alle abgelegten Karten größer.
+- Linke Leiste: die Ablagen (oben Pakt, unten Allianz) und dazwischen der Taktikstapel mit den Zählern gespielter Taktikkarten (oben Pakt, unten Allianz). Ein Tipp auf eine Ablage zeigt alle abgelegten Karten groß im selben Fächer wie bei den Fahnen.
 - Rechte Leiste: die Hand des Pakts (grün mit Schwertern Truppen, violett mit Auge Taktik), der Truppenstapel und die Knöpfe. „Passen“ erscheint nur, wenn es erlaubt ist.
 - Das goldene Sechseck mit den drei Winkeln öffnet die Formationen.
-- Stapel an einer Fahne antippen zeigt im eigenen Zug alle seine Karten groß, der nächste Tipp schließt sie wieder. Lässt sich eine gewählte Handkarte dort anlegen, wird sie stattdessen gelegt.
+- Stapel an einer Fahne antippen zeigt im eigenen Zug alle seine Karten groß, ein Tipp daneben schließt sie wieder. Eine Karte darin gedrückt halten zeigt sie mit ihrem Text, danach ist der Fächer wieder da. Lässt sich eine gewählte Handkarte dort anlegen, wird sie stattdessen gelegt.
 - Listtaktik auf einen Stapel: im selben Fächer die gewünschte Karte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.
 - Portal: eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen (oder antippen).

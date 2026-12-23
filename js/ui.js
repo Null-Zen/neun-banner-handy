@@ -6,7 +6,7 @@
   const $ = s => document.querySelector(s);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   // Pause im Ablauf der Schlacht S: läuft erst weiter, wenn keine Tafel und kein Fenster mehr das Feld verdeckt
-  const covered = () => !!document.querySelector('#ov.show, #zoom.show, #ref.show, #tip.show');
+  const covered = () => !!document.querySelector('#ov.show, #zoom.show, #ref.show, #tip.show, #fan.show');
   async function calm(ms, S) { await wait(ms); while (U.S === S && covered()) await wait(120); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SAVE_KEY = 'neunbanner.handy.v1';
@@ -576,7 +576,7 @@
   }
 
   /* ---------- Overlays ---------- */
-  function overlay(html) { const o = $('#ov'); o.innerHTML = html; o.classList.add('show'); }
+  function overlay(html) { if (fan) closeFan(null, true); const o = $('#ov'); o.innerHTML = html; o.classList.add('show'); }
   function closeOverlay() { const o = $('#ov'); o.classList.remove('show'); o.innerHTML = ''; }
 
   function titleScreen() {
@@ -611,11 +611,11 @@
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
       '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte oder daneben tippen hebt die Auswahl auf. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt. Liegt sie einmal an der Fahne, bleibt sie dort.</p>' +
-        '<p><b>Stapel an einer Fahne antippen</b> zeigt in deinem Zug alle seine Karten groß, der nächste Tipp schließt sie wieder. Lässt sich eine gewählte Handkarte dort anlegen, wird sie stattdessen gelegt. Mit einer Listtaktik tippst du im Fächer die gewünschte Karte an oder ziehst sie. Gedrückt halten zeigt ihren Text.</p>' +
+        '<p><b>Stapel an einer Fahne antippen</b> zeigt in deinem Zug alle seine Karten groß, ein Tipp daneben schließt sie wieder. Lässt sich eine gewählte Handkarte dort anlegen, wird sie stattdessen gelegt. Mit einer Listtaktik tippst du im Fächer die gewünschte Karte an oder ziehst sie. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
         '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Antippen geht auch. Zum Zurücklegen eine Handkarte antippen, dann ihren leuchtenden Stapel, oder sie gleich dorthin ziehen.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle größer.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle groß.</p>' +
         '<p>Den Verlauf findest du unter <b>Menü</b>. Solange eine Tafel oder ein Fenster offen ist, wartet der Pakt.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt darüber, Allianz darunter). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
@@ -711,7 +711,6 @@
     return '';
   }
   let tipXY = null, tipKind = '';
-  const kindOf = el => el.matches('.cw.disc') ? 'disc' : el.id;
   // Ein Tipp, der ein Info-Fenster oder die Formationen schließt, tut sonst nichts. Daneben gelten Handkarten, leuchtende
   // Stapel, Knöpfe und andere Info-Stellen sofort; auf dem Fenster selbst gilt nichts dahinter.
   let shut = '', shutKind = '', finger = null; // finger: echte Stelle, denn der Browser schiebt den Klick gern auf das nächste Ziel
@@ -723,21 +722,15 @@
   }
   function eaten(e) {
     if (shut !== 'most') return shut === 'all';
-    const i = e.target.closest('#tacCount, .cw.disc');
-    return i ? kindOf(i) === shutKind : !e.target.closest('.cw.hand, .deck.can, button');
-  }
-  // Abgelegte Karten liegen laut Regel offen: ein Tipp auf eine Ablage zeigt alle, beide Seiten, größer
-  function discTip() {
-    const col = p => '<section><p>' + (p === ME ? 'Allianz' : 'Pakt') + '</p><div>' +
-      (U.S.discards[p].map(id => '<div class="mini"><div class="card">' + NB.cardFace(id) + '</div></div>').join('') || '<small>Nichts abgelegt</small>') + '</div></section>';
-    return '<b>Abgelegte Karten</b><div class="tac2">' + col(ME) + col(AI) + '</div>';
+    if (e.target.closest('#tacCount')) return shutKind === 'tacCount';
+    return !e.target.closest('.cw.hand, .cw.disc, .deck.can, button');
   }
   function showTip(el, x, y) {
-    const heap = el.matches('.cw.disc'), h = heap ? discTip() : tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
-    tipKind = kindOf(el);
-    // Stapel, Zähler und Ablagen bleiben neben dem Fenster sichtbar
-    tipXY = { x: heap ? r.right : el.matches('#tacCount, #deckX') ? $('#deckX').getBoundingClientRect().right : el.matches('#deckT') ? r.left : x, y }; tip.innerHTML = h;
-    tip.classList.toggle('big', heap || el.matches('.banner, #tacCount, .deck')); tip.classList.add('show'); placeTip();
+    const h = tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
+    tipKind = el.id;
+    // Stapel und Zähler bleiben neben dem Fenster sichtbar
+    tipXY = { x: el.matches('#tacCount, #deckX') ? $('#deckX').getBoundingClientRect().right : el.matches('#deckT') ? r.left : x, y }; tip.innerHTML = h;
+    tip.classList.toggle('big', el.matches('.banner, #tacCount, .deck')); tip.classList.add('show'); placeTip();
     return true;
   }
   function hideTip() { $('#tip').classList.remove('show'); }
@@ -864,17 +857,18 @@
     render();
   }
 
-  /* ---------- Stapel antippen: alle Karten der Reihe groß auffächern ---------- */
+  /* ---------- Stapel antippen: alle Karten groß auffächern ---------- */
   // Mit einer Listtaktik wählt Antippen die Karte, Ziehen nimmt sie gleich mit, daneben tippen schließt den Fächer.
-  // Sonst dient er nur zum Nachsehen (look): jeder Tipp schließt ihn, auf Handkarten und leuchtenden Stapeln gilt er gleich.
-  const FAN = 1.42; // Vergrößerung gegenüber dem Feld
+  // Sonst dient er nur zum Nachsehen (look), auch für die Ablagen: daneben tippen schließt ihn, auf Handkarten und
+  // leuchtenden Stapeln gilt der Tipp gleich. Gedrückt halten zeigt eine Karte mit ihrem Text, danach ist der Fächer wieder da.
+  const FAN = 1.63; // Vergrößerung gegenüber dem Feld: zwei Reihen passen über die Handkarten
   let fan = null;
   // Stapel antippen: mehrere Karten werden aufgefächert, eine einzelne ist sofort gewählt
   function touchStack(f, p) {
     if (!U.sel || U.sel.src) return false;
     const side = U.S.flags[f].side[p], ok = selActs().filter(a => a.src && side.some(e => e.id === a.src.id));
     if (!ok.length) return false;
-    if (side.length > 1) openFan(f, p, side.map(e => e.id), new Set(ok.map(a => a.src.id)));
+    if (side.length > 1) openFan(f, fanRow(p, side.map(e => e.id), L.colC(f), new Set(ok.map(a => a.src.id))));
     else pickCard(f, side[0].id);
     return true;
   }
@@ -882,21 +876,30 @@
   function lookStack(f, p) {
     const S = U.S, ids = S.flags[f].side[p].map(e => e.id);
     if ((S.winner === null && S.current !== ME) || U.busy || U.ending || !ids.length) return;
-    openFan(f, p, ids, new Set(ids), true);
+    openFan(f, fanRow(p, ids, L.colC(f)), true);
+  }
+  // Abgelegte Karten liegen laut Regel offen: ein Tipp auf eine Ablage zeigt beide, oben die des Pakts, unten die eigenen
+  function lookDiscards() {
+    if (!fan && !ban && !drag) openFan(-1, [AI, ME].flatMap(p => fanRow(p, U.S.discards[p], L.COL0 + 4.5 * L.COLW)), true);
   }
   function pickCard(f, id, from) {
     if (NB.card(U.sel.id).t === 'deserter') return openBan(f, id, from);
     U.sel.src = { f, id }; SND.play('click'); render();
   }
-  function openFan(f, p, ids, ok, look) {
-    const lay = document.createElement('div'), w = L.BW * FAN, gap = 22, total = ids.length * (w + gap) - gap;
-    const mid = Math.max(L.COL0 + 12 + total / 2, Math.min(L.COL0 + 9 * L.COLW - 12 - total / 2, L.colC(f))), y = p === ME ? 596 : 184;
-    lay.id = 'fan'; if (look) lay.className = 'look';
-    const cards = ids.map((id, i) => {
+  // Eine Reihe im Fächer: höchstens fünf Karten, möglichst über der Stelle at, aber ganz im Feld
+  function fanRow(p, ids, at, ok) {
+    const w = L.BW * FAN, gap = 22, half = (ids.length * (w + gap) - gap) / 2;
+    const mid = Math.max(L.COL0 + 12 + half, Math.min(L.COL0 + 9 * L.COLW - 12 - half, at));
+    return ids.map((id, i) => {
       const q = U.pos.get(id);
-      return { id, ok: ok.has(id), x0: q.x + L.BW / 2, y0: q.y + L.BH / 2, x: mid - total / 2 + w / 2 + i * (w + gap), y };
+      return { id, p, ok: !ok || ok.has(id), s0: q.s / L.BS, x0: q.x + L.CW * q.s / 2, y0: q.y + L.CH * q.s / 2, x: mid - half + w / 2 + i * (w + gap), y: p === ME ? 573 : 194 };
     });
-    lay.innerHTML = '<div class="bshade"></div>' + cards.map(c => '<div class="bcard' + (p === ME ? ' own' : '') + (c.ok ? '' : ' no') + '" style="left:' + (c.x0 - L.BW / 2) + 'px;top:' + (c.y0 - L.BH / 2) + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px;z-index:' + Math.round(100 + c.y0 / 10) + '"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(c.id) + '</div></div>').join('');
+  }
+  const fanHome = c => 'scale(' + c.s0 + ')'; // so groß, wie die Karte an ihrem Platz liegt
+  function openFan(f, cards, look) {
+    const lay = document.createElement('div');
+    lay.id = 'fan'; if (look) lay.className = 'look';
+    lay.innerHTML = '<div class="bshade"></div>' + cards.map(c => '<div class="bcard' + (c.p === ME ? ' own' : '') + (c.ok ? '' : ' no') + '" style="left:' + (c.x0 - L.BW / 2) + 'px;top:' + (c.y0 - L.BH / 2) + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px;transform:' + fanHome(c) + ';z-index:' + Math.round(100 + c.y0 / 10) + '"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(c.id) + '</div></div>').join('');
     $('#stage').insertBefore(lay, $('#tip'));
     lay.querySelectorAll('.bcard').forEach((el, i) => { cards[i].el = el; boardEl(cards[i].id).style.visibility = 'hidden'; });
     fan = { f, lay, cards, look, grab: null }; SND.play('click');
@@ -909,7 +912,7 @@
     const D = fan; fan = null;
     D.lay.classList.remove('show'); D.lay.classList.add('out');
     if (now) D.lay.classList.add('spent');
-    for (const c of D.cards) { if (now || c.id === skip) c.el.style.display = 'none'; else c.el.style.transform = 'none'; }
+    for (const c of D.cards) { if (now || c.id === skip) c.el.style.display = 'none'; else c.el.style.transform = fanHome(c); }
     const back = () => { for (const c of D.cards) { const el = boardEl(c.id); if (el && !(ban && ban.id === c.id) && !(fan && fan.cards.some(k => k.id === c.id))) el.style.visibility = ''; } };
     if (now) back(); else setTimeout(() => { back(); D.lay.remove(); }, 230);
   }
@@ -930,6 +933,7 @@
     fan.grab = null; if (cancelled) return;
     const c = g.card, f = fan.f;
     if (fan.look) {
+      if (c) return;
       closeFan();
       if (g.under && below(e) === g.under) onClick({ target: g.under, clientX: e.clientX, clientY: e.clientY }); else SND.play('click');
       return;
@@ -1087,7 +1091,7 @@
   function onClick(e) {
     SND.init();
     const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount, .cw.disc');
-    if (tk) { showTip(tk, e.clientX, e.clientY); return; }
+    if (tk) { if (tk.id) showTip(tk, e.clientX, e.clientY); else lookDiscards(); return; }
     if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Rückfrage
       const c = $('#ov [data-act="ov-back"], #ov [data-act="ov-close"]');
       return c ? menuAct(c.dataset.act, c) : undefined;
