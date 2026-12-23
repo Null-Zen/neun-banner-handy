@@ -20,7 +20,7 @@
   U.render = () => render();
 
   /* ---------- Speichern ---------- */
-  function snapshot() { return { S: U.S, undo: U.undo, opts: U.opts, match: U.match }; }
+  function snapshot() { return { S: U.S, opts: U.opts, match: U.match }; }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) { /* kein Speicher */ } }
   function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 
@@ -92,14 +92,13 @@
         let cls = 'board' + (fl.owner !== null ? ' done' : '') + (NB.hasMud(fl) ? ' mud' : '');
         if (tg.bcards.has(e.id) && ((U.sel && NB.card(U.sel.id).t === 'redeploy') ? p === ME : p === AI)) cls += ' target' + (p === AI ? ' foe' : '');
         if (U.sel && U.sel.src && U.sel.src.id === e.id) cls += ' picked';
-        if (U.undo && U.undo.id === e.id) cls += ' fresh';
         out.push({ id: e.id, x: L.colX(f), y: slotY(p, i), s: L.BS, z: p === ME ? 20 + i : 20 - i, cls, act: 'bcard', f, p });
       });
-      fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' + (U.undo && U.undo.id === e.id ? ' fresh' : '') }));
+      fl.env.forEach((e, k) => out.push({ id: e.id, x: L.colC(f) + L.ENV[0] + k * L.ENV[3], y: L.ENV[1], s: L.ENV[2], z: 60 + k, cls: 'env' }));
     });
     // Ablagen (Listtaktiken + Abwurf)
     for (const p of [ME, AI]) S.discards[p].forEach((id, i) => {
-      out.push({ id, x: L.DISC.x, y: (p === AI ? L.DISC.ai : L.DISC.me) + i * Math.min(L.DISC.step, (L.DISC.h[p] - 134) / Math.max(1, S.discards[p].length - 1)), s: L.DISC.s, z: 40 + i, cls: 'disc' });
+      out.push({ id, x: L.DISC.x, y: (p === AI ? L.DISC.ai : L.DISC.me) + i * Math.min(L.DISC.step, (L.DISC.h[p] - 134 * L.DISC.s) / Math.max(1, S.discards[p].length - 1)), s: L.DISC.s, z: 40 + i, cls: 'disc' });
     });
     return out;
   }
@@ -265,12 +264,6 @@
 
   function renderPanels() {
     const S = U.S;
-    const nF = p => S.flags.filter(f => f.owner === p).length;
-    $('#pOpp .stats').innerHTML = 'Fahnen <b>' + nF(AI) + '</b>';
-    $('#pOpp small').textContent = 'Computer · ' + NB.LEVELS[U.opts.level].label;
-    $('#pMe .stats').innerHTML = 'Fahnen <b>' + nF(ME) + '</b>';
-    $('#pOpp').classList.toggle('turn', S.current === AI && S.winner === null);
-    $('#pMe').classList.toggle('turn', S.current === ME && S.winner === null);
     // Log
     $('#log').innerHTML = S.log.slice(-14).map(e => '<p class="' + (e.p === ME ? 'me' : 'ai') + '"><b>' + (e.p === ME ? 'Du' : 'Pakt') + '</b> ' + esc(e.text) + '</p>').join('');
     $('#log').scrollTop = 99999;
@@ -292,17 +285,15 @@
           traitor: U.sel.src ? 'Wähle eine deiner Fahnen für den Überläufer.' : 'Wähle eine gegnerische Truppenkarte.',
           redeploy: U.sel.src ? 'Wähle das Ziel – oder wirf die Karte ab.' : 'Wähle eine deiner Karten an einer offenen Fahne.'
         }[t];
-        btns.push(['cancel', 'Zurück']);
       } else {
         st = 'Dein Zug – spiele eine Karte aus.';
         if (legal.some(a => a.t === 'pass')) { btns.push(['pass', 'Passen']); hint = 'Du kannst keine Truppe mehr legen und darfst passen.'; }
       }
     } else if (S.phase === 'draw') {
       if (NB.canDraw(S, ME)) st = 'Ziehe eine Karte vom Truppen- oder Taktikstapel.';
-      else { st = 'Keine Karte zu ziehen.'; btns.push(['end', 'Beenden']); }
+      else { st = 'Keine Karte zu ziehen.'; if (!U.ending) btns.push(['end', 'Beenden']); }
     } else if (S.phase === 'scout-draw') st = 'Kundschafter: Ziehe noch ' + S.scout.draw + ' Karte(n).';
     else if (S.phase === 'scout-return') st = 'Kundschafter: Lege noch ' + S.scout.ret + ' Handkarte(n) zurück (antippen).';
-    if (canUndo()) btns.unshift(['undo', 'Zurück']);
     if (myTurn && !U.busy && NB.claimable(S, ME).length && !U.opts.autoClaim) hint = 'Eine Fahne leuchtet: Tippe sie an, um sie zu beanspruchen.';
     const tac = NB.canPlayTactic(S, ME);
     // Gespielte Taktikkarten am Taktikstapel: Pakt oben, Allianz unten
@@ -420,19 +411,14 @@
     U.sel = null;
     // Passen ändert nichts am Feld: der Zug endet sofort, ohne weitere Knöpfe
     if (a.t === 'pass' && !NB.canDraw(S, ME)) { NB.apply(S, ME, a); return endMyTurn(); }
-    // Bis zum Nachziehen lässt sich der Zug zurücknehmen: Stand davor und die Karte, die vorläufig daliegt
-    U.undo = { S: NB.clone(S), id: a.src ? a.src.id : a.id };
     NB.apply(S, ME, a);
+    U.ending = autoEnd();
     actionFx(a, ME, pre);
     render(); afterMyPlay();
   }
 
-  const canUndo = () => !!U.undo && !U.busy && U.S.current === ME && U.S.winner === null;
-  function undoPlay() {
-    if (!canUndo()) return;
-    U.S = U.undo.S; U.undo = null; U.sel = null;
-    SND.play('draw'); render(); save();
-  }
+  // Gibt es nichts zu ziehen, endet der Zug von selbst; „Beenden“ bleibt für alle, die Fahnen von Hand beanspruchen
+  const autoEnd = () => U.opts.autoClaim && U.S.phase === 'draw' && !NB.canDraw(U.S, ME);
 
   async function afterMyPlay() {
     const S = U.S; save();
@@ -442,19 +428,19 @@
       await claimAll(ME); U.busy = false;
       if (S.winner !== null) return endGame();
     }
-    if (!NB.canDraw(S, ME) && U.opts.autoClaim && !U.undo) { await wait(350); return endMyTurn(); }
+    if (U.ending) { await wait(350); return endMyTurn(); }
     render();
   }
 
   function endMyTurn() {
-    const S = U.S; U.undo = null;
+    const S = U.S; U.ending = false;
     NB.endTurn(S); save(); render();
     if (S.winner !== null) return endGame();
     aiTurn();
   }
 
   function myDraw(kind) {
-    const S = U.S; U.undo = null;
+    const S = U.S;
     const wasScout = S.phase === 'scout-draw';
     NB.draw(S, ME, kind); SND.play('draw'); save();
     if (!wasScout && S.current === AI) { render(); aiTurn(); } else render();
@@ -513,7 +499,7 @@
 
   /* ---------- Spielende ---------- */
   function endGame() {
-    const S = U.S; U.undo = null;
+    const S = U.S;
     render();
     if (!S.scored) {
       S.scored = true;
@@ -566,7 +552,7 @@
     closeOverlay();
     $('#cards').querySelectorAll('.cw, .thicket, .vacant').forEach(el => el.remove()); U.pos = new Map(); U.spot = null;
     U.S = NB.createGame({ starter, advanced: U.opts.advanced });
-    U.sel = null; U.undo = null; U.busy = false;
+    U.sel = null; U.ending = false; U.busy = false;
     NB.log(U.S, starter, 'beginnt die Schlacht');
     render(); save();
     // Austeilen sichtbar machen
@@ -593,7 +579,7 @@
     void sv;
   }
 
-  // „Zurück“ neben der Tafel, an derselben Stelle wie im Spiel, damit es nichts verdeckt
+  // „Zurück“ neben der Tafel, damit es nichts verdeckt
   const sideBack = act => '<button class="ovback" data-act="' + act + '">Zurück</button>';
   function rulesScreen() {
     const T = NB.TACTICS;
@@ -606,13 +592,12 @@
       '<h3>Formationen (von stark nach schwach)</h3><ol><li><b>Keil</b>: gleiche Farbe, fortlaufende Werte</li><li><b>Phalanx</b>: drei gleiche Werte</li><li><b>Bataillon</b>: gleiche Farbe</li><li><b>Plänklerlinie</b>: fortlaufende Werte</li><li><b>Masse</b>: alles andere</li></ol>' +
       '<p>Gleiche Formation: die höhere Summe gewinnt. Bei völligem Gleichstand gewinnt, wer seine Formation <b>zuerst</b> fertig hatte.</p>' +
       '<h3>Fahnen beanspruchen</h3><p>Du brauchst eine vollständige Formation. Ist die Gegenseite unvollständig, muss sicher sein, dass sie dich mit keinen noch verfügbaren Truppen mehr schlagen kann (offen liegende Karten zählen als weg, deine Hand zählt nicht). Unter „Optionen“ kann das automatisch geschehen.</p>' +
-      '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte tippen bricht ab. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt.</p>' +
-        '<p><b>Zurück</b> hebt die Auswahl einer Karte auf. Nach dem Ausspielen nimmt es deinen Zug zurück, solange du noch keine Karte gezogen hast. Du kannst die golden umrandete Karte auch wieder auf die Hand ziehen.</p>' +
+      '<h3>Bedienung</h3><p>Handkarte mit dem Finger auf die Fahnenspalte <b>ziehen</b>. Oder antippen und dann die Spalte antippen; noch einmal auf die Karte oder daneben tippen hebt die Auswahl auf. Eine Karte, die du zurück zur Hand ziehst, wird nicht gespielt. Liegt sie einmal an der Fahne, bleibt sie dort.</p>' +
         '<p><b>Listtaktik auf einen Stapel:</b> Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
         '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Das Fernrohr lässt sich auch antippen.</p>' +
-        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel, den Punktestand links oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle größer.</p>' +
+        '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle größer.</p>' +
         '<p>Verlauf und Ablage findest du unter <b>Menü</b>.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt darüber, Allianz darunter). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
       '<p>Am Rahmen erkennst du die Wirkung: <b>Goldrahmen</b> – die Karte bleibt auf dem Feld liegen. <b>Silberrahmen, gestrichelt</b> – sie wirkt sofort und kommt dann auf den Ablagestapel. Figuren tragen oben ihren Wert, König und Königin eine <b>Krone</b> für jeden Wert. Der <b>sechsfarbige Stein</b> heißt: zählt als jede Farbe.</p>' +
@@ -708,10 +693,6 @@
       return '<b>Taktikkarten</b> · noch ' + S.tacticDeck.length + ' im Stapel<div class="tacn"><span class="me"><b>' + n[ME] + '</b>Allianz</span><span class="ai"><b>' + n[AI] + '</b>Pakt</span></div>' +
         '<small>Erlaubt: höchstens eine mehr als der Gegner.' + (NB.canPlayTactic(S, ME) ? '' : '<br>Du musst warten, bis der Pakt eine spielt.') + '</small>';
     }
-    if (el.classList.contains('side')) {
-      const won = p => { const w = S.flags.map((fl, f) => fl.owner === p ? f + 1 : 0).filter(Boolean); return '<b>' + w.length + '</b>' + (w.length ? ' <small>(' + (w.length > 1 ? 'Fahnen ' : 'Fahne ') + w.join(', ') + ')</small>' : ''); };
-      return '<b>Gewonnene Fahnen</b><br>Pakt: ' + won(AI) + '<br>Allianz: ' + won(ME) + '<br><small>Sieg: drei benachbarte oder fünf beliebige</small>';
-    }
     if (el.classList.contains('deck')) {
       const k = el.dataset.kind;
       return k === 'troop' ? '<b>Truppenkarten</b> · noch ' + S.troopDeck.length + ' im Stapel' : '<b>Taktikstapel</b> · ' + S.tacticDeck.length + ' Karten';
@@ -727,9 +708,9 @@
   }
   function showTip(el, x, y) {
     const heap = el.matches('.cw.disc'), h = heap ? discTip() : tipFor(el), tip = $('#tip'), r = el.getBoundingClientRect(); if (!h) return false;
-    // Punktestand und Taktikzähler bleiben neben dem Fenster sichtbar
-    tipXY = { x: heap || el.matches('.side, #deckT') ? r.right : el.matches('#tacCount, #deckX') ? $('#deckX').getBoundingClientRect().left : x, y }; tip.innerHTML = h;
-    tip.classList.toggle('big', heap || el.matches('.banner, .side, #tacCount, .deck')); tip.classList.add('show'); placeTip();
+    // Stapel, Zähler und Ablagen bleiben neben dem Fenster sichtbar
+    tipXY = { x: heap ? r.right : el.matches('#tacCount, #deckX') ? $('#deckX').getBoundingClientRect().right : el.matches('#deckT') ? r.left : x, y }; tip.innerHTML = h;
+    tip.classList.toggle('big', heap || el.matches('.banner, #tacCount, .deck')); tip.classList.add('show'); placeTip();
     return true;
   }
   function hideTip() { $('#tip').classList.remove('show'); }
@@ -783,7 +764,6 @@
   }
   function startDrag(el, e, p0, from) { // p0: wo der Finger aufgesetzt hat
     const S = U.S, id = el.dataset.id;
-    if (el.classList.contains('fresh')) return startBack(el, e, p0);
     if (!S || S.winner !== null || S.phase !== 'play' || S.current !== ME || U.busy) return false;
     if (el.classList.contains('hand')) {
       if (!legalMine().some(a => a.id === id)) { flashHint(id); return false; }
@@ -802,15 +782,6 @@
     drag = { el, id, pid: e.pointerId, from: U.pos.get(id), hand: el.classList.contains('hand'), aim: !U.sel.src && selActs().some(a => a.src), over: null };
     drag.lim = drag.hand ? Math.min(L.HAND.y, p0.y - 40) : L.HAND.y; // erst ein Stück über dem Startpunkt wird abgelegt
     el.classList.add('drag'); el.style.zIndex = 900;
-    moveDrag(e);
-    return true;
-  }
-  // Vorläufig gelegte Karte zurück auf die Hand ziehen
-  function startBack(el, e, p0) {
-    if (!canUndo()) return false;
-    const z = document.createElement('div'); z.id = 'backzone'; z.textContent = 'Zurück auf die Hand'; $('#cards').appendChild(z);
-    drag = { el, id: el.dataset.id, pid: e.pointerId, from: U.pos.get(el.dataset.id), back: z, over: false, lim: Math.min(810, Math.max(L.HAND.y - GRAB, p0.y + 40)) };
-    SND.play('click'); el.classList.add('drag'); el.style.zIndex = 900;
     moveDrag(e);
     return true;
   }
@@ -836,7 +807,6 @@
     D.x = p.x - L.CW * s / 2; D.y = p.y - (D.aim ? L.CH * s + 34 : D.hand ? 150 : 100);
     D.el.style.translate = (D.x - D.from.x) + 'px ' + (D.y - D.from.y) + 'px';
     D.el.firstChild.style.transform = 'scale(' + s + ')';
-    if (D.back) { D.over = p.y > D.lim; D.back.classList.toggle('over', D.over); return; }
     const t = dropTarget(e), key = t && (t.gate ? $('#gate') : t.f !== undefined ? document.querySelector('.colhit[data-f="' + t.f + '"]') : t.card);
     if (key !== D.over) {
       document.querySelectorAll('.colhit.over, .cw.over, #gate.over').forEach(x => x.classList.remove('over'));
@@ -846,11 +816,10 @@
     }
   }
   function endDrag(e, cancelled) {
-    const D = drag, t = cancelled || D.back ? null : dropTarget(e), p = toStage(e); drag = null;
+    const D = drag, t = cancelled ? null : dropTarget(e), p = toStage(e); drag = null;
     document.querySelectorAll('.colhit.over, .cw.over, #gate.over').forEach(x => x.classList.remove('over'));
     D.el.classList.remove('drag'); D.el.style.translate = '';
     U.pos.set(D.id, { x: D.x, y: D.y, s: D.s, r: 0 }); // von hier fliegt sie an ihren Platz oder zurück
-    if (D.back) { D.back.remove(); if (D.over && !cancelled) undoPlay(); else render(); return; }
     if (t && t.card) { render(); touchStack(t.a.src.f, +t.card.dataset.p); return; }
     if (t && t.gate) return throwIn(t.a);
     if (t) return doHuman(t.a);
@@ -920,7 +889,7 @@
 
   /* ---------- Symbol rechts: Portal (Karte abwerfen) und Kundschafter (aussenden) ---------- */
   // Es steht über den Stapeln, die beim Ausspielen nicht gebraucht werden: antippen oder die Karte darauf ziehen.
-  const GATE = { x: 1780, y: 380, r: 96 };
+  const GATE = { x: 1773, y: 370, r: 96 };
   const onGate = p => Math.hypot(p.x - GATE.x, p.y - GATE.y) < GATE.r;
   const GATES = { redeploy: ['redeploy', 'Abwerfen'], scout: ['glas', 'Aussenden'] };
   // Beim Portal erst, wenn die Feldkarte gewählt ist
@@ -1023,8 +992,8 @@
         if (id) timer = setTimeout(() => { if ((ban || fan) === v && v.grab === g && !v.done) { v.grab = null; showZoom(boardEl(id)); } }, HOLD);
         return;
       }
-      const el = e.target.closest('.cw, .banner, .deck, .side, #tacCount');
-      const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked, .cw.fresh') ? el : e.target.closest('button, .banner, .deck, .side') ? null : handAbove(e);
+      const el = e.target.closest('.cw, .banner, .deck, #tacCount');
+      const g = el && el.matches('.cw.hand, .cw.board.target, .cw.board.picked') ? el : e.target.closest('button, .banner, .deck') ? null : handAbove(e);
       if (g) grab = { el: g, pid: e.pointerId, p: toStage(e) };
       if (!el) return;
       timer = setTimeout(() => {
@@ -1071,7 +1040,7 @@
     if (act === 'hand') {
       if (!myTurn) return;
       const id = t.dataset.id;
-      if (S.phase === 'scout-return') { NB.scoutReturn(S, ME, id); SND.play('draw'); render(); if (S.phase === 'draw') afterMyPlay(); return; }
+      if (S.phase === 'scout-return') { NB.scoutReturn(S, ME, id); U.ending = autoEnd(); SND.play('draw'); render(); if (S.phase === 'draw') afterMyPlay(); return; }
       if (S.phase !== 'play') return;
       if (U.sel && U.sel.id === id) { U.sel = null; render(); return; }
       const acts = NB.legal(S, ME).filter(a => a.id === id);
@@ -1081,8 +1050,6 @@
     if (act === 'deck') { if (myTurn && (S.phase === 'draw' || S.phase === 'scout-draw') && t.classList.contains('can')) myDraw(t.dataset.kind); return; }
     if (act === 'btn-pass') { if (myTurn) doHuman({ t: 'pass' }); return; }
     if (act === 'btn-end') { if (myTurn && S.phase === 'draw' && !NB.canDraw(S, ME)) endMyTurn(); return; }
-    if (act === 'btn-undo') return undoPlay();
-    if (act === 'btn-cancel') { U.sel = null; render(); return; }
     const acts = selActs();
     if (act === 'btn-gate') { const a = gateAct(acts); if (a) throwIn(a); return; }
     if (act === 'col') {
@@ -1178,7 +1145,7 @@
     if (d) {
       if (d.opts) Object.assign(U.opts, d.opts);
       if (d.match) Object.assign(U.match, d.match);
-      if (d.S && d.S.v === 1 && d.S.origin) { U.S = d.S; U.undo = d.undo || null; }
+      if (d.S && d.S.v === 1 && d.S.origin) U.S = d.S;
     }
     SND.on = U.opts.sound;
     applyTipSize();

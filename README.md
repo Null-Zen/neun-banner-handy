@@ -10,17 +10,17 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 
 ## Bedienung
 
-- Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte tippen bricht ab.
-- „Zurück“ hebt die Auswahl einer Karte auf und nimmt nach dem Ausspielen den eigenen Zug zurück, solange noch keine Karte gezogen wurde. Die golden umrandete Karte lässt sich auch wieder auf die Hand ziehen.
-- Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln, Punktestand und Taktikzählern einen Hinweis.
-- Neben dem Feld, durch Messingleisten abgetrennt: links die Ablagen (oben Pakt, unten Allianz) und der Truppenstapel, rechts die Hand des Pakts, der Taktikstapel mit den Zählern (oben Pakt, unten Allianz) und die Knöpfe. Ein Tipp auf eine Ablage zeigt alle abgelegten Karten größer.
+- Karte auf die Fahnenspalte ziehen, oder antippen und dann die Spalte antippen. Noch einmal auf die Karte oder daneben tippen hebt die Auswahl auf.
+- Eine gelegte Karte bleibt liegen. Sind beide Stapel leer, endet der Zug von selbst.
+- Lange drücken zeigt eine Karte groß, bei Fahnen, Stapeln und Taktikzählern einen Hinweis.
+- Linke Leiste: die Ablagen (oben Pakt, unten Allianz) und dazwischen der Taktikstapel mit den Zählern gespielter Taktikkarten (oben Pakt, unten Allianz). Ein Tipp auf eine Ablage zeigt alle abgelegten Karten größer.
+- Rechte Leiste: die Hand des Pakts (grün mit Schwertern Truppen, violett mit Auge Taktik), der Truppenstapel und die Knöpfe. „Passen“ erscheint nur, wenn es erlaubt ist.
 - Das bunte Sechseck öffnet die Formationen.
 - Listtaktik auf einen Stapel: Antippen zeigt alle Karten der Reihe groß, dann die gewünschte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.
 - Portal: eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen (oder antippen).
 - Kundschafter: auf das Fernrohr rechts oder irgendwo aufs Feld ziehen, oder das Fernrohr antippen.
 - Menütafeln schließen sich auch, wenn man neben die Tafel tippt.
-- Am linken Rand stehen die gewonnenen Fahnen (oben Pakt, unten Allianz), oben rechts die Handkarten des Pakts: grün mit Schwertern Truppen, violett mit Auge Taktik.
 - Verlauf, Ablage, Regeln und Optionen: Knopf **Menü**.
 
 ## Bauen

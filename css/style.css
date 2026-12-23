@@ -49,25 +49,10 @@ button.primary, button.on, #actions .b-pass, #actions .b-end, #actions .b-scout,
 #sndBtn { padding: 0 14px; } #sndBtn svg { width: 17px; height: 17px; vertical-align: -2.5px; fill: currentColor; stroke: currentColor; }
 #sndBtn .off-x { display: none; } #sndBtn.off { opacity: .6; } #sndBtn.off .off-x { display: inline; } #sndBtn.off .wv { display: none; }
 
-/* ---------- Linker Pfosten: Heeresbanner, Chronik, Bedienung ---------- */
-.side { position: absolute; left: 14px; width: 224px; height: 122px; z-index: 5; }
-#pOpp { top: 56px; } #pMe { top: 552px; }
-.side > svg.drape { position: absolute; left: -6px; top: -4px; width: 236px; height: 132px; overflow: visible; }
-.drape .rod { fill: url(#gRod); } .drape .shade { fill: rgba(0, 0, 0, .5); }
-.drape .fo { fill: rgba(0, 0, 0, .2); } .drape .fl { fill: rgba(255, 255, 255, .07); }
-.drape .trim { fill: none; stroke: #a8772c; stroke-width: 2.200; } .drape .glow { display: none; fill: none; stroke: #ffd97e; stroke-width: 1.400; }
-.horde .cl1 { fill: #7c2220; } .horde .cl2 { fill: #54161a; } .ally .cl1 { fill: #2a4f8b; } .ally .cl2 { fill: #1a3361; }
-/* Seite am Zug: der Goldsaum leuchtet ruhig auf */
-.side.turn .trim { stroke: #ffd670; } .side.turn .glow { display: block; } .side.turn > svg.drape { filter: drop-shadow(0 0 7px rgba(255, 205, 100, .55)); }
-.crest { position: absolute; left: 14px; top: 20px; width: 62px; height: 64px; }
+/* ---------- Wappen ---------- */
 .cr { width: 100%; height: 100%; overflow: visible; }
 .cr .c-r { fill: #c8953c; stroke: #2a1808; stroke-width: 2; } .cr .c-l { fill: #ffe9b0; } .cr .c-d { fill: #c79745; } .cr .c-k { fill: #1a0f08; }
 .ally .cr .c-a, .cr.ally .c-a { fill: #3e6fba; } .ally .cr .c-b, .cr.ally .c-b { fill: #274a86; } .horde .cr .c-a, .cr.horde .c-a { fill: #9c2c28; } .horde .cr .c-b, .cr.horde .c-b { fill: #66191b; }
-.side .who { position: absolute; left: 86px; right: 8px; top: 14px; }
-.side .who b { display: block; font: 900 var(--s4)/28px var(--display); color: #ffefc9; text-shadow: 0 1.5px 1px rgba(0, 0, 0, .6); }
-.side .who small { display: block; font: 500 var(--s1)/18px var(--text); color: #e9d4a8; white-space: nowrap; }
-.stats { position: absolute; left: 86px; top: 62px; display: flex; align-items: baseline; gap: 9px; font: 700 18px/28px var(--display); color: #f1dcae; }
-.stats b { font: 900 27px/28px var(--display); color: #ffdf8f; }
 
 /* In das Holz eingelassene Fächer: Chronik und Ablagen */
 .tray { position: absolute; border-radius: 5px; background: linear-gradient(rgba(12, 7, 4, .8), rgba(20, 12, 7, .66)); box-shadow: var(--tray); }

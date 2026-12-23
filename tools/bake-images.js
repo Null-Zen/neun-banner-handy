@@ -140,22 +140,61 @@ function wall(x0, x1, y0, y1, seed) {
   return s + '<path fill="#e08a5a" opacity=".42" d="M' + x0 + ' ' + y0 + 'H' + x1 + 'v2.500H' + x0 + 'z"/><path fill="#0a0a14" opacity=".6" d="M' + x0 + ' ' + (y1 - 4) + 'H' + x1 + 'v5H' + x0 + 'z"/>';
 }
 
+// Eichenbohlen einer Leiste, flächig gemalt: oben wärmer, unten kühler
+function bohlen(a, b, H, n, sd) {
+  srand(sd); const w = (b - a) / n; let s = '<rect x="' + a + '" y="0" width="' + (b - a) + '" height="' + H + '" fill="#120b08"/>';
+  for (let i = 0; i < n; i++) {
+    const l = a + i * w + 1.2, e = l + w - 2.4, k = R(-6, 7), c = d => 'rgb(' + [82 + k + d * 1.3, 54 + k * .8 + d, 37 + k * .6 + d * .75].map(v => Math.round(Math.max(0, v))).join(',') + ')';
+    s += '<path fill="' + c(0) + '" d="M' + f1(l) + ' 0H' + f1(e) + 'V' + H + 'H' + f1(l) + 'z"/>';
+    for (let y = -R(0, 120); y < H;) { const h = R(120, 300), m = l + w * R(.25, .7); s += poly(c(R(5, 11)), [[l, y], [m, y + R(10, 40)], [m - R(-6, 8), y + h * .8], [l, y + h]]) + poly(c(-R(6, 13)), [[e, y + h * .2], [m + R(2, 8), y + h * .45], [e - R(1, 5), y + h * 1.05], [e, y + h]]); y += h; }
+    for (let q = 0; q < 7; q++) { const x = R(l + 5, e - 5), y = R(0, H), h = R(50, 170); s += poly('#1d110b', [[x, y], [x + R(1.2, 2.4), y + h * .5], [x + R(-1, 1), y + h]], 'opacity="' + f1(R(.3, .7)) + '"'); }
+    s += '<path fill="#a87a52" opacity=".22" d="M' + f1(l) + ' 0h1.600V' + H + 'h-1.600z"/>';
+  }
+  return s;
+}
+// Kriegsbanner: schwerer Stoff in Falten, Goldsaum; oben hängt es mit Schwalbenschwanz, unten hängt es an einer Stange
+function banner(x0, x1, y0, y1, col, schwanz, sd) {
+  srand(sd); const m = (x0 + x1) / 2, z = schwanz ? 24 : 0, id = 'bn' + x0 + y0, form = d => 'M' + (x0 + d) + ' ' + y0 + 'H' + (x1 - d) + 'V' + (y1 - d * (z ? 1.7 : 0)) + (z ? 'L' + m + ' ' + (y1 - z - d) : '') + 'L' + (x0 + d) + ' ' + (y1 - d * (z ? 1.7 : 0)) + 'z';
+  let s = '<path fill="#000" opacity=".6" filter="url(#soft)" transform="translate(3 7)" d="' + form(0) + '"/><clipPath id="' + id + '"><path d="' + form(0) + '"/></clipPath><g clip-path="url(#' + id + ')"><rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" fill="' + col[1] + '"/>';
+  for (let x = x0 - R(0, 10), i = 0; x < x1; i++) { const w = R(15, 30), a = R(-5, 5), b = R(-6, 6); s += poly(col[i % 3 === 0 ? 0 : i % 3 === 1 ? 2 : 1], [[x, y0], [x + w, y0], [x + w * .8 + a, (y0 + y1) / 2], [x + w + b, y1], [x + b * .6, y1], [x + a, (y0 + y1) / 2]], 'opacity=".85"'); x += w; }
+  s += '<path fill="#000" opacity=".3" d="M' + x0 + ' ' + y0 + 'H' + x1 + 'v9H' + x0 + 'z"/></g>';
+  const saum = (d, w, c, o) => '<path fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity="' + o + '" stroke-linejoin="miter" d="' + form(d) + '"/>';
+  return s + saum(0, 2, '#170b08', .8) + saum(3.4, 4, '#8f6424', 1) + saum(3, 1.800, '#e6bb63', 1) + saum(8.500, 1, '#e6bb63', .5);
+}
+// Wappentier und Turm aus dem Spiel, als Goldstickerei ohne Schild
+const stickerei = wp => { require('../js/engine.js'); require('../js/art.js'); return [...globalThis.NB.crest[wp].matchAll(/<path class="c-([ldk])" d="([^"]+)"\/>/g)].map(m => '<path fill="' + { l: '#e6bb63', d: '#a87628', k: '#2a120c' }[m[1]] + '" d="' + m[2] + '"/>').join(''); };
+// Stange mit Knäufen
+const stange = (x0, x1, y) => '<path fill="#000" opacity=".5" d="M' + x0 + ' ' + (y + 3) + 'H' + x1 + 'v7H' + x0 + 'z"/><path fill="#7d5519" d="M' + x0 + ' ' + (y - 4) + 'H' + x1 + 'v8H' + x0 + 'z"/><path fill="#e6bb63" d="M' + x0 + ' ' + (y - 3) + 'H' + x1 + 'v2.500H' + x0 + 'z"/>' + [x0, x1].map(x => poly('#e6bb63', [[x, y - 8], [x - 6, y], [x, y + 8]]) + poly('#9a6c26', [[x, y - 8], [x + 6, y], [x, y + 8]])).join('');
+// Eingelassene Mulde mit Messingrand, Ecken gebrochen
+const mulde = (x, y, w, h, c, fill = '#0f0a0c') => { const p = d => 'M' + (x + c) + ' ' + (y + d) + 'H' + (x + w - c) + 'L' + (x + w - d) + ' ' + (y + c) + 'V' + (y + h - c) + 'L' + (x + w - c) + ' ' + (y + h - d) + 'H' + (x + c) + 'L' + (x + d) + ' ' + (y + h - c) + 'V' + (y + c) + 'z';
+  return '<path fill="' + fill + '" stroke="#120a07" stroke-width="8" d="' + p(0) + '"/><path fill="none" stroke="#7d5519" stroke-width="5" d="' + p(0) + '"/><path fill="none" stroke="#e6bb63" stroke-width="1.800" d="' + p(-1.2) + '"/><path fill="none" stroke="#000" stroke-width="6" opacity=".45" d="' + p(5) + '"/>'; };
+const ring = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="#0f0a0c" stroke="#120a07" stroke-width="8"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" stroke="#7d5519" stroke-width="5"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="none" stroke="#e6bb63" stroke-width="1.800"/>';
+
 // Handy quer (1852 × 856): Feld über die ganze Breite, an beiden Seiten je ein Streifen für Stapel, Ablagen und Knöpfe
 function stage() {
   const W = 1852, H = 856, XR = W, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
   const f = field(), top = w0 / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
   let s = defs + '<clipPath id="ct"><rect x="0" y="0" width="' + XR + '" height="' + (w0 + 6) + '"/></clipPath><clipPath id="cb"><rect x="0" y="' + (w1 - 6) + '" width="' + XR + '" height="' + (H - w1 + 6) + '"/></clipPath>';
-  const T0 = 219, T1 = 1715; // Trennlinien: nur dazwischen steht die Mauer
+  const T0 = 202, T1 = 1698; // Trennlinien: nur dazwischen steht die Mauer
   s += '<clipPath id="mitte"><rect x="' + T0 + '" y="0" width="' + (T1 - T0) + '" height="' + H + '"/></clipPath><clipPath id="cm"><rect x="0" y="' + (w0 - 1) + '" width="' + XR + '" height="' + (w1 - w0 + 2) + '"/></clipPath>';
   const kx = (XR / (X1 - X0)).toFixed(4);
   s += '<rect width="' + W + '" height="' + H + '" fill="#140f1c"/><g filter="url(#brush)" transform="translate(' + -14 + ' 0) scale(1.0174 1.02)"><g clip-path="url(#ct)"><g transform="scale(' + kx + ' ' + top.toFixed(4) + ') translate(' + -X0 + ' -46)">' + f + '</g></g>';
   // Übergang vom Abendrot zum Mondblau: in der Mitte steht davor die Mauer, an den Seiten bleibt er sichtbar
   s += '<g clip-path="url(#cm)"><g transform="translate(0 ' + w0 + ') scale(' + kx + ' ' + ((w1 - w0) / 86).toFixed(4) + ') translate(' + -X0 + ' -404)">' + f + '</g></g>';
   s += '<g clip-path="url(#cb)"><g transform="translate(0 ' + w1 + ') scale(' + kx + ' ' + bot.toFixed(4) + ') translate(' + -X0 + ' -490)">' + f + '</g></g></g>';
-  for (let c = 0; c < 9; c++) { const x = 221 + c * 166 + 3.8; for (const [y, col] of [[160, '255,196,150'], [443, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
+  for (let c = 0; c < 9; c++) { const x = 204 + c * 166 + 3.8; for (const [y, col] of [[160, '255,196,150'], [443, '170,200,255']]) s += '<rect x="' + x + '" y="' + y + '" width="158.400" height="221" rx="12" fill="#05060c" opacity=".2"/><rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="148.400" height="211" rx="9" fill="none" stroke="rgba(' + col + ',.15)" stroke-width="1.5"/>'; }
   s += '<g clip-path="url(#mitte)"><rect x="' + T0 + '" y="' + (w0 - 8) + '" width="' + (T1 - T0) + '" height="' + (w1 - w0 + 18) + '" fill="#000" opacity=".55" filter="url(#soft)"/>';
   s += '<g filter="url(#brush)">' + wall(T0, T1, w0, w1, 5) + '</g></g>';
-  // Seitenbereiche durch eine durchgehende Messingleiste abgetrennt
+  // Zwei Leisten: oben das rote Banner des Pakts, unten das blaue der Allianz, dazwischen in Mulden die gemeinsamen Stapel
+  const rot = ['#7a2721', '#631c1a', '#491316'], blau = ['#264674', '#1c3860', '#142a4b'];
+  s += '<g filter="url(#brush)">' + bohlen(-2, T0, H, 4, 11) + bohlen(T1, W + 2, H, 3, 17) + '</g>';
+  s += '<path fill="#8a2a1c" opacity=".12" d="M0 0H' + T0 + 'V' + w0 + 'H0zM' + T1 + ' 0H' + W + 'V' + w0 + 'H' + T1 + 'z"/><path fill="#1d4a86" opacity=".14" d="M0 ' + w1 + 'H' + T0 + 'V' + H + 'H0zM' + T1 + ' ' + w1 + 'H' + W + 'V' + H + 'H' + T1 + 'z"/>';
+  s += '<g filter="url(#brush)">' + banner(68, 194, -6, 252, rot, 1, 3) + banner(1708, 1840, -6, 292, rot, 1, 5) + banner(68, 194, 544, H + 10, blau, 0, 7) + banner(1708, 1840, 500, H + 10, blau, 0, 9) + '</g>' + stange(67, 195, 544) + stange(1706, 1842, 500);
+  // Mit Goldfaden gestickte Plätze für die Ablagen
+  for (const [y, wp] of [[14, 'horde'], [562, 'ally']])
+    s += '<rect x="81" y="' + (y + 2) + '" width="101.500" height="143.500" rx="8" fill="#000" fill-opacity=".18" stroke="#e6bb63" stroke-opacity=".55" stroke-width="1.600" stroke-dasharray="7 4"/><g transform="translate(' + (131.5 - 32 * 1.4) + ' ' + (y + 73.5 - 33 * 1.4) + ') scale(1.4)" opacity=".62">' + stickerei(wp) + '</g>';
+  s += mulde(68, 299, 127, 173, 12) + mulde(1710, 299, 127, 173, 12) + ring(131.5, 265, 26) + ring(131.5, 506, 26);
+  // Messingleisten zum Feld hin
   for (const x of [T0, T1]) {
     const l = (w, c, o, dx = 0) => '<path fill="none" stroke="' + c + '" stroke-width="' + w + '" opacity="' + o + '" d="M' + (x + dx) + ' -5V' + (H + 5) + '"/>';
     s += '<g filter="url(#soft)">' + l(26, '#000', .6) + '</g>' + l(12, '#0f0908', 1) + l(8, '#7d5519', 1) + l(5, '#c8953f', 1, -.8) + l(1.8, '#ffe2a0', 1, -1.8);
