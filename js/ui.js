@@ -259,7 +259,7 @@
       const el = $(id);
       const can = S.current === ME && !U.busy && (S.phase === 'scout-return' ? !!U.sel && NB.isTroop(U.sel.id) === (kind === 'troop')
         : (S.phase === 'draw' || S.phase === 'scout-draw') && pile.length > 0 && (S.phase === 'scout-draw' || NB.canDraw(S, ME)));
-      el.className = 'deck' + (can ? ' can' : '') + (pile.length ? '' : ' empty');
+      el.className = 'deck' + (can ? S.phase === 'scout-return' ? ' can nimmt' : ' can' : '') + (pile.length ? '' : ' empty');
       el.querySelector('.cnt').textContent = pile.length;
       el.dataset.kind = kind;
     }
@@ -447,10 +447,17 @@
     if (!wasScout && S.current === AI) { render(); aiTurn(); } else render();
   }
 
+  // Eine zurückgelegte Karte kommt am Stapel an: eine sanfte Welle und ein paar Funken
+  function landFx(id) {
+    if (FX.reduced) return;
+    const S = U.S, d = NB.isTroop(id) ? DECK_T : DECK_X, x = d.x + L.CW * L.DS / 2, y = d.y + L.CH * L.DS / 2;
+    setTimeout(() => { if (U.S !== S) return; FX.ring(x, y, '#ffe3a0', 104); FX.burst(x, y, { n: 14, speed: 2.4, life: 52, size: 2.6, grav: -0.01, spread: 38, colors: ['#ffe3a0', '#ffc95c'] }); }, DUR - 60);
+  }
+
   // Kundschafter: gewählte Handkarte zurück auf ihren Stapel
   function giveBack() {
     const S = U.S, id = U.sel.id; U.sel = null;
-    NB.scoutReturn(S, ME, id); U.ending = autoEnd(); SND.play('draw'); render();
+    NB.scoutReturn(S, ME, id); landFx(id); U.ending = autoEnd(); SND.play('draw'); render();
     if (S.phase === 'draw') afterMyPlay(); else save();
   }
 
@@ -495,7 +502,8 @@
         } else if (S.phase === 'scout-draw') {
           NB.draw(S, AI, NB.AI.chooseDraw(S, AI)); SND.play('draw'); render(); await rest(420);
         } else if (S.phase === 'scout-return') {
-          NB.scoutReturn(S, AI, NB.AI.chooseScoutReturn(S, AI, U.opts.level)); render(); await rest(420);
+          const id = NB.AI.chooseScoutReturn(S, AI, U.opts.level);
+          NB.scoutReturn(S, AI, id); landFx(id); render(); await rest(420);
         } else if (S.phase === 'draw') {
           if (!S.advanced) { await claimAll(AI); if (S.winner !== null) break; await rest(0); }
           if (NB.canDraw(S, AI)) { NB.draw(S, AI, NB.AI.chooseDraw(S, AI)); SND.play('draw'); } else NB.endTurn(S);
@@ -614,7 +622,7 @@
         '<p><b>Stapel an einer Fahne antippen</b> zeigt in deinem Zug alle seine Karten groß, ein Tipp daneben schließt sie wieder. Lässt sich eine gewählte Handkarte dort anlegen, wird sie stattdessen gelegt. Mit einer Listtaktik tippst du im Fächer die gewünschte Karte an oder ziehst sie. Gedrückt halten zeigt ihren Text.</p>' +
         '<p><b>Bannspruch:</b> Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.</p>' +
         '<p><b>Portal:</b> Eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen. Antippen geht auch.</p>' +
-        '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Antippen geht auch. Zum Zurücklegen eine Handkarte antippen, dann ihren leuchtenden Stapel, oder sie gleich dorthin ziehen.</p>' +
+        '<p><b>Kundschafter:</b> Auf das Fernrohr rechts oder irgendwo aufs Feld ziehen. Antippen geht auch. Zum Zurücklegen eine Handkarte ins Feld ziehen, sie fliegt von selbst auf ihren Stapel. Oder sie antippen, dann den leuchtenden Stapel.</p>' +
         '<p><b>Lange auf eine Karte drücken</b> zeigt sie groß mit ihrer Beschreibung. Langes Drücken auf eine Fahne, einen Stapel oder die Taktikzähler zeigt einen Hinweis. Eine fertige Formation steht mit ihrer Summe an der Fahne: oben der Pakt, unten die Allianz. Abgelegte Karten liegen links offen, oben die des Pakts, unten deine; antippen zeigt alle groß.</p>' +
         '<p>Den Verlauf findest du unter <b>Menü</b>. Solange eine Tafel oder ein Fenster offen ist, wartet der Pakt.</p>' + '</section>' +
       '<section><h3>Taktikkarten</h3><p>Du darfst nie mehr als eine Taktikkarte mehr gespielt haben als der Gegner. Wie viele jede Seite gespielt hat, zeigen die beiden Zähler am Taktikstapel (Pakt darüber, Allianz darunter). Ein goldener Rand um deinen Zähler heißt: Du musst warten, bis der Pakt nachzieht.</p>' +
@@ -809,11 +817,8 @@
   // Ziel unter dem Finger: eine Spalte, eine Karte oder (Kundschafter) das ganze Feld
   function dropTarget(e) {
     const p = toStage(e), acts = selActs(), f = Math.floor((p.x - L.COL0) / L.COLW);
-    if (drag.back) {
-      const t = NB.isTroop(drag.id), d = t ? DECK_T : DECK_X, w = L.CW * L.DS, h = L.CH * L.DS, m = 36;
-      const on = (x, y) => x > d.x - m && x < d.x + w + m && y > d.y - m && y < d.y + h + m;
-      return on(p.x, p.y) || on(drag.x + L.CW * drag.s / 2, drag.y + L.CH * drag.s / 2) ? { deck: $(t ? '#deckT' : '#deckX') } : null;
-    }
+    // Zurücklegen nach dem Kundschafter: überall über der Hand loslassen, die Karte fliegt auf ihren Stapel
+    if (drag.back) return p.y < drag.lim ? { deck: $(NB.isTroop(drag.id) ? '#deckT' : '#deckX') } : null;
     const out = gateAct(acts);
     if (out && (onGate(p) || onGate({ x: drag.x + L.CW * drag.s / 2, y: drag.y + L.BH / 2 }))) return { a: out, gate: true };
     if (p.y < 0 || p.y > drag.lim || p.x > L.COL0 + 9 * L.COLW) return null;
@@ -851,8 +856,8 @@
     if (t && t.deck) return giveBack();
     if (t) return doHuman(t.a);
     if (!D.hand) return unpick();
-    // Neben die Zielkarte oder den Stapel gelegt: bleibt gewählt, das Ziel lässt sich antippen
-    const aim = D.back || selActs().some(a => a.src);
+    // Neben die Zielkarte gelegt: bleibt gewählt, das Ziel lässt sich antippen
+    const aim = selActs().some(a => a.src);
     if (cancelled || !aim || p.y > D.lim) U.sel = null;
     render();
   }

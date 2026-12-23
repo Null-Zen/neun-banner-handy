@@ -20,7 +20,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 - Listtaktik auf einen Stapel: im selben Fächer die gewünschte Karte antippen oder ziehen.
 - Bannspruch: Karte des Pakts wählen, dann auf das Bannsiegel ziehen oder das Siegel antippen. Alles andere legt sie zurück.
 - Portal: eigene Karte wählen, dann auf eine andere Fahne oder zum Abwerfen ins magische Tor rechts ziehen (oder antippen).
-- Kundschafter: auf das Fernrohr rechts oder irgendwo aufs Feld ziehen, oder beides antippen. Zum Zurücklegen eine Handkarte antippen, dann ihren leuchtenden Stapel, oder sie dorthin ziehen.
+- Kundschafter: auf das Fernrohr rechts oder irgendwo aufs Feld ziehen, oder beides antippen. Zum Zurücklegen eine Handkarte ins Feld ziehen, sie fliegt von selbst auf ihren Stapel. Oder sie antippen, dann den leuchtenden Stapel.
 - Tafeln und Info-Fenster schließen sich auch, wenn man daneben tippt; auf dem Feld löst dieser Tipp sonst nichts aus. Solange etwas offen ist, wartet der Pakt.
 - Verlauf, Regeln und Optionen: Knopf **Menü**.
 - Nach der Schlacht zeigt „Feld ansehen“ das Schlussfeld, „Weiter“ führt zurück.
