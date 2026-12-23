@@ -44,7 +44,7 @@
 :root #tacCount .ai { top: 0; } :root #tacCount .me { bottom: 0; background: var(--ally); } :root #tacCount .wait { box-shadow: 0 0 0 4px #ffd976, 0 0 12px rgba(255, 205, 100, .6); }
 :root #tacCount b::after { content: ''; position: absolute; inset: -4px -30px; } /* größere Tippfläche */
 :root #refBtn { left: 1719px; top: 523px; width: 110px; height: 110px; padding: 0 !important; border-radius: 50%; }
-:root #refBtn .gem { display: block; width: 76px; height: 76px; margin: 0 auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+:root #refBtn .rang { display: block; width: 84px; height: 84px; margin: 0 auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 :root #actions { left: 1717px; top: 649px; width: 114px; } /* nur „Passen“ und „Beenden“, wenn es sie braucht */
 :root #actions button { flex: none !important; width: 114px; height: 70px; padding: 0 !important; font-size: 29px; letter-spacing: 0; background-image: var(--brass); }
 :root .tr { right: auto; left: 1717px; top: 735px; } :root .tr button { width: 114px; height: 68px; font-size: 33px; padding: 0; }

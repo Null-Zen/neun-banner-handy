@@ -648,7 +648,7 @@
       ['Plänklerlinie', 'Fortlaufende Werte, Farben gemischt', [[3, 4], [2, 5], [5, 6]]],
       ['Masse', 'Alles andere', [[4, 3], [0, 7], [2, 10]]]
     ];
-    $('#refBtn').innerHTML = NB.gem;
+    $('#refBtn').innerHTML = NB.rang;
     $('#ref').innerHTML = '<h3>Formationen nach Stärke <button data-act="ref" aria-label="Schließen">Schließen</button></h3><ol>' +
       rows.map((r, i) => '<li><i>' + (i + 1) + '</i><span><b>' + r[0] + '</b><small>' + r[1] + '</small></span>' + ex(r[2]) + '</li>').join('') + '</ol>' +
       '<p>Gleiche Formation: <b>höhere Summe</b> gewinnt. Völliger Gleichstand: wer <b>zuerst fertig</b> war.<br>' +

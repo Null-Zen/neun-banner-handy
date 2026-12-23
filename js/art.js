@@ -266,6 +266,15 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     return '<svg viewBox="0 0 20 20" class="gem" aria-label="jede Farbe">' + h + '</svg>';
   })();
   NB.gem = GEM;
+  // Knopf „Formationen“: Sechskantring aus Gold wie der Bannring der Taktikkarten, darin drei Winkel als Rangabzeichen
+  NB.rang = (() => {
+    const pt = (i, r) => { const a = (i * 60 - 90) * Math.PI / 180; return (32 + r * Math.cos(a)).toFixed(2) + ' ' + (32 + r * Math.sin(a)).toFixed(2); };
+    const f = (c, d) => '<path fill="' + c + '" d="M' + d.join('L') + 'z"/>', hex = r => [0, 1, 2, 3, 4, 5].map(i => pt(i, r));
+    // Das Licht kommt von links oben
+    let h = f('#1a0f08', hex(31.5)) + ['#e8bd5c', '#b8842f', '#8a5f1f', '#94681f', '#c79745', '#ffe9b0'].map((c, i) => f(c, [pt(i, 29), pt(i + 1, 29), pt(i + 1, 22), pt(i, 22)])).join('') + f('#1a0f08', hex(22)) + f('#3a2415', hex(20.5));
+    for (const y of [16.5, 25, 33.5]) h += f('#ffe9b0', ['32 ' + y, '32 ' + (y + 6), '20 ' + (y + 12.9), '20 ' + (y + 6.9)]) + f('#c79745', ['32 ' + y, '44 ' + (y + 6.9), '44 ' + (y + 12.9), '32 ' + (y + 6)]);
+    return '<svg viewBox="0 0 64 64" class="rang" aria-hidden="true">' + h + '</svg>';
+  })();
   const faceCache = new Map();
   NB.cardFace = function (id) {
     if (faceCache.has(id)) return faceCache.get(id);
