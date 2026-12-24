@@ -8,11 +8,11 @@
   // Abstand und Lage der Karten sind immer gleich, auch im Unterholz (vier Karten); dafür sitzt die Mauer etwas unter der Mitte.
   const BS = 1.65; // Kartengröße auf dem Spielbrett
   const L = NB.L = {
-    W: 1852, H: 856, COL0: 204, COLW: 166, BS, FLAGY: 386, MY0: 443, OPP0: 160, STEP: 52,
+    W: 1852, H: 856, DX: 0, KAM: 54, COL0: 204, COLW: 166, BS, FLAGY: 386, MY0: 443, OPP0: 160, STEP: 52,
     WALL: [330, 440], LAB: [331, 410], FLAG: [36, 361], HIT: [443, 317], ENV: [40, 358, 0.42, 14],
     HAND: { x: 951, y: 760, s: 2, sp: 206, w: 1290 }, OPPHAND: { x: 1729, y: 36, s: 0.92, step: 20.5, h: 246 },
     DECK_T: { x: 1716, y: 305 }, DECK_X: { x: 74, y: 305 }, DS: 1.2, // Stapel neben dem Feld auf Höhe der Mauer: Taktik links, Truppen rechts beim Daumen
-    DISC: { x: 79, me: 562, ai: 14, s: 1.1, step: 35, h: [274, 218] }, // offene Ablagen links auf den Bannern, über und unter dem Taktikstapel
+    DISC: { x: 79, me: 562, ai: 38, s: 1.1, step: 35, h: [256, 194] }, // offene Ablagen links auf den Bannern, über und unter dem Taktikstapel
     CW: 96, CH: 134, BW: 96 * BS, BH: 134 * BS,
     colX: f => L.COL0 + f * L.COLW + (L.COLW - L.CW * L.BS) / 2,
     colC: f => L.COL0 + f * L.COLW + L.COLW / 2,

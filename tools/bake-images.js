@@ -162,9 +162,10 @@ const mulde = (x, y, w, h, c, fill = '#0f0a0c') => { const p = d => 'M' + (x + c
   return '<path fill="' + fill + '" stroke="#120a07" stroke-width="8" d="' + p(0) + '"/><path fill="none" stroke="#7d5519" stroke-width="5" d="' + p(0) + '"/><path fill="none" stroke="#e6bb63" stroke-width="1.800" d="' + p(-1.2) + '"/><path fill="none" stroke="#000" stroke-width="6" opacity=".45" d="' + p(5) + '"/>'; };
 const ring = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="#0f0a0c" stroke="#120a07" stroke-width="8"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 4) + '" fill="none" stroke="#7d5519" stroke-width="5"/><circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="none" stroke="#e6bb63" stroke-width="1.800"/>';
 
-// Handy quer (1852 × 856): Feld über die ganze Breite, an beiden Seiten je ein Streifen für Stapel, Ablagen und Knöpfe
+// Handy quer (1852 × 856, rechts 54 mehr Holz): Feld über die ganze Breite, an beiden Seiten je ein Streifen für Stapel, Ablagen und Knöpfe.
+// Zu sehen sind immer 1852: Kamera links die linken, Kamera rechts die rechten
 function stage() {
-  const W = 1852, H = 856, XR = W, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
+  const W = 1906, H = 856, XR = 1852, w0 = 330, w1 = 440; KX = XR / (X1 - X0);
   const f = field(), top = w0 / (404 - 46), bot = (H - w1) / (900 - 490); KX = 1;
   let s = defs + '<clipPath id="ct"><rect x="0" y="0" width="' + XR + '" height="' + (w0 + 6) + '"/></clipPath><clipPath id="cb"><rect x="0" y="' + (w1 - 6) + '" width="' + XR + '" height="' + (H - w1 + 6) + '"/></clipPath>';
   const T0 = 202, T1 = 1698; // Trennlinien: nur dazwischen steht die Mauer
@@ -179,11 +180,11 @@ function stage() {
   s += '<g filter="url(#brush)">' + wall(T0, T1, w0, w1, 5) + '</g></g>';
   // Zwei Leisten: oben das rote Banner des Pakts, unten das blaue der Allianz, dazwischen in Mulden die gemeinsamen Stapel
   const rot = ['#7a2721', '#631c1a', '#491316'], blau = ['#264674', '#1c3860', '#142a4b'];
-  s += '<g filter="url(#brush)">' + bohlen(-2, T0, H, 4, 11) + bohlen(T1, W + 2, H, 3, 17) + '</g>';
+  s += '<g filter="url(#brush)">' + bohlen(-2, T0, H, 4, 11) + bohlen(T1, W + 2, H, 4, 17) + '</g>';
   s += '<path fill="#8a2a1c" opacity=".12" d="M0 0H' + T0 + 'V' + w0 + 'H0zM' + T1 + ' 0H' + W + 'V' + w0 + 'H' + T1 + 'z"/><path fill="#1d4a86" opacity=".14" d="M0 ' + w1 + 'H' + T0 + 'V' + H + 'H0zM' + T1 + ' ' + w1 + 'H' + W + 'V' + H + 'H' + T1 + 'z"/>';
   s += '<g filter="url(#brush)">' + banner(68, 194, -6, 252, rot, 1, 3) + banner(1708, 1840, -6, 292, rot, 1, 5) + banner(68, 194, 544, H + 10, blau, 0, 7) + banner(1708, 1840, 500, H + 10, blau, 0, 9) + '</g>' + stange(67, 195, 544) + stange(1706, 1842, 500);
   // Mit Goldfaden gestickte Plätze für die Ablagen
-  for (const [y, wp] of [[14, 'horde'], [562, 'ally']])
+  for (const [y, wp] of [[38, 'horde'], [562, 'ally']])
     s += '<rect x="81" y="' + (y + 2) + '" width="101.500" height="143.500" rx="8" fill="#000" fill-opacity=".18" stroke="#e6bb63" stroke-opacity=".55" stroke-width="1.600" stroke-dasharray="7 4"/><g transform="translate(' + (131.5 - 32 * 1.4) + ' ' + (y + 73.5 - 33 * 1.4) + ') scale(1.4)" opacity=".62">' + stickerei(wp) + '</g>';
   s += mulde(68, 299, 127, 173, 12) + mulde(1710, 299, 127, 173, 12) + ring(131.5, 265, 26) + ring(131.5, 506, 26);
   // Messingleisten zum Feld hin
@@ -197,7 +198,7 @@ const svg = (w, h, inner) => '<svg xmlns="http://www.w3.org/2000/svg" width="' +
 const tex = (w, h, base, freq, scale, seedN, az, light, extra) => svg(w, h, '<defs><filter color-interpolation-filters="sRGB" id="t" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="' + freq + '" numOctaves="4" seed="' + seedN + '" stitchTiles="stitch" result="n"/><feDiffuseLighting in="n" surfaceScale="' + scale + '" diffuseConstant="1.150" lighting-color="' + light + '"><feDistantLight azimuth="' + az + '" elevation="55"/></feDiffuseLighting><feBlend in2="SourceGraphic" mode="multiply"/></filter></defs><rect width="' + w + '" height="' + h + '" fill="' + base + '" filter="url(#t)"/>' + (extra || ''));
 
 const jobs = {
-  feld: [1852, 856, 1.5, .8, stage],
+  feld: [1906, 856, 1.5, .8, stage],
   leder: [256, 128, 1.5, .8, () => tex(256, 128, '#6b432a', '.14', 2.2, 4, 235, '#fff0dc')],
   pergament: [256, 256, 1.5, .8, () => tex(256, 256, '#e8d5a8', '.05', .7, 9, 225, '#fffaf0')],
   stoff: [128, 128, 2, .8, () => { let g = ''; for (let i = 0; i < 128; i += 2) g += '<path stroke="#fff" stroke-opacity=".08" stroke-width="1" d="M' + (i + .5) + ' 0v128"/><path stroke="#000" stroke-opacity=".16" stroke-width="1" d="M0 ' + (i + .5) + 'h128"/>'; return tex(128, 128, '#8a8a8a', '.05', 1.6, 6, 225, '#ffffff', g); }]

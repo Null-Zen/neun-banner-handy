@@ -1,17 +1,17 @@
 /* ======================================================================
    Neun Banner auf dem Handy, nur Querformat. Bühne 1852 × 856, zwei Einheiten je Bildpunkt eines iPhone 13 Pro Max.
    style.css liefert Werkstoffe und Grundformen, diese Datei die Maße und Anordnung.
-   Das Handy wird mit der Kamera nach links gehalten: links 94 Einheiten für die Aussparung, rechts nur die runden Ecken, unten 42 für den Home-Balken: dort liegt nichts zum Antippen.
+   Kamera links: dort 94 Einheiten für die Aussparung, rechts nur die runden Ecken. Kamera rechts (.kr): alles 54 weiter links, der breite Rand liegt rechts; unten 42 für den Home-Balken: dort liegt nichts zum Antippen.
    Tippflächen mindestens 60 Einheiten hoch.
    ====================================================================== */
 :root { --s1: 23px; --s2: 26px; --s3: 28px; --s4: 34px; --s5: 44px; --s6: 58px; --s7: 118px; }
 :root, :root body { position: fixed; inset: 0; width: 100%; height: 100%; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-:root #stage, :root canvas#back, :root canvas#front { width: 1852px; height: 856px; }
+:root #stage, :root canvas#back, :root canvas#front { width: 1852px; height: 856px; } :root.kr #stage { width: 1906px; } :root.kr :is(#ov, #zoom) { left: 54px; }
 :root #stage, :root #view { overflow: clip; }
 :root { --feld: url(../img/feld.webp); }
-:root #field { background: #1c1310 var(--feld) 0 0 / 100% 100%; }
+:root #field { background: #1c1310 var(--feld) 0 0 / 1906px 856px; }
 /* Mauer aus demselben Bild, noch einmal vor den Karten des Pakts */
-:root #cards > .wall { position: absolute; left: 0; z-index: 30; pointer-events: none; background: var(--feld) 0 -330px / 1852px 856px; box-shadow: 0 -5px 10px rgba(0, 0, 0, .6); }
+:root #cards > .wall { position: absolute; left: 0; z-index: 30; pointer-events: none; background: var(--feld) 0 -330px / 1906px 856px; box-shadow: 0 -5px 10px rgba(0, 0, 0, .6); }
 :root #cards > .lab { z-index: 31; pointer-events: none; } :root #cards > .banner { z-index: 32; } :root #cards > .vacant { z-index: 25; }
 :root button { height: 76px; line-height: 74px; padding: 0 26px; border-radius: 8px; font-size: var(--s3); }
 :root button:hover { color: #f7e3b6; } :root button.primary, :root button.primary:hover, :root button.on, :root button.on:hover { color: #311d06; }
@@ -150,6 +150,7 @@
 :root .dlg.rules { width: 1560px; padding: 34px 64px; font-size: 29px; } :root .rules .cols { columns: 1; } :root .rules p, :root .rules ul, :root .rules ol { margin-bottom: 14px; } :root .rules ul, :root .rules ol { padding-left: 38px; } :root .rules li { margin-bottom: 8px; } :root .rules h3 { margin-top: 26px; }
 :root #ov .ovback { position: absolute; left: 1598px; top: 684px; width: 246px; height: 62px; padding: 0; font-size: 31px; letter-spacing: 0; }
 :root #ov:has(.ovback) { place-items: center start; } :root #ov:has(.ovback) .dlg { margin-left: 96px; width: 1470px; }
+:root.kr #ov:has(.ovback) .dlg { margin-left: 26px; } :root.kr #ov .ovback { left: 1510px; }
 :root .chip { height: 46px; padding: 0 18px; gap: 10px; font-size: 29px; line-height: 45px; margin: 0 8px 10px 0; } :root .chip .sym { width: 23px; height: 23px; }
 :root .dlg.opts { width: 1300px; } :root .opt { gap: 26px; padding: 14px 0; } :root .opt b { font-size: 32px; } :root .opt small { font-size: 26px; }
 :root .opt input { width: 48px; height: 48px; margin-top: 6px; border-radius: 6px; } :root .opt input:checked::after { width: 14px; height: 25px; margin: 6px auto; border-width: 0 6px 6px 0; }
