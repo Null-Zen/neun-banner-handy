@@ -14,8 +14,19 @@ test('Ganze Schlacht: ziehen, antippen, nachziehen, neu laden, Ergebnis', { time
     const l = NB.legal(S, 0).filter(a => ['troop', 'morale', 'env'].includes(a.t)), taktik = l.filter(a => a.t !== 'troop'), a = (taktik.length ? taktik : l)[Math.floor(Math.random() * (taktik.length || l.length))];
     return a ? { art: 'legen', a, zug: S.turn } : { art: 'passen' };
   });
-  // Wartet, bis die Karte liegen bleibt
-  const mitte = async id => { let alt = ''; for (let i = 0; i < 60; i++) { const r = await lesen(id => { const e = document.querySelector('.cw.hand[data-id="' + id + '"] .face'); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + 12), Math.round(Math.min(r.top + 25, innerHeight - 8))]; }, id); if (r && String(r) === alt) return r; alt = String(r); await p.waitForTimeout(40); } throw new Error('Karte ' + id + ' kommt nicht zur Ruhe'); };
+  // Wartet, bis die Karte liegt: keine Bewegung läuft mehr und sechs gezeichnete Bilder lang bleibt sie am Platz.
+  // Nach Uhrzeit zu messen reicht nicht, ein langsamer Rechner zeichnet dazwischen womöglich gar kein Bild
+  const mitte = id => lesen(id => new Promise((fertig, fehler) => {
+    let alt = '', ruhig = 0; const start = performance.now();
+    requestAnimationFrame(function schau() {
+      const e = document.querySelector('.cw.hand[data-id="' + id + '"]'); if (performance.now() - start > 15000) return fehler(new Error('Karte ' + id + ' kommt nicht zur Ruhe'));
+      if (e) {
+        const r = e.querySelector('.face').getBoundingClientRect(), neu = [Math.round(r.left), Math.round(r.top)].join(), laeuft = e.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition && a.playState !== 'finished');
+        ruhig = neu === alt && !laeuft ? ruhig + 1 : 0; alt = neu; if (ruhig >= 6) return fertig([Math.round(r.left + 12), Math.round(Math.min(r.top + 25, innerHeight - 8))]);
+      }
+      requestAnimationFrame(schau);
+    });
+  }), id);
   try {
     await tippen('[data-act="ov-level"][data-l="easy"]'); await tippen('[data-act="ov-new"]'); await tippen('[data-act="ov-go"]');
     let gelegt = 0, getippt = 0, gezogen = 0, geladen = false; const start = Date.now();
