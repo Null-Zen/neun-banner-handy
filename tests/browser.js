@@ -19,6 +19,7 @@ async function starten({ groesse = IPHONE, url, schnell = 1 } = {}) {
   // Pausen im Ablauf verkürzen. 420 ms ist das lange Drücken: Auf langsamen Rechnern vergeht zwischen zwei
   // Fingerbewegungen mehr Zeit, darum gilt es dort erst nach 6 s. Wie es wirkt, prüft tafeln.test.js in echter Zeit.
   if (schnell > 1) await p.addInitScript(n => { const alt = window.setTimeout; window.setTimeout = (f, ms, ...r) => alt(f, ms === 420 ? 6000 : (ms || 0) / n, ...r); }, schnell);
+  await p.addInitScript(() => { window.EV = []; for (const n of ['pointerdown','pointermove','pointerup','pointercancel','dragstart','click','selectstart']) document.addEventListener(n, e => { const c = e.target.closest && e.target.closest('.cw'); EV.push([Math.round(performance.now()), n, e.pointerType||'', e.clientX|0, e.clientY|0, c ? c.dataset.id + '/' + c.className : (e.target.id || e.target.className), window.NB_UI && NB_UI.sel && NB_UI.sel.id, window.NB_UI && NB_UI.busy].join(' ')); if (EV.length > 60) EV.shift(); }, true); });
   await p.goto(url); await p.waitForSelector('#ov.show .title');
   const cdp = ART === 'chromium' ? await c.newCDPSession(p) : null;
   // In Chromium echte Berührung, sonst Zeigerereignisse über die Maus

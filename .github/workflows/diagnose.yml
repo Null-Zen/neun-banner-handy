@@ -1,0 +1,16 @@
+name: Diagnose
+on: { push: { branches: [diagnose-webkit] } }
+permissions: { contents: read }
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node --test tests/schlacht.test.js; node --test tests/schlacht.test.js
+        env: { BROWSER: webkit }
