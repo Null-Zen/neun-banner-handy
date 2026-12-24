@@ -33,7 +33,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 
 ## Prüfen und veröffentlichen
 
-- `npm ci` und `npx playwright install chromium` richten die Tests einmalig ein, `npm test` startet sie: Regeln mit Hunderten simulierten Schlachten, dazu eine ganze Schlacht mit dem Finger, alle Tafeln und der Start ohne Internet.
+- `npm ci` und `npx playwright install chromium` richten die Tests einmalig ein, `npm test` startet sie: Regeln mit Hunderten simulierten Schlachten, dazu eine ganze Schlacht mit dem Finger, alle Tafeln, jeder Ton und der Start ohne Internet.
 - Nach jeder Änderung auf `main` prüft GitHub Actions das Spiel in Chromium und in WebKit, der Technik von Safari. Nur wenn alles besteht, kommt die neue Fassung auf die Seite und als Release dazu.
 
 Schriften: Grenze und Alegreya Sans, SIL Open Font License (Texte in `fonts/`).

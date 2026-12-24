@@ -7,7 +7,7 @@
     "bauen": "node tools/build-app.js",
     "test": "npm run test:regeln && npm run test:oberflaeche",
     "test:regeln": "node --test tests/regeln.test.js tests/bau.test.js",
-    "test:oberflaeche": "node --test tests/schlacht.test.js tests/tafeln.test.js tests/offline.test.js"
+    "test:oberflaeche": "node --test tests/klang.test.js tests/schlacht.test.js tests/tafeln.test.js tests/offline.test.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"
