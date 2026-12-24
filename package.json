@@ -1,0 +1,15 @@
+{
+  "name": "neun-banner-handy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neun Banner fürs Handy",
+  "scripts": {
+    "bauen": "node tools/build-app.js",
+    "test": "npm run test:regeln && npm run test:oberflaeche",
+    "test:regeln": "node --test tests/regeln.test.js tests/bau.test.js",
+    "test:oberflaeche": "node --test tests/schlacht.test.js tests/tafeln.test.js tests/offline.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

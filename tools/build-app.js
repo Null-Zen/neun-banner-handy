@@ -1,8 +1,8 @@
-// Baut die Web-App für den Home-Bildschirm nach docs/: Spiel als eine Datei, Symbole, Manifest und Offline-Speicher.
-// Aufruf: node tools/build-app.js
+// Baut die Web-App für den Home-Bildschirm: Spiel als eine Datei, Symbole, Manifest und Offline-Speicher.
+// Aufruf: node tools/build-app.js [Zielordner]   (Standard: dist/seite)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const root = path.join(__dirname, '..'), out = path.join(root, 'docs');
+const root = path.join(__dirname, '..'), out = path.resolve(process.argv[2] || path.join(root, 'dist', 'seite'));
 fs.mkdirSync(out, { recursive: true });
 execFileSync('node', [path.join(__dirname, 'build-single.js'), path.join(out, 'index.html')], { stdio: 'inherit' });
 const icons = ['app-180.png', 'app-192.png', 'app-512.png'];
@@ -43,4 +43,4 @@ self.addEventListener('fetch', e => {
 });
 `);
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-console.log('docs/ fertig, Fassung ' + ver);
+console.log(out + ' fertig, Fassung ' + ver);

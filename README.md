@@ -27,8 +27,13 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 
 ## Bauen
 
-- `node tools/build-app.js` baut die Web-App nach `docs/`.
+- `npm run bauen` baut die Web-App nach `dist/seite/`.
 - `node tools/build-single.js dist/NeunBanner-Handy.html` baut nur die einzelne HTML-Datei.
 - `node tools/bake-images.js` und `node tools/bake-icons.js` malen Hintergrund und Symbol neu (brauchen Playwright).
+
+## Prüfen und veröffentlichen
+
+- `npm ci` und `npx playwright install chromium` richten die Tests einmalig ein, `npm test` startet sie: Regeln mit Hunderten simulierten Schlachten, dazu eine ganze Schlacht mit dem Finger, alle Tafeln und der Start ohne Internet.
+- Nach jeder Änderung auf `main` prüft GitHub Actions das Spiel in Chromium und in WebKit, der Technik von Safari. Nur wenn alles besteht, kommt die neue Fassung auf die Seite und als Release dazu.
 
 Schriften: Grenze und Alegreya Sans, SIL Open Font License (Texte in `fonts/`).
