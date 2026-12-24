@@ -1794,6 +1794,30 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     s.connect(fl).connect(g).connect(c.destination); s.start(start); s.stop(start + dur + 0.05);
   }
+  // Horn oder Trompete: zwei leicht verstimmte Stimmen, deren Klang sich beim Anblasen öffnet. hell: höchste Klangfarbe in Hz
+  function horn(freq, start, dur, vol, hell, soft) {
+    const c = SND.ctx, a = c.createOscillator(), b = c.createOscillator(), l = c.createBiquadFilter(), g = c.createGain(), end = start + dur;
+    a.type = b.type = 'sawtooth'; b.frequency.value = freq * 1.006;
+    a.frequency.setValueAtTime(freq * (soft ? 0.94 : 0.985), start); a.frequency.linearRampToValueAtTime(freq, start + (soft ? 0.07 : 0.03));
+    l.type = 'lowpass'; l.Q.value = 1.2; l.frequency.setValueAtTime(hell / 3.8, start);
+    l.frequency.linearRampToValueAtTime(hell, start + (soft ? 0.12 : 0.05)); l.frequency.linearRampToValueAtTime(hell / 2.7, end);
+    g.gain.setValueAtTime(0.0001, start); g.gain.linearRampToValueAtTime(vol, start + (soft ? 0.05 : 0.02));
+    g.gain.setValueAtTime(vol, start + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    a.connect(l); b.connect(l); l.connect(g).connect(c.destination);
+    for (const o of [a, b]) { o.start(start); o.stop(end + 0.05); }
+  }
+  // Trommelschlag: fallender Grundton mit kurzem Fellgeräusch
+  function drum(start, vol) {
+    const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(170, start); o.frequency.exponentialRampToValueAtTime(55, start + 0.16);
+    g.gain.setValueAtTime(vol, start); g.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+    o.connect(g).connect(c.destination); o.start(start); o.stop(start + 0.35);
+    const n = Math.ceil(c.sampleRate * 0.12), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const s = c.createBufferSource(), l = c.createBiquadFilter(), h = c.createGain();
+    s.buffer = buf; l.type = 'lowpass'; l.frequency.value = 1400; h.gain.value = vol * 0.9;
+    s.connect(l).connect(h).connect(c.destination); s.start(start);
+  }
   SND.play = function (name) {
     if (!SND.on || !SND.ctx) return;
     if (SND.ctx.state !== 'running' && performance.now() - woke > 500) return; // sonst käme alles auf einmal, wenn der Ton zurück ist
@@ -1803,8 +1827,13 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
         case 'card': noise(t, 0.09, 'bandpass', 2400, 900, 0.35); break;
         case 'draw': noise(t, 0.07, 'highpass', 3000, 0, 0.2); break;
         case 'click': tone(1200, t, 0.05, 'square', 0.04); break;
-        case 'claim': [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'triangle', 0.14)); break;
-        case 'lostflag': [392, 330, 262].forEach((f, i) => tone(f, t + i * 0.12, 0.4, 'triangle', 0.12)); break;
+        // Fahne erobert. Allianz: Trompetenfanfare mit Pauke, darüber ein Glockenspiel. Pakt: dumpfe Trommeln und ein fallendes
+        // Kriegshorn. Beide sind so laut wie die Siegesfanfare eingemessen, also nicht lauter als der lauteste übrige Klang
+        case 'claim':
+          drum(t, 0.08); horn(392, t, 0.15, 0.04, 3000); horn(523, t + 0.16, 0.15, 0.04, 3000); drum(t + 0.32, 0.13);
+          [[784, 0.029], [659, 0.022], [523, 0.022], [262, 0.024]].forEach(([f, v]) => horn(f, t + 0.32, 1.15, v, 3200));
+          [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + 0.42 + i * 0.08, 0.8, 'sine', 0.02)); break;
+        case 'lostflag': drum(t, 0.16); horn(233, t + 0.05, 0.42, 0.056, 1900, true); drum(t + 0.42, 0.13); horn(175, t + 0.46, 0.95, 0.061, 1900, true); break;
         case 'tactic': tone(880, t, 0.4, 'sine', 0.08); tone(1320, t + 0.06, 0.4, 'sine', 0.06); break;
         case 'fog': noise(t, 1.6, 'lowpass', 300, 1400, 0.25); break;
         case 'mud': tone(110, t, 0.18, 'sine', 0.3, 55); tone(90, t + 0.16, 0.2, 'sine', 0.25, 45); noise(t, 0.25, 'lowpass', 500, 200, 0.2); break;
