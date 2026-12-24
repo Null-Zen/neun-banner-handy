@@ -6,7 +6,7 @@ Eigenständige Fassung nur fürs Handy (Querformat, ausgelegt auf das iPhone 13 
 
 1. <https://null-zen.github.io/neun-banner-handy/> in **Safari** öffnen.
 2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
-3. Das Spiel über das neue Symbol starten und das Handy quer halten. Ob die Kamera links oder rechts liegt, ist egal: Der breitere Rand wechselt beim Umdrehen auf ihre Seite. Nach dem ersten Start läuft es auch ohne Internet.
+3. Das Spiel über das neue Symbol starten und das Handy quer halten, die Kamera nach links. Nach dem ersten Start läuft es auch ohne Internet.
 
 ## Bedienung
 

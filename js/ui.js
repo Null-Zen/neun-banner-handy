@@ -26,16 +26,12 @@
   function loadSaved() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 
   /* ---------- Skalierung ---------- */
-  // Kamera links oder rechts, je nachdem wie das Handy gehalten wird. Die Anordnung bleibt gleich; sie rückt nur so weit
-  // nach links, dass der breitere Rand (L.KAM Einheiten mehr) auf der Seite der Kamera liegt
-  const kameraRechts = () => { const w = window.orientation !== undefined ? window.orientation : screen.orientation ? screen.orientation.angle : 0; return w === -90 || w === 270; };
   function fit() {
     const st = $('#stage');
-    L.DX = kameraRechts() ? L.KAM : 0; document.documentElement.classList.toggle('kr', L.DX > 0);
     const v = $('#view'), vw = v.clientWidth, vh = v.clientHeight, s = Math.min(vw / L.W, vh / L.H);
     U.scale = s;
     document.documentElement.style.setProperty('--fit', s);
-    st.style.transform = 'translate(' + ((vw - L.W * s) / 2 - L.DX * s) + 'px,' + (vh - L.H * s) / 2 + 'px) scale(' + s + ')';
+    st.style.transform = 'translate(' + (vw - L.W * s) / 2 + 'px,' + (vh - L.H * s) / 2 + 'px) scale(' + s + ')';
     FX.resize(s);
   }
 
@@ -751,9 +747,9 @@
     const r = $('#stage').getBoundingClientRect();
     let x = (tipXY.x - r.left) / U.scale + 18, y = (tipXY.y - r.top) / U.scale + 18;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
-    if (x + tw > L.W + L.DX - 8) x -= tw + 36;
+    if (x + tw > L.W - 8) x -= tw + 36;
     if (y + th > L.H - 8) y -= th + 36;
-    x = Math.max(8 + L.DX, x); y = Math.max(8, y);
+    x = Math.max(8, x); y = Math.max(8, y);
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
   /* ---------- Großansicht (langes Drücken auf eine Karte) ---------- */
@@ -1050,8 +1046,7 @@
   function initTouch(st) {
     // Nichts darf die Bühne verschieben, auch nicht das Antippen halb verdeckter Karten
     for (const el of [st, $('#view'), document.scrollingElement]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });
-    addEventListener('orientationchange', () => { fit(); setTimeout(fit, 250); });
-    if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit);
+    addEventListener('orientationchange', () => setTimeout(fit, 250));
     const HOLD = 420; let timer = 0, x0 = 0, y0 = 0, held = false;
     const stop = () => clearTimeout(timer);
     let grab = null;
