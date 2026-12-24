@@ -639,7 +639,7 @@
     overlay('<div class="dlg pmenu"><h2>Menü</h2><div class="grid">' +
       '<button data-act="ov-log">Verlauf</button>' +
       '<button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' +
-      '<button data-act="sound">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
+      '<button data-act="ov-title">Hauptmenü</button></div>' +
       '<p class="small">Gesamtstand: Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' +
       '<div class="row"><button class="primary" data-act="ov-close">Weiterspielen</button></div></div>');
   }
@@ -1094,7 +1094,6 @@
 
   /* ---------- Eingaben ---------- */
   function onClick(e) {
-    SND.init();
     const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount, .cw.disc');
     if (tk) { if (tk.id) showTip(tk, e.clientX, e.clientY); else lookDiscards(); return; }
     if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Rückfrage
@@ -1107,7 +1106,7 @@
     }
     if (!t) { if (U.sel && !e.target.closest('#ov, #ref')) { U.sel = null; render(); } return; }
     const act = t.dataset.act, S = U.S;
-    if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'sound' || act === 'ref') return menuAct(act, t);
+    if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'ref') return menuAct(act, t);
     if (!S) return;
     if (S.winner !== null) { // nach der Schlacht bleibt nur das Ansehen
       if (act === 'btn-over') showEnd(); else if (act === 'bcard') lookStack(+t.dataset.f, +t.dataset.p);
@@ -1189,7 +1188,6 @@
       case 'rules': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; rulesScreen(); break;
       case 'options': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; optionsScreen(); break;
       case 'ref': toggleRef(); break;
-      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
       case 'ov-back': if (U.back === 'title' || !U.S) titleScreen(); else closeOverlay(); U.back = null; break;
       case 'ov-resume': closeOverlay(); render(); if (U.S.current === AI) aiTurn(); else startMyTurn(); break;
       case 'ov-new': case 'ov-next': newGame(); break;
@@ -1211,7 +1209,7 @@
   function onChange(e) {
     const k = e.target.dataset.opt; if (!k) return;
     U.opts[k] = e.target.checked;
-    if (k === 'sound') SND.on = U.opts.sound;
+    if (k === 'sound') { SND.on = U.opts.sound; SND.wake(); SND.play('claim'); }
     save(); if (U.S) render();
   }
 
@@ -1223,7 +1221,7 @@
       if (d.match) Object.assign(U.match, d.match);
       if (d.S && d.S.v === 1 && d.S.origin) U.S = d.S;
     }
-    SND.on = U.opts.sound;
+    SND.on = U.opts.sound; SND.listen();
     applyTipSize();
     buildRef();
     FX.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

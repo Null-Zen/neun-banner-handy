@@ -267,9 +267,27 @@
 
   /* ---------- Klang (WebAudio-Synthese) ---------- */
   const SND = NB.SND = { on: true, ctx: null };
-  SND.init = function () {
-    if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {}); return; }
-    try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { SND.ctx = null; }
+  // iOS hält den Ton an, sobald das Spiel in den Hintergrund geht, das Handy gesperrt wird oder ein Anruf kommt, und gibt ihn
+  // nur bei einer Berührung wieder frei. Deshalb wird bei jeder nachgesehen. Läuft er danach nicht, wird er neu angelegt.
+  let fresh = false, woke = 0;
+  SND.wake = function () {
+    if (!SND.on || (fresh && SND.ctx && SND.ctx.state === 'running')) return;
+    try {
+      const c = SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
+      if (c.state !== 'running') c.resume().catch(() => {});
+      fresh = true; woke = performance.now();
+      setTimeout(() => {
+        if (SND.ctx !== c || document.hidden || (c.state === 'running' && c.currentTime > t)) return;
+        SND.ctx = null; c.close().catch(() => {});
+      }, 700);
+    } catch (e) { SND.ctx = null; }
+  };
+  SND.listen = function () {
+    for (const n of ['pointerup', 'touchend', 'click']) document.addEventListener(n, SND.wake, true);
+    document.addEventListener('visibilitychange', () => {
+      fresh = false; if (!SND.ctx) return;
+      if (document.hidden) SND.ctx.suspend().catch(() => {}); else if (SND.on) SND.ctx.resume().catch(() => {});
+    });
   };
   function tone(freq, start, dur, type, vol, slideTo) {
     const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
@@ -292,6 +310,7 @@
   }
   SND.play = function (name) {
     if (!SND.on || !SND.ctx) return;
+    if (SND.ctx.state !== 'running' && performance.now() - woke > 500) return; // sonst käme alles auf einmal, wenn der Ton zurück ist
     const t = SND.ctx.currentTime;
     try {
       switch (name) {

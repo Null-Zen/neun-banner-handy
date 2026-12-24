@@ -495,7 +495,7 @@ button.primary, button.on, #actions button { color: #311d06; text-shadow: 0 1px 
 :root .chip { height: 46px; padding: 0 18px; gap: 10px; font-size: 29px; line-height: 45px; margin: 0 8px 10px 0; } :root .chip .sym { width: 23px; height: 23px; }
 :root .dlg.opts { width: 1300px; } :root .opt { gap: 26px; padding: 14px 0; } :root .opt b { font-size: 32px; } :root .opt small { font-size: 26px; }
 :root .opt input { width: 48px; height: 48px; margin-top: 6px; border-radius: 6px; } :root .opt input:checked::after { width: 14px; height: 25px; margin: 6px auto; border-width: 0 6px 6px 0; }
-:root .pmenu { width: 900px; } :root .pmenu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0 22px; } :root .pmenu .grid button:last-child { grid-column: 1 / -1; } :root .pmenu .grid button { height: 92px; line-height: 90px; font-size: 34px; }
+:root .pmenu { width: 900px; } :root .pmenu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0 22px; } :root .pmenu .grid button { height: 92px; line-height: 90px; font-size: 34px; }
 :root .plog { width: 1200px; } :root .plog .list { max-height: 500px; overflow: auto; touch-action: pan-y; text-align: left; } :root .plog .list p { padding: 9px 4px; margin: 0; border-bottom: 1.5px solid rgba(107, 74, 36, .3); } :root .plog b { font: 700 31px/1.2 var(--display); } :root .plog .me b { color: #24508f; } :root .plog .ai b { color: #97291f; }
 
 /* ---------- Formationen ---------- */
@@ -1753,9 +1753,27 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
 
   /* ---------- Klang (WebAudio-Synthese) ---------- */
   const SND = NB.SND = { on: true, ctx: null };
-  SND.init = function () {
-    if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume().catch(() => {}); return; }
-    try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { SND.ctx = null; }
+  // iOS hält den Ton an, sobald das Spiel in den Hintergrund geht, das Handy gesperrt wird oder ein Anruf kommt, und gibt ihn
+  // nur bei einer Berührung wieder frei. Deshalb wird bei jeder nachgesehen. Läuft er danach nicht, wird er neu angelegt.
+  let fresh = false, woke = 0;
+  SND.wake = function () {
+    if (!SND.on || (fresh && SND.ctx && SND.ctx.state === 'running')) return;
+    try {
+      const c = SND.ctx = SND.ctx || new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
+      if (c.state !== 'running') c.resume().catch(() => {});
+      fresh = true; woke = performance.now();
+      setTimeout(() => {
+        if (SND.ctx !== c || document.hidden || (c.state === 'running' && c.currentTime > t)) return;
+        SND.ctx = null; c.close().catch(() => {});
+      }, 700);
+    } catch (e) { SND.ctx = null; }
+  };
+  SND.listen = function () {
+    for (const n of ['pointerup', 'touchend', 'click']) document.addEventListener(n, SND.wake, true);
+    document.addEventListener('visibilitychange', () => {
+      fresh = false; if (!SND.ctx) return;
+      if (document.hidden) SND.ctx.suspend().catch(() => {}); else if (SND.on) SND.ctx.resume().catch(() => {});
+    });
   };
   function tone(freq, start, dur, type, vol, slideTo) {
     const c = SND.ctx, o = c.createOscillator(), g = c.createGain();
@@ -1778,6 +1796,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   }
   SND.play = function (name) {
     if (!SND.on || !SND.ctx) return;
+    if (SND.ctx.state !== 'running' && performance.now() - woke > 500) return; // sonst käme alles auf einmal, wenn der Ton zurück ist
     const t = SND.ctx.currentTime;
     try {
       switch (name) {
@@ -2446,7 +2465,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     overlay('<div class="dlg pmenu"><h2>Menü</h2><div class="grid">' +
       '<button data-act="ov-log">Verlauf</button>' +
       '<button data-act="rules">Regeln</button><button data-act="options">Optionen</button>' +
-      '<button data-act="sound">Klang: ' + (U.opts.sound ? 'an' : 'aus') + '</button><button data-act="ov-title">Hauptmenü</button></div>' +
+      '<button data-act="ov-title">Hauptmenü</button></div>' +
       '<p class="small">Gesamtstand: Allianz ' + U.match.me + ' : ' + U.match.ai + ' Pakt</p>' +
       '<div class="row"><button class="primary" data-act="ov-close">Weiterspielen</button></div></div>');
   }
@@ -2901,7 +2920,6 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
 
   /* ---------- Eingaben ---------- */
   function onClick(e) {
-    SND.init();
     const t = e.target.closest('[data-act]'), tk = e.target.closest('#tacCount, .cw.disc');
     if (tk) { if (tk.id) showTip(tk, e.clientX, e.clientY); else lookDiscards(); return; }
     if (e.target.id === 'ov') { // neben die Tafel getippt: schließen, außer bei Titel, Aufstellung und Rückfrage
@@ -2914,7 +2932,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
     }
     if (!t) { if (U.sel && !e.target.closest('#ov, #ref')) { U.sel = null; render(); } return; }
     const act = t.dataset.act, S = U.S;
-    if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'sound' || act === 'ref') return menuAct(act, t);
+    if (act.startsWith('ov-') || act === 'rules' || act === 'options' || act === 'menu' || act === 'ref') return menuAct(act, t);
     if (!S) return;
     if (S.winner !== null) { // nach der Schlacht bleibt nur das Ansehen
       if (act === 'btn-over') showEnd(); else if (act === 'bcard') lookStack(+t.dataset.f, +t.dataset.p);
@@ -2996,7 +3014,6 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       case 'rules': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; rulesScreen(); break;
       case 'options': U.back = $('#ov').classList.contains('show') && $('#ov .title') ? 'title' : null; optionsScreen(); break;
       case 'ref': toggleRef(); break;
-      case 'sound': U.opts.sound = !U.opts.sound; SND.on = U.opts.sound; save(); t.textContent = 'Klang: ' + (U.opts.sound ? 'an' : 'aus'); break;
       case 'ov-back': if (U.back === 'title' || !U.S) titleScreen(); else closeOverlay(); U.back = null; break;
       case 'ov-resume': closeOverlay(); render(); if (U.S.current === AI) aiTurn(); else startMyTurn(); break;
       case 'ov-new': case 'ov-next': newGame(); break;
@@ -3018,7 +3035,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
   function onChange(e) {
     const k = e.target.dataset.opt; if (!k) return;
     U.opts[k] = e.target.checked;
-    if (k === 'sound') SND.on = U.opts.sound;
+    if (k === 'sound') { SND.on = U.opts.sound; SND.wake(); SND.play('claim'); }
     save(); if (U.S) render();
   }
 
@@ -3030,7 +3047,7 @@ P('t2', 'M8.2 56.2L16.7 57.6L11.7 52.3zM10.9 49.6L8.5 41.3L14.3 45.8zM17.1 46.3L
       if (d.match) Object.assign(U.match, d.match);
       if (d.S && d.S.v === 1 && d.S.origin) U.S = d.S;
     }
-    SND.on = U.opts.sound;
+    SND.on = U.opts.sound; SND.listen();
     applyTipSize();
     buildRef();
     FX.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
