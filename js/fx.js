@@ -332,6 +332,10 @@
     s.buffer = buf; l.type = 'lowpass'; l.frequency.value = 1400; h.gain.value = vol * 0.9;
     s.connect(l).connect(h).connect(c.destination); s.start(start);
   }
+  // Glockenschlag mit unreinen Obertönen, wie aus einem fernen Turm
+  const toll = (freq, start, vol) => [[0.5, 0.5, 2.6], [1, 1, 2.2], [1.19, 0.6, 1.7], [1.5, 0.4, 1.4], [2, 0.6, 1.2], [2.74, 0.35, 0.8], [3.76, 0.2, 0.5]].forEach(([k, v, d]) => tone(freq * k, start, d, 'sine', vol * v));
+  // Ast, der bricht: ganz kurzes, trockenes Knacken
+  const crack = (start, freq, vol) => noise(start, 0.035, 'bandpass', freq, freq * 0.6, vol);
   SND.play = function (name) {
     if (!SND.on || !SND.ctx) return;
     if (SND.ctx.state !== 'running' && performance.now() - woke > 500) return; // sonst käme alles auf einmal, wenn der Ton zurück ist
@@ -340,7 +344,19 @@
       switch (name) {
         case 'card': noise(t, 0.09, 'bandpass', 2400, 900, 0.35); break;
         case 'draw': noise(t, 0.07, 'highpass', 3000, 0, 0.2); break;
-        case 'click': tone(1200, t, 0.05, 'square', 0.04); break;
+        // Antippen und Ablegen bleiben leise: Holz, Karton, ein raschelnder Zweig im Unterholz
+        case 'click': noise(t, 0.03, 'bandpass', 900, 500, 0.14); tone(520, t, 0.06, 'sine', 0.034, 330); break;
+        case 'twig': noise(t, 0.16, 'bandpass', 2600, 1500, 0.1); crack(t + 0.05, 1500, 0.2); crack(t + 0.11, 1100, 0.14); break;
+        case 'throw': noise(t, 0.34, 'bandpass', 500, 1900, 0.2); break;
+        case 'mark': toll(330, t, 0.024); break;
+        // Taktikkarten, jede mit eigenem Klang, alle leiser als eine eroberte Fahne
+        case 'king': drum(t, 0.06); [[392, 0.015], [523, 0.016], [659, 0.018]].forEach(([f, v]) => horn(f, t, 0.62, v, 2600, true)); tone(1319, t + 0.1, 0.7, 'sine', 0.016); tone(1568, t + 0.2, 0.8, 'sine', 0.016); break;
+        case 'knight': noise(t, 0.16, 'bandpass', 2600, 6200, 0.15); [[1870, 0.036, 0.55], [2790, 0.026, 0.42], [3620, 0.017, 0.3], [4710, 0.01, 0.2]].forEach(([f, v, l]) => tone(f, t + 0.05, l, 'sine', v)); break;
+        case 'scout': horn(294, t, 0.24, 0.026, 1900, true); horn(440, t + 0.24, 0.62, 0.029, 1900, true); noise(t, 1, 'lowpass', 500, 900, 0.05); break;
+        case 'portal': noise(t, 0.6, 'bandpass', 350, 2400, 0.18); tone(294, t, 0.7, 'sine', 0.045, 880); tone(299, t, 0.7, 'triangle', 0.035, 897); [1319, 1760, 2217, 2637].forEach((f, i) => tone(f, t + 0.34 + i * 0.07, 0.5, 'sine', 0.02)); break;
+        case 'ban': drum(t, 0.11); noise(t, 0.7, 'lowpass', 2600, 300, 0.17); toll(220, t + 0.02, 0.026); tone(587, t, 0.7, 'triangle', 0.036, 110); break;
+        case 'bribe': [0, 0.07, 0.12, 0.21, 0.27, 0.38, 0.45].forEach((s, i) => { const f = [2637, 3136, 2794, 3520, 2960, 3322, 2489][i]; tone(f, t + s, 0.2, 'sine', 0.03); tone(f * 1.51, t + s, 0.12, 'sine', 0.016); noise(t + s, 0.02, 'highpass', 5000, 0, 0.07); }); break;
+        case 'wood': noise(t, 0.75, 'bandpass', 2400, 1200, 0.12); [[0.04, 1300, 0.3], [0.15, 900, 0.36], [0.21, 1700, 0.22], [0.36, 1000, 0.32], [0.5, 1400, 0.2]].forEach(c => crack(t + c[0], c[1], c[2])); horn(78, t + 0.05, 0.6, 0.024, 700, true); break;
         // Fahne erobert. Allianz: Trompetenfanfare mit Pauke, darüber ein Glockenspiel. Pakt: dumpfe Trommeln und ein fallendes
         // Kriegshorn. Beide sind so laut wie die Siegesfanfare eingemessen, also nicht lauter als der lauteste übrige Klang
         case 'claim':
@@ -348,13 +364,25 @@
           [[784, 0.029], [659, 0.022], [523, 0.022], [262, 0.024]].forEach(([f, v]) => horn(f, t + 0.32, 1.15, v, 3200));
           [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + 0.42 + i * 0.08, 0.8, 'sine', 0.02)); break;
         case 'lostflag': drum(t, 0.16); horn(233, t + 0.05, 0.42, 0.056, 1900, true); drum(t + 0.42, 0.13); horn(175, t + 0.46, 0.95, 0.061, 1900, true); break;
-        case 'tactic': tone(880, t, 0.4, 'sine', 0.08); tone(1320, t + 0.06, 0.4, 'sine', 0.06); break;
         case 'fog': noise(t, 1.6, 'lowpass', 300, 1400, 0.25); break;
-        case 'mud': tone(110, t, 0.18, 'sine', 0.3, 55); tone(90, t + 0.16, 0.2, 'sine', 0.25, 45); noise(t, 0.25, 'lowpass', 500, 200, 0.2); break;
-        case 'steal': tone(660, t, 0.25, 'sawtooth', 0.05, 220); break;
         case 'pop': noise(t, 0.12, 'bandpass', 1200, 300, 0.25); break;
-        case 'win': [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.14, i === 3 ? 0.9 : 0.3, 'triangle', 0.15)); break;
-        case 'lose': [392, 349, 311, 262].forEach((f, i) => tone(f, t + i * 0.22, 0.5, 'triangle', 0.12)); break;
+        // Ende der Schlacht: schließt an den Ton der letzten Fahne an und führt ihn weiter. Sieg: große Fanfare mit Paukenwirbel und
+        // Glockenspiel. Niederlage: Turmglocke und ein Kriegshorn, das Schritt für Schritt hinabsteigt
+        case 'win': {
+          const u = t + 0.6, akkord = (at, dur, ...n) => n.forEach(([f, v]) => horn(f, at, dur, v, 3200));
+          for (const i of [0, 1, 2]) { horn(523, u + i * 0.14, 0.13, 0.036, 3000); horn(392, u + i * 0.14, 0.13, 0.022, 2600); drum(u + i * 0.14, 0.06); }
+          drum(u + 0.42, 0.12); akkord(u + 0.42, 0.56, [784, 0.029], [659, 0.02], [523, 0.02], [262, 0.024]);
+          akkord(u + 1, 0.32, [880, 0.027], [698, 0.02], [523, 0.018], [175, 0.026]);
+          akkord(u + 1.33, 0.32, [988, 0.027], [784, 0.02], [587, 0.018], [196, 0.026]);
+          for (let i = 0; i < 9; i++) drum(u + 1.02 + i * 0.07, 0.015 + i * 0.006);
+          drum(u + 1.67, 0.15); akkord(u + 1.67, 2.1, [1047, 0.023], [784, 0.02], [659, 0.02], [523, 0.018], [262, 0.02], [131, 0.022]);
+          [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => { tone(f, u + 1.78 + i * 0.09, 1.1, 'sine', 0.018); tone(f, u + 2.62 + i * 0.09, 1, 'sine', 0.012); }); break;
+        }
+        case 'lose': {
+          const u = t + 0.7;
+          toll(233, u, 0.035); [233, 208, 185, 175].forEach((f, i) => { drum(u + i * 0.45, 0.12); horn(f, u + 0.03 + i * 0.45, i < 3 ? 0.42 : 0.66, 0.056, 1900, true); });
+          toll(175, u + 2.05, 0.045); drum(u + 2.05, 0.14); [[117, 0.034], [175, 0.026], [277, 0.025]].forEach(([f, v]) => horn(f, u + 2.07, 2, v, 1500, true)); break;
+        }
       }
     } catch (e) { /* Audio nicht verfügbar */ }
   };

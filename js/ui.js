@@ -322,11 +322,11 @@
         SND.play('card');
         later(DUR - 40, () => {
           FX.burst(pos.x, pos.y - 40, { n: 10, colors: ['#e9dcc0', '#bfa77a'], speed: 2, life: 26, size: 2 });
-          if (NB.hasMud(fl)) { FX.mudSplash(pos.x, pos.y + 30); SND.play('mud'); }
+          if (NB.hasMud(fl)) { FX.mudSplash(pos.x, pos.y + 30); SND.play('twig'); }
           if (NB.hasFog(fl)) FX.fogPuff(pos.x, pos.y);
           if (a.t === 'morale') {
-            SND.play('tactic');
             const gold = NB.card(a.id).wild === 'leader';
+            SND.play(gold ? 'king' : 'knight');
             FX.ring(pos.x, pos.y, gold ? '#ffd76a' : '#9fd4ff', gold ? 110 : 80);
             FX.burst(pos.x, pos.y, { n: gold ? 40 : 22, speed: gold ? 5 : 3.5, colors: gold ? ['#ffd76a', '#fff3c4'] : ['#9fd4ff', '#e8f6ff'] });
           }
@@ -335,7 +335,7 @@
       }
       case 'env': {
         const fog = a.id === 'x-fog', cx = L.colC(a.f);
-        SND.play(fog ? 'fog' : 'mud');
+        SND.play(fog ? 'fog' : 'wood');
         later(DUR - 60, () => {
           if (fog) for (let k = 0; k < 6; k++) setTimeout(() => FX.fogPuff(cx, L.H * 0.22 + k * L.H * 0.11), k * 70);
           else for (let k = 0; k < 6; k++) setTimeout(() => FX.mudSplash(cx + (Math.random() - 0.5) * 60, L.H * 0.24 + k * L.H * 0.105), k * 60);
@@ -344,20 +344,20 @@
         break;
       }
       case 'scout':
-        SND.play('tactic');
+        SND.play('scout');
         later(200, () => { FX.ring(DECK_T.x + 48 * L.DS, DECK_T.y + 67 * L.DS, '#bfe3ff', 90); FX.ring(DECK_X.x + 48 * L.DS, DECK_X.y + 67 * L.DS, '#bfe3ff', 90); });
         break;
       case 'deserter':
-        SND.play('steal');
+        SND.play('ban');
         later(60, () => { FX.smoke(pre.x, pre.y, 18); FX.burst(pre.x, pre.y, { n: 26, colors: ['#ff9a6a', '#ffd76a'], speed: 4 }); });
         break;
       case 'traitor':
-        SND.play('steal');
+        SND.play('bribe');
         later(40, () => FX.burst(pre.x, pre.y, { n: 30, colors: ['#d6a8ff', '#ff8adf', '#fff'], speed: 4 }));
         later(DUR, () => { const d = cardPos(a.dst, p, S.flags[a.dst].side[p].length - 1); FX.ring(d.x, d.y, '#d6a8ff', 80); FX.burst(d.x, d.y, { n: 24, colors: ['#d6a8ff', '#fff'], speed: 3 }); });
         break;
       case 'redeploy':
-        SND.play('tactic');
+        SND.play('portal');
         later(30, () => { FX.ring(pre.x, pre.y, '#7fd8ff', 70); FX.burst(pre.x, pre.y, { n: 24, colors: ['#7fd8ff', '#fff'], speed: 3 }); });
         if (a.dst >= 0) later(DUR, () => { const d = cardPos(a.dst, p, S.flags[a.dst].side[p].length - 1); FX.ring(d.x, d.y, '#7fd8ff', 70); FX.burst(d.x, d.y, { n: 24, colors: ['#7fd8ff', '#fff'], speed: 3 }); });
         break;
@@ -373,7 +373,7 @@
   // 1. Die betroffene Karte leuchtet auf (rot: deine Karte, blau: Karte des Pakts).
   // 2. Danach fliegt sie vergrößert an ihren neuen Platz (placeCards, U.spot); am alten Platz bleibt kurz ein Umriss.
   function markTarget(a) {
-    SND.play('tactic');
+    SND.play('mark');
     const t = document.querySelector('#cards .cw[data-id="' + a.src.id + '"]');
     if (t) t.classList.add('marked', a.t === 'redeploy' ? 'own' : 'foe');
     const pos = U.pos.get(a.src.id);
@@ -982,7 +982,7 @@
     const el = document.querySelector('#cards .cw[data-id="' + id + '"]');
     c.innerHTML = '<div class="card" style="transform:scale(' + q.s + ')">' + NB.cardFace(id) + '</div>';
     $('#stage').insertBefore(c, $('#tip')); el.style.visibility = 'hidden'; $('#gate').classList.add('over');
-    U.busy = true; SND.play(a.src ? 'steal' : 'tactic');
+    U.busy = true; SND.play('throw');
     void c.offsetWidth; c.classList.add('gone');
     c.style.transform = 'translate(' + (GATE.x - q.x - w / 2) + 'px,' + (GATE.y - q.y - h / 2) + 'px) rotate(50deg) scale(.12)';
     setTimeout(() => { U.busy = false; el.style.visibility = ''; c.remove(); doHuman(a, GATE); }, 380);
@@ -995,7 +995,7 @@
   let ban = null;
   const boardEl = id => document.querySelector('#cards .cw[data-id="' + id + '"]');
   function openBan(f, id, from) {
-    U.sel.src = { f, id }; SND.play('tactic'); render();
+    U.sel.src = { f, id }; SND.play('mark'); render();
     const q = U.pos.get(id), lay = document.createElement('div'); lay.id = 'ban';
     lay.innerHTML = '<div class="bshade"></div><div class="bseal k-guile t-deserter" style="left:' + SEAL.x + 'px;top:' + SEAL.y + 'px">' + KRANZ.deserter + NB.tacticIcon('deserter') + '<b>Verbannen</b></div>' +
       '<div class="bcard" style="left:' + q.x + 'px;top:' + q.y + 'px;width:' + L.BW + 'px;height:' + L.BH + 'px"><div class="card" style="transform:scale(' + L.BS + ')">' + NB.cardFace(id) + '</div></div>';
